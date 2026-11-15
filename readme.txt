@@ -331,19 +331,20 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 
 == Screenshots ==
 
-1. Five PDF viewers, one plugin — Default, Adobe, FlipBook, Scroll or Slider, switched from a single control in the settings panel.
-2. Realistic FlipBook reading — turn a PDF, or an ordered image gallery, into a page-flip book, with Slider and continuous Scroll modes alongside it.
-3. Know which PDFs get read — views, downloads, download rate and a 30-day trend for every document, with your best performers ranked and a CSV export. Counted inside your own site, and a 14-day trend sits beside every document while you edit it.
-4. Watermark & Branding — stamp text, your logo or both over every page. Six ready-made themes plus Custom set the angle, repeat, weight and blend, and a tiled mark cannot be cropped out of a screenshot.
-5. A native Gutenberg block — insert it, pick a PDF, and every option lives in the block sidebar. No shortcode required.
-6. Pixel-perfect on every screen — desktop, tablet and mobile each get their own height and width from one device switcher.
-7. Protect what you publish — block right-click and text selection, and decide separately whether visitors may print or download at all.
-8. Open PDFs in a lightbox popup — trigger the viewer from a button, a link or a cover image, and the page never reloads.
-9. Download, print, full-screen and share — show only the buttons you want, rename them in any language, and let readers share the document anywhere.
-10. One library, shortcodes everywhere — manage every document from a single list, then copy its shortcode into any page, widget or template file.
-11. Set the defaults once — height, width, buttons, thumbnails and protection, so the Classic Shortcode Generator starts there every time.
-12. Guided dashboard, demos and support — a quick-start screen, live demos and one-click links to the docs and the support team, right inside your admin.
+== Screenshots ==
 
+1. Five PDF viewers. One plugin. — choose Default, Adobe, FlipBook, Scroll or Slider for each document, right inside WordPress.
+2. Realistic FlipBook. Real page turns. — turn any PDF, or an ordered image gallery, into a page-flip book with keyboard navigation.
+3. Know which PDFs actually get read — views, downloads, download rate and a 30-day trend for every document, with top documents and a CSV export. Counted on your own site, and shown in the block editor too.
+4. Watermark every page. Your brand, on top. — stamp text, an image or both, pick one of six ready-made themes, and your PDF file is never changed.
+5. A native Gutenberg block. No shortcode needed. — insert PDF Poster, pick a PDF, and every option lives in the block sidebar.
+6. Pixel-perfect on every screen — desktop, tablet and mobile each get their own height and width, set with one switch per device.
+7. Protect what you publish — block right-click and text selection, and decide separately whether visitors may print or download.
+8. Open PDFs in a lightbox — trigger the viewer from a button or a cover image, and the page never reloads.
+9. Download, print, full-screen and share — show only the buttons you want, rename them in any language, and let readers share in one click.
+10. One library. Shortcodes everywhere. — every document in one list, with its cover, its views and downloads, and a click-to-copy shortcode.
+11. Set your defaults once — height, width, buttons and protection, so the Classic Shortcode Generator starts there every time.
+12. Guided dashboard, demos and support — a quick-start screen, live demos and one-click help, right inside your admin.
 
 == Changelog ==
 
