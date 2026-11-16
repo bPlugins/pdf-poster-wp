@@ -71,11 +71,6 @@
   height: 50px;
 }
 
-// @media screen and (max-width: 768px) {
-//   .pdfp_wrapper iframe {
-//     height: calc(100vw + 120px);
-//   }
-// }
 
 .ViewSDK_hideOverflow[data-align="center"] {
   margin-left: auto;
@@ -88,13 +83,6 @@
 
 .ViewSDK_hideOverflow[data-align="right"] {
   margin-left: auto;
-}
-
-@media screen and (max-width: 768px) {
-  .pdfp_wrapper iframe {
-    height: calc(100vw + 120px) !important;
-    max-height: 100%;
-  }
 }
 
 @media screen and (max-width: 576px) {

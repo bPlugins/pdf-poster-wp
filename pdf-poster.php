@@ -40,6 +40,11 @@ else {
       require_once PDFPRO_PATH . 'vendor/codestar-framework/codestar-framework.php';
     }
   }
+  
+  if (file_exists(PDFPRO_PATH . 'includes/admin/class-pdfp-promo-banner.php')) {
+    require_once PDFPRO_PATH . 'includes/admin/class-pdfp-promo-banner.php';
+  }
+
 
   if (!function_exists('pdfp_fs')) { 
     function pdfp_fs()  {
