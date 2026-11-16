@@ -14,9 +14,6 @@
    }
 
    &.pdfp_popup_enabled {
-     // FlipBook/Slider wrap .iframe_wrapper in .dflipWrapper, which keeps an inline
-     // height and takes the dark-theme surface -- hiding only the inner frame left an
-     // empty dark box under the popup button. Hide the whole engine until it opens.
      &:not(.pdfp_fullscreen_opened) .dflipWrapper {
        display: none;
      }
@@ -275,15 +272,15 @@
    height: 50px;
  }
 
- @media screen and (max-width: 768px) {
-   .pdfp_wrapper iframe {
-     height: calc(100vw + 120px);
-   }
- }
+//  @media screen and (max-width: 768px) {
+//    .pdfp_wrapper iframe {
+//      height: calc(100vw + 120px);
+//    }
+//  }
 
  .pdfp_wrapper iframe {
    max-width: 100%;
-   border-bottom: 10px solid #2a2a2a;
+  //  border-bottom: 10px solid #2a2a2a;
    box-sizing: border-box;
  }
 
@@ -300,11 +297,11 @@
    margin-left: auto;
  }
 
- @media screen and (max-width: 768px) {
-   .pdfp_wrapper iframe {
-     height: calc(100vw + 120px);
-   }
- }
+//  @media screen and (max-width: 768px) {
+//    .pdfp_wrapper iframe {
+//      height: calc(100vw + 120px);
+//    }
+//  }
 
  @media screen and (max-width: 576px) {
    .cta_wrapper .pdfp_download {

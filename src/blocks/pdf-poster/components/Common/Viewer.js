@@ -96,31 +96,11 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
   useEffect(() => {
     let iframeSrc = "";
     const showSidePanel = window.innerWidth >= 768 ? sidebarOpen : false;
-
-    /*
-      Encode a URL for use as the value of the viewer's `?file=` parameter.
-
-      Exactly one encoding pass, and no decoding first. `toSiteRelativeUrl` returns
-      `URL.pathname`, which the URL parser has ALREADY percent-encoded, so decoding
-      before re-encoding is not a "avoid double encoding" guard -- it silently rewrites
-      any filename whose real name contains a percent escape. A file actually named
-      `report%20v2.pdf` arrives here as `report%2520v2.pdf`, the round trip hands PDF.js
-      `report%20v2.pdf`, the server decodes that to `report v2.pdf`, and the request
-      404s -- which PDF.js reports as "Missing PDF file."
-
-      encodeURIComponent alone is correct: it escapes the `%`, `?`, `&` and `#` that
-      would otherwise break out of the query parameter, and PDF.js's single
-      decodeURIComponent on the other side gives back the exact path we started with.
-    */
     const getSafeEncodedUrl = (url) => encodeURIComponent(url ?? "");
     
 
 
     const encodedSource = getSafeEncodedUrl(source);
-
-    // Google fetches the PDF server-side, so that branch needs an absolute URL --
-    // and resolving against the page gives the public host, which is the one Google
-    // can actually reach.
     const absoluteSource = (() => {
       try {
         return new URL(source, window.location.href).href;
