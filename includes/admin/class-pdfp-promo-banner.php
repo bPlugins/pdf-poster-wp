@@ -144,7 +144,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 visibility: visible !important;
                 background: #ffffff !important;
                 border: 1px solid #cbd5e1 !important;
-                border-radius: 8px !important;
+                border-radius: 0 !important;
                 box-shadow: 0 3px 12px rgba(7, 1, 39, 0.05) !important;
                 align-items: stretch !important;
                 overflow: hidden !important;
@@ -225,7 +225,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 font-size: 11px;
                 font-weight: 700;
                 padding: 2px 8px;
-                border-radius: 12px;
+                border-radius: 0;
                 letter-spacing: .2px;
             }
 
@@ -253,7 +253,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 background: var(--bpl-primary);
                 color: #ffffff !important;
                 padding: 9px 20px;
-                border-radius: 5px;
+                border-radius: 0;
                 font-size: 12.5px;
                 font-weight: 600;
                 text-decoration: none !important;
@@ -398,8 +398,8 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 <div class="pdfp-content-zone">
                     <div class="pdfp-text-stack">
                         <div class="pdfp-headline">
-                            <span><?php esc_html_e( 'Upgrade to PDF Poster Pro', 'pdf-poster' ); ?></span>
-                            <span class="pdfp-discount-chip"><?php esc_html_e( 'Save up to 45%', 'pdf-poster' ); ?></span>
+                            <span><?php esc_html_e("PDF Poster's Biggest Black Friday Sale is Live", 'pdf-poster'); ?></span>
+                            <span class="pdfp-discount-chip"><?php esc_html_e('Flat 45% OFF', 'pdf-poster'); ?></span>
                         </div>
                         <div class="pdfp-feature-chips">
                                   <span><strong class="check-icon">✓</strong> <?php esc_html_e('2 more viewers', 'pdf-poster'); ?></span>
@@ -412,7 +412,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
                     <!-- CTA Button -->
                     <a href="<?php echo $coupon_url; ?>" target="_blank" rel="noopener noreferrer" class="pdfp-btn-cta">
-                        <?php esc_html_e( 'Unlock PRO Features →', 'pdf-poster' ); ?>
+                        <?php esc_html_e( 'Save 45% Now →', 'pdf-poster' ); ?>
                     </a>
                 </div>
 
@@ -439,7 +439,7 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
             $offer_link = sprintf(
                 '<a href="%s" target="_blank" rel="noopener noreferrer" style="color: #ff7a00; font-weight: 700;">%s</a>',
                 esc_url( self::COUPON_URL ),
-                esc_html__( 'Upgrade to Pro & Save Up to 45% This Black Friday!
+                esc_html__( 'Save 45% - Biggest Black Friday Sale!
 ', 'pdf-poster' )
             );
 
