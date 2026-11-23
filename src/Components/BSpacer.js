@@ -2,22 +2,7 @@ import { Fragment, useState } from "react";
 import { PanelRow, __experimentalNumberControl } from "@wordpress/components";
 const NumberControl = __experimentalNumberControl;
 import { __ } from "@wordpress/i18n";
-// import BDevice from "./BDevice";
 
-/**
- *
- * @props {Object} label: {top: "Top", right: "Right", bottom: "Bottom", left: "Left"}
- * @props label: (String)
- * @props {Object} value: { top: 0, right: 0, bottom: 0, left: 0 },
- * @props {Object} enable: { top = true, right = true, bottom = true, left = true },
- * @props {Boolean} isDragEnabled: false
- * @props {Boolean} isShiftStepEnabled: true
- * @props {Number} shiftStep: 10
- * @props {String} width: '250px'
- * @props {String} ClassName: ''
- * @props {Function} onChange
- * @returns {Object}
- */
 const BSpacer = (props) => {
   // eslint-disable-next-line no-unused-vars
   const [linking, setLinking] = useState(false);
@@ -51,25 +36,6 @@ const BSpacer = (props) => {
     <Fragment>
       <PanelRow>
         <label>{title}</label>
-        {/* <BDevice style={{ marginRight: "auto" }} device={device} onChange={(device) => onChangeDevice(device)} /> */}
-        {/* <button
-          class="iconButton"
-          bisactive={linking ? "true" : "false"}
-          onClick={() => {
-            setLinking(!linking);
-            if (linking) {
-              const newValue = { ...value };
-              const topValue = newValue.top;
-              newValue.top = topValue;
-              newValue.left = topValue;
-              newValue.right = topValue;
-              newValue.bottom = topValue;
-              onChange(newValue);
-            }
-          }}
-        >
-          <Link size="12" />
-        </button> */}
       </PanelRow>
       <PanelRow>
         <div className={className} style={{ width, maxWidth: "100%", display: "flex" }}>

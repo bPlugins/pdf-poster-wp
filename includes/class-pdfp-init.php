@@ -27,9 +27,13 @@ if (!class_exists('PDFPro\PDFP_Init')) {
                 Rest\PDFP_Track::class,
                 Rest\PDFP_Visitor::class,
                 Rest\PDFP_Cover::class,
+                Rest\PDFP_RemoteProxy::class,
                 Admin\PDFP_AutoThumbnail::class,
                 Admin\PDFP_Chatbot::class,
                 Admin\PDFP_SidebarCards::class,
+                Admin\PDFP_AdminSkin::class,
+                Admin\PDFP_SettingsTransfer::class,
+                Admin\PDFP_Templates::class,
                 Integrations\PDFP_WPBakery::class,
                 Integrations\PDFP_Elementor::class,
             ];

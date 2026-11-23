@@ -24,8 +24,6 @@ const App = (props) => {
 
                 <Route path='demos' element={<Demos demoInfo={demoInfo} {...props} />} />
 
-                {/* Registered on the free build too: the page sells Pro rather than
-                    404ing, and it is the address the Analytics submenu also answers on. */}
                 <Route path='analytics' element={<Analytics {...props} />} />
 
                 {!isPremium && <Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />}

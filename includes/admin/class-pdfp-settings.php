@@ -141,14 +141,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 		));
 	}
 
-	/**
-	 * Performance -- how viewers load, site-wide.
-	 *
-	 * One switch on purpose: how far ahead a viewer starts and whether a popup preloads
-	 * on hover are tuned in code, not choices a site owner should have to reason about.
-	 * Read through Utils::pdfp_lazy_loading_enabled(), so a site that saved its settings
-	 * before this field existed gets the default rather than "off".
-	 */
+	/** Performance -- how viewers load, site-wide. */
 	public function performance() {
 		\CSF::createSection($this->option_prefix, array(
 			'title' => __('Performance', 'pdf-poster'),
@@ -164,13 +157,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 		));
 	}
 
-	/**
-	 * Analytics -- the site-wide counting switches.
-	 *
-	 * All three are free: counting is either correct for everyone or it is not worth
-	 * shipping. What Pro buys is reading the numbers back over a date range, not the
-	 * right to collect them.
-	 */
+	/** Analytics -- the site-wide counting switches. */
 	public function analytics() {
 		\CSF::createSection($this->option_prefix, array(
 			'title' => __('Analytics', 'pdf-poster'),
@@ -205,9 +192,6 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 						. esc_html__('A view is recorded once the viewer has actually rendered and been on screen for a second -- not on every page load. Repeat views by the same visitor are counted once per 30 minutes, and no IP address is ever stored.', 'pdf-poster')
 						. '</p></div></div>',
 				),
-				// The retention disclosure. This build shows today, but every day is
-				// written -- so this has to be said plainly on the screen where counting
-				// is switched on, not discovered later.
 				array(
 					'type' => 'content',
 					'content' => '<div class="pdfp-docs-notice"><div class="pdfp-docs-notice-content"><h4>'
@@ -219,14 +203,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 		));
 	}
 
-	/**
-	 * Site-wide Custom CSS.
-	 *
-	 * The saved rules are printed in wp_head (see pdf-poster.php), so they load after
-	 * the viewer's own stylesheet and win on equal specificity. Nothing wrote this
-	 * option before -- the section listed the feature instead of offering it, so the
-	 * printer in wp_head had nothing to print.
-	 */
+	/** Site-wide Custom CSS. */
 	public function custom_css() {
 		\CSF::createSection($this->option_prefix, array(
 			'title' => __('Custom CSS', 'pdf-poster'),
@@ -236,32 +213,13 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 					'type' => 'code_editor',
 					'title' => __('Custom CSS', 'pdf-poster'),
 					'desc' => __('Add your custom CSS here to override the viewer styles. It is loaded on every page of your site, after the plugin stylesheet.', 'pdf-poster'),
-					// CSF_Field_code_editor reads the mode out of ['settings'], not off the
-					// field root -- a top-level 'mode' is silently ignored and the editor
-					// falls back to htmlmixed highlighting.
 					'settings' => array('mode' => 'css')
 				)
 			)
 		));
 	}
 
-	/**
-	 * Preset -- the site-wide defaults every new PDF Poster starts from.
-	 *
-	 * Each id here is the `preset_*` key PDFP_MetaBox reads through
-	 * Utils::pdfp_preset(), so a value saved on this screen becomes the default of the
-	 * matching metabox field. The section listed the feature before rather than
-	 * offering it, which meant every pdfp_preset() lookup fell through to its
-	 * hard-coded fallback.
-	 *
-	 * Changing a preset only affects posters created afterwards -- CSF writes a field's
-	 * default into meta the first time a poster is saved, so existing posters keep
-	 * whatever they already have.
-	 *
-	 * No locked rows: a preset is only worth offering when the setting it defaults is
-	 * one this build can act on, and the ledger at the foot names the rest -- including
-	 * the two button-label defaults, which follow the labels themselves into Pro.
-	 */
+	/** Preset -- the site-wide defaults every new PDF Poster starts from. */
 	public function preset() {
 		\CSF::createSection($this->option_prefix, array(
 			'title' => __('Preset', 'pdf-poster'),
@@ -362,9 +320,6 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 					'default' => 0,
 					'desc' => __('Enable Google Doc Viewer as a fallback (Recommended for Edge).', 'pdf-poster')
 				),
-				// The defaults Pro adds here, because it adds the settings they default.
-				// Listed rather than shown as locked rows: a preset with no field behind
-				// it is a switch wired to nothing.
 				Utils::pro_feature_list(array(
 					__('Download Button Label Default', 'pdf-poster'),
 					__('Fullscreen Button Label Default', 'pdf-poster'),

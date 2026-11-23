@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 
-/**
- * The cover state of one Media Library PDF, from the admin cover store
- * (assets/admin/js/auto-thumbnail.js -> window.pdfpCover).
- *
- * Asking the store is also what heals a PDF uploaded before Auto Thumbnail existed:
- * a missing or outdated cover is queued for generation the first time anyone looks.
- * Returns null on the front end (no store) or when there is no attachment id.
- */
+/** Read the cover state of one Media Library PDF. */
 export default function useCoverState(pdfId) {
   const store = typeof window !== "undefined" ? window.pdfpCover : null;
   const id = Number(pdfId) || 0;

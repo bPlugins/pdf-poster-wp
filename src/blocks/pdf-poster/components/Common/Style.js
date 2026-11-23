@@ -11,7 +11,6 @@ export default function Style({ attributes, id = 'pdfp' }) {
 
 
   useEffect(() => {
-    // The .iframe_wrapper size rules skip .pdfp_fullscreen_opened: as ID selectors (and
     // !important on mobile) they would beat the CSS fullscreen and keep the inline size.
     let CSS = `
     .${id} .cta_wrapper a, 

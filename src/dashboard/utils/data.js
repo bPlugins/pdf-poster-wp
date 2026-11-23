@@ -1,4 +1,8 @@
+import { facebookIcon } from '../../../../bpl-tools/Admin/utils/icons';
+
 const slug = 'pdf-poster';
+
+const featureRequestUrl = 'https://bplugins.com/products/pdf-poster/roadmap-and-ideas/';
 
 const pluginUrl = (typeof window !== 'undefined' && window.pdfpDashboard?.dir) || '';
 
@@ -147,7 +151,59 @@ export const welcomeInfo = (adminUrl) => ({
             }
         ]
     },
+    helpItems: [
+        {
+            title: 'Need any Assistance?',
+            description: 'Our Expert Support Team is always ready to help you out promptly.',
+            link: 'https://bplugins.com/support',
+            linkText: 'Contact Support'
+        },
+        {
+            titleIcon: facebookIcon,
+            title: 'Join Our Community',
+            description: 'Get tutorials, plugin updates, feature announcements, and support from other WordPress users.',
+            link: 'https://facebook.com/groups/1828495198556137',
+            linkText: 'Join Now →'
+        },
+        {
+            title: 'Request a Feature',
+            description: 'Have an idea that would make this plugin even better? Let us know — we love hearing from you.',
+            link: featureRequestUrl,
+            linkText: 'Submit Request →'
+        },
+        {
+            title: 'Loving This Plugin? ⭐',
+            description: "We're a small team pouring our heart into this plugin — your honest review keeps us going and helps others discover it. It only takes 30 seconds.",
+            link: `https://wordpress.org/support/plugin/${slug}/reviews/#new-post`,
+            linkText: 'Leave a Review'
+        }
+    ],
     changelogs: [
+        {
+            version: '2.7.0 - 30 Nov 2026',
+            type: 'new',
+            list: [
+                '<strong>New:</strong> Fresh admin design for the PDF list, editor and Settings.',
+                '<strong>New:</strong> PDF Templates: start from 212 ready-made designs.',
+                '<strong>New:</strong> PDFs from other websites now open without the “CROSS ORIGIN” error.',
+                '<strong>Fix:</strong> Valid PDFs no longer show a false “0 bytes” error on some servers.'
+            ]
+        },
+        {
+            version: '2.6.6 - 18 Nov 2026',
+            type: 'fixed',
+            list: [
+                '<strong>Security:</strong> Strengthened REST API access control and request validation.'
+            ]
+        },
+        {
+            version: '2.6.5 - 16 Nov 2026',
+            type: 'fixed',
+            list: [
+                '<strong>Fix:</strong> Remove extra space for the Default Viewer.',
+                '<strong>Update:</strong> Remove #2a2a2a fixed background for the Default Viewer.'
+            ]
+        },
         {
             version: '2.6.4 - 15 Nov 2026',
             type: 'new',

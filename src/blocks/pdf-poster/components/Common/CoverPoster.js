@@ -2,19 +2,7 @@ import { useEffect, useState } from "react";
 import useCoverState from "../../../../hooks/useCoverState";
 import { coverBoxProps } from "./coverStyle";
 
-/**
- * Auto Thumbnail -- "Cover first".
- *
- * Stands in for EVERY engine (Default, Adobe, FlipBook, Scroll, Slider) until the
- * visitor asks for the document: Viewer.js mounts nothing else and fetches nothing while
- * this is showing, so the page has paid for one image. The markup matches what
- * render.php printed before this script ran (PDFP_Cover::markup), so hydrating it does
- * not flash. Its look is the standard one in coverStyle.js.
- *
- * Front end: the cover comes in the attributes, resolved by render.php.
- * Block editor: there is no render.php, so it asks the admin cover store
- * (assets/admin/js/auto-thumbnail.js), which also makes the cover if it is missing.
- */
+/** Auto Thumbnail -- "Cover first". */
 const CoverPoster = ({ attributes, isBackend = false, onOpen, __ }) => {
   const { cover: serverCover, title = "", coverButtonText = "", file = "", fileId = 0 } = attributes;
   const editorState = useCoverState(isBackend ? fileId : 0);
@@ -26,8 +14,6 @@ const CoverPoster = ({ attributes, isBackend = false, onOpen, __ }) => {
 
   const text = coverButtonText || __("Open document", "pdf-poster");
   const name = title || decodeURIComponent((file.split("?")[0].split("/").pop() || "").replace(/\.pdf$/i, ""));
-  // Every cover uses the standard look (designing it is a Pro feature), so a design
-  // stored by a Pro install is ignored here exactly as render.php ignores it.
   const { className, style, showButton } = coverBoxProps({ ...attributes, coverStyle: {} });
 
   return (

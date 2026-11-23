@@ -8,8 +8,6 @@ const SocialShare = ({ attributes }) => {
   const { socialShare } = attributes;
   const { enabled, facebook, twitter, linkedin, pinterest, mailto, position } = socialShare;
 
-  // Encoded once: a raw address with its own query string (?page_id=5&lang=fr) would
-  // otherwise end the share link's parameter at its first "&".
   const url = encodeURIComponent(window.location.href);
 
   if (!enabled) {

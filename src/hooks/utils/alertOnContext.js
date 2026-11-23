@@ -35,7 +35,6 @@ export default function alertOnContext(enabled, iframe) {
 
     if (iframe) {
       iframe.addEventListener("load", attachProtection);
-      // Also try immediately in case it's already loaded
       attachProtection();
     }
     document.oncontextmenu = function (e) {

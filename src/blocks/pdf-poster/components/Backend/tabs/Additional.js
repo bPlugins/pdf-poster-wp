@@ -1,15 +1,10 @@
-import { PanelBody, TextareaControl, TextControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { TextareaControl, TextControl } from "../../../../../Components/HelpControls";
 import { __ } from "@wordpress/i18n";
 import { PDFIcon } from "../../../../../icons/PDF";
 import { PanelNewBadge } from "../../../../../Components/NewBadge";
 
-/**
- * Class + CSS for a single block.
- *
- * The class lands on the viewer wrapper (Viewer.js) and the CSS is printed as a
- * <style> sibling of the block container by render.php -- not inside it, because
- * view.js mounts React over the container and would wipe anything nested there.
- */
+/** Class + CSS for a single block. */
 const Additional = ({ attributes, setAttributes }) => {
     const { additional } = attributes;
 

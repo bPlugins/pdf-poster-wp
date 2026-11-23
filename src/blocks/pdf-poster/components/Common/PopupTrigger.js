@@ -1,9 +1,6 @@
 import { useEffect, useRef } from "react";
 import PDF from "../../../../icons/PDF";
 
-// How long the pointer has to rest on a trigger before its document starts loading.
-// Long enough that sweeping across a row of popup buttons loads none of them, short
-// enough that it still starts well before the click.
 const HOVER_INTENT_MS = 150;
 
 const PopupTrigger = ({ popupOptions, fullscreenPDF, onPreload }) => {
@@ -14,9 +11,6 @@ const PopupTrigger = ({ popupOptions, fullscreenPDF, onPreload }) => {
 
     if (!enabled) return null;
 
-    // The viewer is not loaded until its popup is wanted. A resting pointer, keyboard
-    // focus and the start of a tap all come just before the click, so they start it a
-    // moment early. Focus and touch are deliberate, so they do not wait.
     const preloadProps = onPreload ? {
         onMouseEnter: () => {
             clearTimeout(hoverTimer.current);

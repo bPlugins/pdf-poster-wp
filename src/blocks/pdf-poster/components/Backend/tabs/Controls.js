@@ -1,4 +1,5 @@
-import { PanelBody, SelectControl, ToggleControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { SelectControl, ToggleControl } from "../../../../../Components/HelpControls";
 import { Notice } from "../../../../../../../bpl-tools/Components";
 import { __ } from "@wordpress/i18n";
 import { PDFIcon } from "../../../../../icons/PDF";

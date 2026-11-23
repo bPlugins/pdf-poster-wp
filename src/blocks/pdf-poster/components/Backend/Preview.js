@@ -36,7 +36,6 @@ const Preview = ({ attributes, setAttributes, isSelected, isPreset = false, id }
 
   const { enabled: socialEnabled, position: socialPosition } = socialShare || {};
 
-  // Author input: only http(s) may reach the iframe src or the download href.
   const file = safeFileUrl(rawFile);
 
   const adobeRef = useRef();

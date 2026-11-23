@@ -1,15 +1,4 @@
-/**
- * The plugin's own admin navigation, for the header's nav slot.
- *
- * These are real page loads, not hash routes: every item is a separate WordPress admin
- * screen (two of them, All PDF Posters and Add New, are not even plugin pages). So they
- * are plain anchors rather than react-router <Link>s, which would only rewrite the hash
- * and leave the visitor on whichever page they were already on.
- *
- * Class names are bpl-tools' own -- .bPlDashboardNav / .navLink / .active -- so the slot
- * inherits the header's styling, including the 2px primary underline on the current item
- * and the sub-1350px collapse into the hamburger that Header wires up.
- */
+/** The plugin's own admin navigation, for the header's nav slot. */
 const PluginNav = ({ adminUrl = '', current = 'analytics' }) => {
     const base = `${adminUrl}/edit.php?post_type=pdfposter`;
 

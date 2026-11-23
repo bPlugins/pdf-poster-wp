@@ -15,7 +15,7 @@ import { encodeWatermarkParam } from "./watermarkSVG";
 import { isUnsupportedFile, describeUnsupportedFile } from "../../../../hooks/utils/unsupportedFile";
 import safeFileUrl, { isGoogleViewerUrl } from "../../../../hooks/utils/safeFileUrl";
 import CoverPoster from "./CoverPoster";
-// import { isOldiPhoneOrIPad } from "../utils";
+import { isCrossOriginPdf, resolveRemotePdf } from "../../../../hooks/utils/remotePdf";
 
 const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, isSelected = false, id }) => {
   const { adobeEmbedder, file, protect, alert: enableAlert, additional, socialShare, align, print, onlyPDF, downloadButton, thumbMenu, hrScroll, isHideRightToolbar, initialPage, zoomLevel, sidebarOpen, defaultBrowser = false, popupOptions, actionsPosition, annotationMode, openLinksInNewTab, progressiveLoading = true, keyboardNav = false, rtlMode = "off", themeMode = "light", trackingEnabled = true, watermark } = attributes;
@@ -37,14 +37,9 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
   const [source, setSource] = useState("");
   const [gviewError, setGviewError] = useState(false);
-  // Set by the popup trigger on hover, focus or tap: starts the PDF.js viewer early.
   const [preload, setPreload] = useState(false);
   const [fileError, setFileError] = useState(null);
 
-  // Auto Thumbnail -- Cover first. One gate for every engine: until the visitor opens it,
-  // no engine mounts and the source effect below does not run, so no PDF byte is
-  // fetched. render.php resolves the setting to a boolean; the editor still holds
-  // "on" / "off" / "default" (site setting).
   const { coverFirst = "default" } = attributes;
   const coverOn = !protect && !enabled && (coverFirst === true || coverFirst === "on" ||
     (isBackend && coverFirst === "default" && !!(typeof window !== "undefined" && window.pdfpCoverConfig?.coverFirstDefault)));
@@ -60,13 +55,11 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
   useEffect(() => {
     if (coverGated) return undefined;
-    // Order matters: a site URL loses its scheme along with its host, so there is
-    // nothing left for matchProtocol to patch; a remote URL stays absolute and still
-    // gets the page's scheme.
+    /** Normalise the file URL to site-relative, then match the page's protocol. */
     const normalize = (url) => matchProtocol(toSiteRelativeUrl(url));
+    let cancelled = false;
 
     const verifyProtectedContent = async () => {
-      // PDF Poster shows PDFs only: say so, rather than hand PDF.js a Word file.
       setFileError(null);
       if (isUnsupportedFile(file)) {
         setSource("");
@@ -75,22 +68,27 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
       }
 
       let isProtected = false;
-      // Protection logic removed
+
+      let url = file;
+      if (isCrossOriginPdf(file)) {
+        url = await resolveRemotePdf(file, attributes.remoteProxy || "");
+        if (cancelled) return;
+      }
 
       if (!isProtected) {
-        // Only http(s) reaches the iframe, the download link and the fullscreen link.
-        setSource(normalize(safeFileUrl(file)));
+        setSource(normalize(safeFileUrl(url)));
       }
     };
 
     verifyProtectedContent();
-  }, [file, coverGated]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [file, attributes.remoteProxy, coverGated]);
 
   const [previewSrc, setPreviewSrc] = useState(null);
 
-  // The default engine is an iframe, so the mark has to be drawn inside it -- the config
-  // travels as one base64url param and custom.js hooks pagerendered. Same pattern as
-  // rtl / theme / keyboardnav.
   const wmParam = encodeWatermarkParam(watermark);
 
   useEffect(() => {
@@ -118,9 +116,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
       } else {
         let zoom = "&z=auto";
         let proParams = "";
-        // proParams removed
 
-        // Free viewer options passed through to assets/pdfjs-new/web/custom.js.
         const freeParams = `&annotationMode=${annotationMode !== false ? "1" : "0"}&openLinksInNewTab=${openLinksInNewTab ? "1" : "0"}&progressive=${progressiveLoading !== false ? "1" : "0"}&keyboardnav=${keyboardNav ? "1" : "0"}&rtl=${isRtl ? "1" : "0"}&theme=${themeMode}&track=${!isBackend && trackingEnabled !== false ? "1" : "0"}${wmParam ? `&wm=${wmParam}` : ""}`;
 
         iframeSrc = `${viewerBase}assets/pdfjs-new/web/viewer.html?file=${encodedSource}${zoom}&nobaki=${!protect && downloadButton ? "vera" : "false"}&stdono=${print && !protect ? "vera" : "false"}&open=${showSidePanel}&onlypdf=${onlyPDF ? "vera" : "false"}${freeParams}${proParams}`;
@@ -128,7 +124,6 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
     } else if (isGoogleViewerUrl(source)) {
       iframeSrc = source;
     } else if (source) {
-      // Fallback for other origin files - use Google Docs Viewer
       iframeSrc = gviewSrc;
     }
     setPreviewSrc(iframeSrc);
@@ -136,37 +131,20 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
   const requestedViewer = adobeEmbedder === true ? "adobe" : (adobeEmbedder === false ? "default" : (adobeEmbedder || "default"));
 
-  // FlipBook and Slider are free, but they need dFlip on disk; Adobe and Scroll are
-  // premium. A stored value we can't draw (a Pro export, or a package built without
-  // the engine) would render an empty container, so fall back to the PDF.js viewer.
-  // Mirrors the server-side clamp in PDFP_Functions::pdfp_resolve_viewer().
   const currentViewer = ["flipbook", "slider"].includes(requestedViewer) && hasFlipbookEngine()
     ? requestedViewer
     : "default";
 
-  // Image-gallery flipbook can render without a PDF source, so it needs its own "has content" path.
   const fbImages = Array.isArray(attributes.flipbookImages) ? attributes.flipbookImages.filter(Boolean) : [];
   const useImagesFlipbook = ["flipbook", "slider"].includes(currentViewer) && attributes.flipbookSourceType === "images" && fbImages.length > 0;
-  // A cover is not the document: nothing counts as shown (or viewed) until it is opened.
   const hasContent = !coverGated && (source || useImagesFlipbook);
 
-  // Document Insights. Never in the editor: `isBackend` is already the flag that tells
-  // the block preview and the metabox preview apart from a real visit, so previews are
-  // excluded by construction rather than by a setting. `hasContent` gates the view so a
-  // container still waiting on its file cannot count as read.
   const track = useTracking({
     enabled: !isBackend && trackingEnabled !== false,
     targetRef: ref,
     ready: !!hasContent,
   });
 
-  // Which overlay strategy this engine allows -- decided for the user, not asked.
-  // Settled by measuring each engine's real DOM:
-  //   default   -> drawn inside its own iframe (see the &wm= param above)
-  //   slider    -> dFlip builds measurable .df-page elements, so one mark per page
-  //   flipbook  -> dFlip's 3D mode draws every page into a SINGLE canvas and its
-  //                .df-page divs are 0x0, so per-page is impossible: container
-  //   gview     -> cross-origin iframe we can't script into: container
   const isGview = typeof previewSrc === "string" && previewSrc.includes("google.com/gview");
   const isWatermarked = !!(watermark?.enabled && (watermark.apply || ["screen"]).includes("screen"));
   const wmMode = currentViewer === "slider"
@@ -181,8 +159,11 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
       return;
     }
 
-    if (typeof ref.current?.querySelector(".iframe_wrapper").requestFullscreen === "function") {
-      ref.current?.querySelector(".iframe_wrapper").requestFullscreen();
+    const iframeWrapper = ref.current?.querySelector(".iframe_wrapper");
+    if (typeof iframeWrapper?.requestFullscreen === "function") {
+      Promise.resolve(iframeWrapper.requestFullscreen()).catch(() => {
+        ref.current?.classList.add("pdfp_fullscreen_opened");
+      });
     } else {
       ref.current?.classList.add("pdfp_fullscreen_opened");
     }
@@ -208,7 +189,6 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            {/* No Retry: retrying cannot turn a Word file into a PDF. */}
             <p>{describeUnsupportedFile(__, canDiagnose)}</p>
           </div>
         </div>

@@ -1,11 +1,3 @@
-/**
- * Where every "go Pro" link in the editor points.
- *
- * Pricing is a route inside the dashboard SPA rather than a menu page of its own, so
- * this is the dashboard screen plus a hash -- admin.php?page=pdf-poster-pricing is not
- * a registered page and lands on "You do not have sufficient permissions". The PHP
- * side's copy is PDFP_Functions::pricing_url().
- */
 export const PRICING_URL = "/wp-admin/edit.php?post_type=pdfposter&page=pdf-poster#/pricing";
 
 export const presetDelete = async (id) => {
@@ -51,11 +43,9 @@ export const ajaxCall = async (method = "GET", data = {}) => {
 export function isOldiPhoneOrIPad() {
   const userAgent = navigator.userAgent || navigator.vendor || window.opera;
 
-  // Check for iPhone or iPad
   const isIPhone = /iPhone/.test(userAgent);
   const isIPad = /iPad/.test(userAgent);
 
-  // Check for specific devices by their characteristics
   if (isIPhone && window.devicePixelRatio === 2 && window.screen.width === 375 && window.screen.height === 667) {
     return "iPhone 6";
   }

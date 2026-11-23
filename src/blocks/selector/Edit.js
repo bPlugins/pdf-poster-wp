@@ -20,8 +20,6 @@ function Edit(props) {
       return;
     }
     setIsLoading(true);
-    // apiFetch knows the REST root and sends the nonce; the route needs a logged-in user,
-    // and a bare request (no nonce) is treated as a guest and refused.
     apiFetch({ path: "/pdfposter/v1/single/" + tringle_text })
       .then((res) => setAttributes({ shadowAttributes: res }))
       .catch(() => setAttributes({ shadowAttributes: {} }))

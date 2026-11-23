@@ -15,16 +15,11 @@ const mount = (block) => {
   const attributesData = block.dataset.attributes;
   if (!attributesData) return;
 
-  // Stamped before rendering: createRoot() mutates the subtree, which re-enters the
-  // observer, and an unstamped container would be claimed a second time.
   block.setAttribute(MOUNTED, "true");
 
   try {
     const attributes = JSON.parse(attributesData);
     createRoot(block).render(<View attributes={attributes} id={block.id} />);
-    // Parsed once and handed to React, so the raw config (file URL included) has no
-    // reason to stay in the DOM. Dropped only once mounting succeeded: a failure keeps
-    // it so the next scan can retry.
     block.removeAttribute("data-attributes");
   } catch (e) {
     block.removeAttribute(MOUNTED);
@@ -35,7 +30,6 @@ const mount = (block) => {
 const scan = (root = document) => {
   if (!root || typeof root.querySelectorAll !== "function") return;
 
-  // A builder can hand us the element itself rather than a wrapper around it.
   if (root.nodeType === 1 && typeof root.matches === "function" && root.matches(SELECTOR)) {
     mount(root);
   }
@@ -47,8 +41,6 @@ let scanQueued = false;
 const queueScan = () => {
   if (scanQueued) return;
   scanQueued = true;
-  // Coalesce a burst of insertions into one pass, and let the builder finish writing
-  // the subtree before we read it.
   requestAnimationFrame(() => {
     scanQueued = false;
     scan(document);

@@ -1,18 +1,7 @@
 import { useState } from "react";
-// import BDevice from "./../BDevice";
 import BUnit from "./BUnit";
 import BDevice from "./BDevice";
 import { PanelRow, RangeControl, __experimentalNumberControl as NumberControl } from "@wordpress/components";
-/**
- *
- * @props {String} label
- * @props {Object} enable: {eDevice = true, eUnit = true, eNumberControl = true}
- * @props {Object} value: {number = 10, device = 'desktop', unit = 'px'}
- * @props {Array} units: ['px', 'em', '%']
- * @props {Function} onChange
- * @returns {Object}
- *
- */
 const BRangeControl = (props) => {
   const { label, enable = {}, value, onChange, units = ["px", "em", "%"], max: maxValue = 100, min = 0, finalMax = 0, device, onChangeDevice, unit = "px", onChangeUnit, step = 1 } = props;
   const { eDevice = true, eUnit = true, eNumberControl = true } = enable;

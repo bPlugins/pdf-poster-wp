@@ -1,4 +1,5 @@
-import { PanelBody, __experimentalUnitControl as UnitControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { UnitControl } from "../../../../../Components/HelpControls";
 import { useEffect } from "react";
 import { __ } from "@wordpress/i18n";
 import { compose } from "@wordpress/compose";

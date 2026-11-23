@@ -1,14 +1,3 @@
-/*
- * PDF Poster › Analytics.
- *
- * Everything is drawn with the dashboard's own tokens -- --bpl-dashboard-primary-color
- * (#146ef5), --bpl-dashboard-secondary-color (#ff7a00), title #070127, content #1b2e4b,
- * the #f6f8fa ground -- plus the slate ramp already used in src/admin.scss.
- *
- * Square corners throughout. Every radius in .bPlDashboard resolves to zero and
- * .bPlButton enforces it with !important, so nothing here is rounded either.
- */
-
 $slate-50: #f8fafc;
 $slate-100: #f1f5f9;
 $slate-200: #e2e8f0;
@@ -16,7 +5,7 @@ $slate-300: #cbd5e1;
 $slate-600: #475569;
 
 $views: #146ef5;
-$downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
+$downloads: #cc6200;
 
 .pdfpAnalytics {
     display: flex;
@@ -71,7 +60,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     gap: 10px;
 }
 
-/* Segmented control: borders collapse into one another, no radius. */
 .pdfpChips {
     display: flex;
 }
@@ -158,7 +146,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* ------------------------------------------------------------------ tiles */
 .pdfpTiles {
     display: grid;
     gap: 12px;
@@ -251,9 +238,8 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* ------------------------------------------------------------------ panels */
 .pdfpPanel {
-    padding: 0 !important; // .bPlDashboardCard ships 24px; the head owns its own padding
+    padding: 0 !important;
 }
 
 .pdfpPanelHead {
@@ -306,7 +292,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     max-width: 70ch;
 }
 
-/* ------------------------------------------------------------------- chart */
 .pdfpChartWrap {
     position: relative;
     padding: 14px 18px 6px;
@@ -388,7 +373,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* ------------------------------------------------------------------- table */
 .pdfpTableScroll {
     overflow-x: auto;
 }
@@ -428,12 +412,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/*
- * A url-keyed embed has no poster to name, so the page it sits on takes the primary link
- * and the file identity becomes metadata. Uses the same uppercase micro-label as the
- * table headers and stat tiles rather than a filled chip, which read as foreign next to
- * the rest of the page.
- */
 .pdfpDocCell {
     display: flex;
     flex-direction: column;
@@ -485,16 +463,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* ----------------------------------------------------- how counting works */
-/*
- * The old footnote was three facts run together as one grey paragraph, which is the
- * shape you give text you hope nobody reads. They are three separate answers, so they
- * get three cells -- the same 1px-gap grid the stat tiles use, so the strip belongs to
- * this screen rather than arriving as prose at the end of it.
- *
- * Deliberately quiet: hairlines instead of a card, 12px body, no shadow. It is
- * reference material under a report, and the report keeps the emphasis.
- */
 .pdfpLedger {
     border: 1px solid $slate-200;
     background: #fff;
@@ -515,8 +483,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
 .pdfpLedgerGrid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(214px, 1fr));
-    /* The 1px gap IS the rule between cells -- the ground shows through it, so the
-       hairlines cannot fall out of step with the wrapping. */
     gap: 1px;
     background: $slate-200;
 }
@@ -553,26 +519,15 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     color: $slate-600;
 }
 
-/* ---------------------------------------------------------- free-build state */
-/*
- * The locked history panel.
- *
- * Blur is spent ONLY on the plotted shape. The panel title, the legend, the date axis
- * and the counted days stay sharp, because those are the things the free build genuinely
- * knows -- and because a screen where everything is mush reads as an advertisement,
- * where a screen with one frosted band reads as a door.
- */
 .pdfpStage {
     position: relative;
 }
 
 .pdfpStageVeil {
-    // Nothing under the glass is reachable, and nothing there is worth selecting.
     pointer-events: none;
     user-select: none;
 }
 
-/* The example shape, and nothing that could be mistaken for a measurement. */
 .pdfpSilhouetteInk {
     filter: blur(5px);
     opacity: 0.55;
@@ -583,17 +538,10 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     stroke-width: 1;
 }
 
-/*
- * Where the y axis labels sit on the licensed chart. A block, never a blurred numeral:
- * a browser that drops `filter`, or a reader who turns it off, then degrades this panel
- * to "value withheld" rather than to "here is a made-up number".
- */
 .pdfpSkelMark {
     fill: $slate-200;
 }
 
-/* Scoped to the legend it sits in, because `.pdfpLegend span` would otherwise win on
-   specificity and repaint this as another series label. */
 .pdfpLegend .pdfpExampleTag {
     font-size: 10px;
     font-weight: 600;
@@ -605,16 +553,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     padding: 2px 7px;
 }
 
-/*
- * Frosted, not opaque. Recognising the layout underneath as the report a licence would
- * give is the whole argument, so the sheet is thin enough to read through.
- *
- * Deliberately NO backdrop-filter. This sheet spans the whole panel, so a blur here
- * would also soften the panel title, the legend and the date axis -- the very things
- * that are meant to stay sharp, because they are what the free build genuinely knows.
- * The only blur in this panel is the one on the plotted shape, where the withheld
- * measurements would be.
- */
 .pdfpGlass {
     position: absolute;
     inset: 0;
@@ -674,8 +612,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     color: var(--bpl-dashboard-content-color, #1b2e4b);
 }
 
-/* Chips, not a bulleted wall: the card's argument is the counted number above them, and
-   a six-line list competes with it for the same glance. */
 .pdfpLockFeats {
     display: flex;
     flex-wrap: wrap;
@@ -700,9 +636,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     .bPlButton {
         display: inline-flex;
         align-items: center;
-        // Roomier than the 10px/20px the header uses: the brand gradient runs blue to
-        // orange and passes through a muddy midpoint, which is all you see on a narrow
-        // button. Given the width of this CTA, it reads as intended.
         padding: 12px 26px;
         font-size: 14.5px;
         font-weight: 500;
@@ -724,11 +657,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     color: $slate-600;
 }
 
-/*
- * A locked chip was just clicked. The card is already on screen by the time this runs
- * -- scrollIntoView put it there -- so this only says WHICH thing answered the question,
- * which is why it is one pass and not a loop.
- */
 .pdfpStage.isPulsing .pdfpLockCard {
     animation: pdfpLockPulse 1s ease;
 }
@@ -752,13 +680,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/*
- * The Pro controls, drawn in the Pro position, locked.
- *
- * Hidden controls teach nothing; dashed ones teach the shape of the paid screen before
- * anybody pays, and let one screenshot serve both the plugin gallery and the pricing
- * page. Same box as .pdfpChip / .pdfpGhostBtn so the row stays one set of controls.
- */
 .pdfpChip.locked,
 .pdfpGhostBtn.locked {
     display: inline-flex;
@@ -786,15 +707,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     align-self: center;
 }
 
-/*
- * The "counting started" line under the chart.
- *
- * Only renders when the selected range reaches back further than the data goes, which
- * is mostly the first days after an upgrade -- exactly when a reader is most likely to
- * misread the empty leading days as a collapse. So it is welded to the chart's bottom
- * edge as a tinted, full-bleed annotation with the date in ink: it is a note ABOUT this
- * chart, where a loose grey paragraph underneath read as leftover text.
- */
 .pdfpChartNote {
     display: flex;
     align-items: flex-start;
@@ -821,9 +733,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* ------------------------------------------------------------- document picker */
-/* Squared off and sized like .pdfpChip / .pdfpGhostBtn so the controls row reads as
-   one set of controls rather than a native select dropped in beside them. */
 .pdfpDocPicker {
     display: inline-flex;
     align-items: center;
@@ -850,7 +759,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* Reads as the link it replaced; it is a button so resetting keeps the chosen range. */
 .pdfpCrumbBtn {
     font-family: inherit;
     font-size: inherit;
@@ -865,8 +773,6 @@ $downloads: #cc6200; // brand #ff7a00 one step darker: 2.61:1 -> 3.95:1 on white
     }
 }
 
-/* One home for "Counting since …". It used to sit inside a tile foot, where it wrapped
-   to two lines and repeated a phrase already on both neighbouring tiles. */
 .pdfpSinceLine {
     display: block;
     margin: 12px 0 0;

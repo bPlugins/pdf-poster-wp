@@ -1,17 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-/**
- * Daily views and downloads.
- *
- * Hand-authored SVG rather than a charting library: two series over at most 366 points
- * needs no runtime, and adding one would be the largest dependency in the plugin.
- *
- * Colours are the brand pair, with one derivation. #ff7a00 measures 2.61:1 on white --
- * under the 3:1 a 2px line needs to be legible -- so downloads use the same hue one step
- * darker, #cc6200, at 3.95:1. Blue against orange is also the most colour-blind-safe
- * pairing available (ΔE 31.8 protanopia), and both series carry a legend entry AND a
- * direct label on the last point, so identity never rests on colour alone.
- */
 const VIEWS = '#146ef5';
 const DOWNLOADS = '#cc6200';
 
@@ -38,7 +26,7 @@ const Chart = ({ series }) => {
         const iw = W - PAD.left - PAD.right;
         const ih = H - PAD.top - PAD.bottom;
 
-        // A single day would otherwise divide by zero; draw it centred instead.
+        /** A single day would otherwise divide by zero; draw it centred instead. */
         const x = (i) => (n <= 1 ? PAD.left + iw / 2 : PAD.left + (iw * i) / (n - 1));
         const y = (v) => PAD.top + ih - (ih * v) / top;
 
@@ -47,7 +35,6 @@ const Chart = ({ series }) => {
 
         const ticks = [0, top / 4, top / 2, (top * 3) / 4, top];
 
-        // Roughly six labels, whatever the range length, landing on real indices.
         const every = Math.max(1, Math.round(n / 6));
         const xLabels = points.map((p, i) => ({ i, p })).filter(({ i }) => i % every === 0 || i === n - 1);
 
@@ -74,19 +61,14 @@ const Chart = ({ series }) => {
         setHover(Math.max(0, Math.min(n - 1, i)));
     };
 
-    // Switching the range replaces the series with a shorter one, and a hover index held
-    // over from the longer one indexes past its end. Drop it whenever the length changes.
     useEffect(() => {
         setHover(null);
     }, [n]);
 
     if (!n) return null;
 
-    // Belt as well as braces: the effect above runs after this render, so the very first
-    // render following a range change still sees the stale index.
     const active = hover != null && hover >= 0 && hover < n ? points[hover] : null;
 
-    // Flip the tooltip to the other side of the crosshair near the right edge.
     const tipLeft = active ? (x(hover) / W) * 100 : 0;
     const flip = tipLeft > 62;
 
@@ -122,8 +104,6 @@ const Chart = ({ series }) => {
                 <path d={line('views')} fill='none' stroke={VIEWS} strokeWidth='2' strokeLinejoin='round' strokeLinecap='round' />
                 <path d={line('downloads')} fill='none' stroke={DOWNLOADS} strokeWidth='2' strokeLinejoin='round' strokeLinecap='round' />
 
-                {/* Emphasised endpoint plus a direct label, so the two series stay
-                    distinguishable without reading the legend. */}
                 {[['views', VIEWS], ['downloads', DOWNLOADS]].map(([key, colour]) => (
                     <g key={key}>
                         <circle cx={x(n - 1)} cy={y(points[n - 1][key])} r='4.5' fill={colour} stroke='#fff' strokeWidth='2' />

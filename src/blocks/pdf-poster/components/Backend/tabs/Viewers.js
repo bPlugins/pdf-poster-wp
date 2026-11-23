@@ -1,4 +1,5 @@
-import { Button, PanelBody, PanelRow, SelectControl, TextControl } from "@wordpress/components";
+import { Button, PanelBody, PanelRow, TextControl as UploadUrlField } from "@wordpress/components";
+import { SelectControl } from "../../../../../Components/HelpControls";
 import { MediaUpload, MediaUploadCheck } from "@wordpress/block-editor";
 import { Notice, Label } from "../../../../../../../bpl-tools/Components";
 import { __ } from "@wordpress/i18n";
@@ -6,16 +7,10 @@ import { PDFIcon } from "../../../../../icons/PDF";
 import { hasFlipbookEngine } from "../../../utils";
 import { PanelNewBadge } from "../../../../../Components/NewBadge";
 
-// Adobe needs the premium PDF Embed bridge and Scroll is premium-only. Both stay listed
-// so they keep selling, but picking one opens the upgrade modal instead of storing a
-// value that would render an empty container. 
-
 const Viewers = ({ setAttributes, attributes }) => {
     const { file, adobeEmbedder, flipbookSourceType = "pdf", flipbookImages = [] } = attributes;
     const requestedViewer = adobeEmbedder === true ? "adobe" : (adobeEmbedder === false ? "default" : (adobeEmbedder || "default"));
 
-    // FlipBook and Slider are free, but they render through dFlip. Only offer engines
-    // this build can actually draw, and show Default as selected for anything else.
     const flipbookAvailable = hasFlipbookEngine();
     const isFlipbookEngine = ["flipbook", "slider"].includes(requestedViewer) && flipbookAvailable;
     const selectedViewer = isFlipbookEngine ? requestedViewer : "default";
@@ -26,9 +21,6 @@ const Viewers = ({ setAttributes, attributes }) => {
 
     if (flipbookAvailable) {
         viewerOptions.push(
-            // "(New)" in the text, not a chip: these are <option> elements in a native
-            // select, which renders no markup. The metabox marks the same two entries
-            // with pdfp_new_badge(), where markup is possible.
             { label: __("FlipBook (New)", "pdf-poster"), value: "flipbook" },
             { label: __("Slider (New)", "pdf-poster"), value: "slider" },
         );
@@ -48,16 +40,10 @@ const Viewers = ({ setAttributes, attributes }) => {
                 }}
             />
 
-            {/* Source fields sit beside the engine picker, mirroring the metabox General
-                section order: Viewer -> PDF Source -> Flipbook Source -> Flipbook Pages. */}
-            {/* Mirrors bpl-tools' InlineMediaUpload, which hands back only the URL. render.php
-                resolves the file from fileId before the URL, so a stale id left behind here
-                keeps serving the previous PDF on the front end. Picking from the library
-                records the new id; a typed URL has no attachment, so the id is cleared. */}
             <div className="mt10">
                 <Label className="mb5">{__("Upload PDF", "pdf-poster")}</Label>
                 <PanelRow className="bPlInlineMediaUpload">
-                    <TextControl value={file} onChange={(url) => setAttributes({ file: url, fileId: 0 })} placeholder={__("Upload PDF", "pdf-poster")} />
+                    <UploadUrlField value={file} onChange={(url) => setAttributes({ file: url, fileId: 0 })} placeholder={__("Upload PDF", "pdf-poster")} />
                     <MediaUpload
                         allowedTypes={["application/pdf"]}
                         onSelect={(media) => setAttributes({ file: media.url, fileId: media.id || 0 })}
@@ -78,7 +64,7 @@ const Viewers = ({ setAttributes, attributes }) => {
                     ]} onChange={(flipbookSourceType) => setAttributes({ flipbookSourceType })} help={__("Build the flipbook from a PDF file or from an ordered set of images.", "pdf-poster")} />
 
                     {flipbookSourceType === "images" && (
-                        <PanelRow>
+                        <PanelRow className="mt10">
                             <div style={{ width: "100%" }}>
                                 <MediaUploadCheck>
                                     <MediaUpload

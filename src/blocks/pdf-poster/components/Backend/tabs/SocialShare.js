@@ -1,4 +1,5 @@
-import { PanelBody, SelectControl, ToggleControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { SelectControl, ToggleControl } from "../../../../../Components/HelpControls";
 import { __ } from "@wordpress/i18n";
 import { PDFIcon } from "../../../../../icons/PDF";
 
@@ -24,7 +25,7 @@ const SocialShare = ({ attributes, setAttributes }) => {
                         label={__("Share Position", "pdf-poster")}
                         value={position}
                         onChange={(position) => setAttributes({ socialShare: { ...socialShare, position } })}
-                        className="mt20 pt10"
+                        className="mt10 pt10"
                         help={__("Select where the sharing buttons should appear.", "pdf-poster")}
                     />
 

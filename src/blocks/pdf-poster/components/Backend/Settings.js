@@ -37,8 +37,6 @@ const Settings = (props) => {
   const { statePresets = [] } = attributes;
 
   useEffect(() => {
-    // Dropbox logic removed
-
     const fetch = async () => {
       const response = await ajaxCall("GET", {
         model: "Presets",
@@ -48,7 +46,6 @@ const Settings = (props) => {
     };
     fetch();
 
-    /// update new attributes
     if (!attributes.btnStyles) {
       setAttributes({ btnStyles: popupOptions.btnStyle });
     }
@@ -73,8 +70,6 @@ const Settings = (props) => {
     setAttributes({ popupOptions: newPopupOptions });
   };
 
-  // No panel renders a locked control any more: each one offers what this build can do
-  // and names the rest in a Premium notice, so there is no upgrade click to route.
   const panelProps = { attributes, setAttributes, updatePopupOptions };
 
 
@@ -110,7 +105,6 @@ const Settings = (props) => {
         <Modal title={__("Do you want to delete?", "pdf-poster")} onRequestClose={() => setConfirmModalOpen(false)}>
           <div className="confirmPresetDelete">
             {loading && <span className="pdfp_loader"></span>}
-            {/* <Button variant="primary" onClick={() => setConfirmModalOpen(false)}>{__('No', "pdf-poster")}</Button> */}
             <Button
               disabled={loading}
               variant="primary"

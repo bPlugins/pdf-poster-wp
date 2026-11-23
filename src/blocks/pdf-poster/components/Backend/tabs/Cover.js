@@ -1,4 +1,5 @@
-import { Button, Notice as WPNotice, PanelBody, SelectControl, Spinner, TextControl } from "@wordpress/components";
+import { Button, Notice as WPNotice, PanelBody, Spinner } from "@wordpress/components";
+import { SelectControl, TextControl } from "../../../../../Components/HelpControls";
 import { MediaUpload, MediaUploadCheck } from "@wordpress/block-editor";
 import { __, sprintf } from "@wordpress/i18n";
 import { Notice } from "../../../../../../../bpl-tools/Components";
@@ -14,10 +15,7 @@ const ERRORS = {
     failed: __("The cover could not be made.", "pdf-poster"),
 };
 
-/**
- * Auto Thumbnail. Sits right under Viewer: "Cover first" is a choice about how the
- * viewer appears, and the cover itself belongs to the PDF picked there.
- */
+/** Auto Thumbnail. */
 const Cover = ({ attributes, setAttributes }) => {
     const { coverFirst = "default", coverButtonText = "", fileId = 0, protect, popupOptions } = attributes;
     const store = typeof window !== "undefined" ? window.pdfpCover : null;
@@ -80,6 +78,7 @@ const Cover = ({ attributes, setAttributes }) => {
                             <div className="pdfp-cover-panel__thumb">
                                 {state?.thumb ? <img src={state.thumb} alt="" /> : state?.making ? <Spinner /> : <span>PDF</span>}
                             </div>
+                            <div className="pdfp-cover-panel__body">
                             <div className="pdfp-cover-panel__status">
                                 {!state && <span>{__("Checking…", "pdf-poster")}</span>}
                                 {state?.making && <span>{__("Making cover…", "pdf-poster")}</span>}
@@ -92,7 +91,6 @@ const Cover = ({ attributes, setAttributes }) => {
                                 {state && !state.making && !state.cover && !state.removed && state.error && <span className="pdfp-cover-panel__error">{ERRORS[state.error] || ERRORS.failed}</span>}
                                 {state && !state.making && !state.cover && !state.removed && !state.error && !config.auto && <span>{__("No cover yet.", "pdf-poster")}</span>}
                             </div>
-                        </div>
 
                         <div className="pdfp-cover-panel__actions">
                             <Button variant="secondary" size="small" disabled={!state || state.making} onClick={() => store.generate(fileId, { force: true })}>
@@ -111,12 +109,12 @@ const Cover = ({ attributes, setAttributes }) => {
                                 <Button variant="link" isDestructive size="small" onClick={() => store.remove(fileId)}>{__("Remove", "pdf-poster")}</Button>
                             )}
                         </div>
+                            </div>
+                        </div>
                     </>
                 )}
             </div>
 
-            {/* Cover design is Pro -- named here rather than shown as controls, the same
-                way the Watermark panel names its Pro half. */}
             <Notice status='premium' isIcon={true}>
                 {__('Unlock cover design: style every cover at once or one block at a time — background, box height, image fit, width, corners and shadow, plus the Open button\'s position, colors, hover colors, font size, radius and padding. Choose which page becomes the cover, the image size, and WebP covers—available exclusively in Premium.', 'pdf-poster')}
             </Notice>

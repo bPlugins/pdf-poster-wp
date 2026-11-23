@@ -1,15 +1,14 @@
-import { PanelBody, SelectControl, __experimentalUnitControl as UnitControl } from "@wordpress/components";
-import { ToggleControl, TextControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { SelectControl, UnitControl, ToggleControl, TextControl, withHelpIcon } from "../../../../../Components/HelpControls";
 import { __ } from "@wordpress/i18n";
 import { PDFIcon } from "../../../../../icons/PDF";
-import { InlineMediaUpload } from "../../../../../../../bpl-tools/Components/MediaControl/MediaControl";
+import { InlineMediaUpload as BplInlineMediaUpload } from "../../../../../../../bpl-tools/Components/MediaControl/MediaControl";
+
+const InlineMediaUpload = withHelpIcon(BplInlineMediaUpload);
 import Label from "../../../../../../../bpl-tools/Components/Label/Label";
 
 const Popup = ({ attributes, updatePopupOptions }) => {
     const { popupOptions } = attributes;
-    // triggerAlignment defaults here as well as in block.json: a block saved before the
-    // attribute existed carries a popupOptions object without it, and object defaults are
-    // not deep-merged, so the saved object wins and the key stays undefined.
     const { enabled, text, triggerType, image, imagePdfIcon, imageHeight, imageWidth, triggerAlignment = "center" } = popupOptions;
 
     return (
@@ -20,13 +19,11 @@ const Popup = ({ attributes, updatePopupOptions }) => {
 
             {enabled && <>
 
-                {/* trigger type - image/button */}
                 <SelectControl className="mt10" label={__("Trigger Type", "pdf-poster")} value={triggerType} onChange={(value) => updatePopupOptions("triggerType", value)} help={__("Select the trigger type for the popup.", "pdf-poster")} options={[
                     { label: __("Button", "pdf-poster"), value: "button" },
                     { label: __("Image", "pdf-poster"), value: "image" }
                 ]} />
 
-                {/* Alignment */}
                 <SelectControl className="mt10" label={__("Alignment", "pdf-poster")} value={triggerAlignment} onChange={(value) => updatePopupOptions("triggerAlignment", value)} help={__("Select the alignment for the popup trigger.", "pdf-poster")} options={[
                     { label: __("Left", "pdf-poster"), value: "left" },
                     { label: __("Center", "pdf-poster"), value: "center" },

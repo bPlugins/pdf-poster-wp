@@ -1,11 +1,3 @@
-// import styles from "./styles.module.scss";
-/**
- *
- * @props {String} value: '%'
- * @props {Array} units: ['px', 'em', '%']
- * @props {Function} onChange
- * @returns {String}
- */
 const BUnit = ({ value = "%", units = ["px", "em", "%"], onChange }) => {
 	return (
 		<div>

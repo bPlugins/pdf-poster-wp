@@ -22,11 +22,3 @@ const Settings = ({ attributes, setAttributes, options }) => {
 };
 
 export default Settings
-// export default compose([
-//   withSelect((select) => {
-//     const docs = select("core").getEntityRecords("postType", "pdfposter", { per_page: 100 });
-//     return {
-//       docs,
-//     };
-//   }),
-// ])(Settings);

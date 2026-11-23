@@ -1,4 +1,5 @@
-import { PanelBody, ToggleControl, TextControl } from "@wordpress/components";
+import { PanelBody } from "@wordpress/components";
+import { ToggleControl, TextControl } from "../../../../../Components/HelpControls";
 import { Notice } from "../../../../../../../bpl-tools/Components";
 import { __ } from "@wordpress/i18n";
 import { PDFIcon } from "../../../../../icons/PDF";
@@ -8,9 +9,6 @@ const Actions = ({ setAttributes, attributes }) => {
 
     const normalizedViewer = adobeEmbedder === true ? "adobe" : (adobeEmbedder === false ? "default" : adobeEmbedder);
 
-    // Mirrors Viewer's `useImagesFlipbook`. In that state the pages are images, there is no
-    // file behind them, and Header suppresses the Download button -- so the toggle and its
-    // label would have no effect and are hidden rather than left as dead controls.
     const fbImages = Array.isArray(attributes.flipbookImages) ? attributes.flipbookImages.filter(Boolean) : [];
     const useImagesFlipbook = ["flipbook", "slider", "scroll"].includes(normalizedViewer)
         && attributes.flipbookSourceType === "images"

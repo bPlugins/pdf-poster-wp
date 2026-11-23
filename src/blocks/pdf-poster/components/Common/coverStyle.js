@@ -1,20 +1,12 @@
-/**
- * Cover look -- mirror of PDFP_Cover::STYLE_DEFAULTS / style_attrs()
- * (includes/rest/class-pdfp-cover.php). Keep defaults, classes and custom properties
- * in step with the PHP side: render.php prints the cover first and React redraws it.
- *
- * On the front end render.php has already sanitised coverStyle; in the editor the
- * values come straight from the controls, so numbers are clamped here too.
- */
 export const COVER_STYLE_DEFAULTS = {
   bgOn: true,
   bg: "#525659",
   radius: 4,
-  height: "viewer", // viewer | auto
-  fit: "contain", // contain | cover
-  imgWidth: 100, // % of the box
+  height: "viewer",
+  fit: "contain",
+  imgWidth: 100,
   shadow: true,
-  btnPos: "below", // below | bottom | center | none
+  btnPos: "below",
   btnBg: "#2271b1",
   btnColor: "#ffffff",
   btnHoverBg: "#135e96",
@@ -30,10 +22,7 @@ const clamp = (value, fallback, min, max) => {
 };
 const oneOf = (value, list, fallback) => (list.includes(value) ? value : fallback);
 
-/**
- * A complete design: `input`'s own values on top of `base` (the site design in the
- * editor; on the front end render.php already sent a complete object).
- */
+/** Merge `input` over `base` into a complete cover design. */
 export const normalizeCoverStyle = (input, base = COVER_STYLE_DEFAULTS) => {
   const s = input && typeof input === "object" ? input : {};
   const d = base && typeof base === "object" ? { ...COVER_STYLE_DEFAULTS, ...base } : COVER_STYLE_DEFAULTS;

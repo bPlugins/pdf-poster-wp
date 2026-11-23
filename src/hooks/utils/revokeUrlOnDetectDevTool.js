@@ -1,18 +1,16 @@
 export default function revokeUrlOnDetectDevTool(objUrl) {
   function detectDevTool(allow) {
     if (isNaN(+allow)) allow = 100;
-    var start = +new Date(); // Validation of built-in Object tamper prevention.
+    var start = +new Date();
     // eslint-disable-next-line no-debugger
     if (isDevToolsOpen()) {
       removeAllPDF();
     }
     // eslint-disable-next-line no-debugger
-    // debugger;
-    var end = +new Date(); // Validates too.
+    var end = +new Date();
     if (isNaN(start) || isNaN(end) || end - start > allow) {
       URL.revokeObjectURL(objUrl);
       alert("please close developer tools");
-      // iframe.src = "";
     }
   }
 
@@ -47,7 +45,6 @@ function isDevToolsOpen() {
   const isMobile = /android|iphone|ipad|ipod/i.test(ua);
 
   if (isMobile) {
-    // Disable DevTools detection for mobile to avoid false positives
     return false;
   }
 

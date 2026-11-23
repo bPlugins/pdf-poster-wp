@@ -1,4 +1,3 @@
-// import "./public/index";
 import "./public.scss";
 import { getParams } from "./utils";
 
@@ -26,7 +25,7 @@ document.addEventListener("adobe_dc_view_sdk.ready", function () {
   documents.forEach((doc) => {
     let url = doc?.href || doc?.dataset?.href;
     const divId = doc?.dataset?.id || doc?.parentElement?.id;
-    const protect = true; //doc?.dataset.protect || false;
+    const protect = true;
     const option = JSON.parse(doc?.dataset?.options, "{}");
     const clientId = PDFP.scramble("decode", pdfp.adobeClientKey);
     const parentElement = doc.parentElement;
@@ -95,10 +94,8 @@ class PDFP {
       if (document.exitFullscreen) {
         document.exitFullscreen();
       } else if (document.webkitExitFullscreen) {
-        /* Safari */
         document.webkitExitFullscreen();
       } else if (document.msExitFullscreen) {
-        /* IE11 */
         document.msExitFullscreen();
       }
     });
@@ -131,9 +128,9 @@ class PDFP {
 
         function detectDevTool(allow) {
           if (isNaN(+allow)) allow = 100;
-          var start = +new Date(); // Validation of built-in Object tamper prevention.
+          var start = +new Date();
           debugger;
-          var end = +new Date(); // Validates too.
+          var end = +new Date();
           if (isNaN(start) || isNaN(end) || end - start > allow) {
             URL.revokeObjectURL(objUrl);
             alert("please close devtool");
@@ -152,7 +149,6 @@ class PDFP {
             window.attachEvent("onfocus", detectDevTool);
             window.attachEvent("onblur", detectDevTool);
           } else {
-            // setTimeout(argument.callee, 0); // argument is not defined in modules
           }
         } else {
           window.addEventListener("load", detectDevTool);
@@ -177,7 +173,6 @@ class PDFP {
               }
             }
           } catch (e) {
-             // cross origin
           }
         };
 
@@ -186,10 +181,6 @@ class PDFP {
           attachProtection();
         }
       }
-
-      // disable context menu
-
-      // disable ctrl, alt, shift, f12
 
       if (infos?.alert) {
         document.oncontextmenu = function (e) {
@@ -201,8 +192,6 @@ class PDFP {
           e.preventDefault();
         };
       }
-      // if (wrapper.querySelector(".pdfp_fullscreen")) wrapper.querySelector(".pdfp_fullscreen").href = source;
-      // if (wrapper.querySelector(".pdfp_download")) wrapper.querySelector(".pdfp_download").href = source;
     } else {
       const params = getParams(iframe?.src);
       const file = new URL(params?.file);
@@ -222,7 +211,6 @@ class PDFP {
     let iframe = null;
     let frame = null;
 
-    // get the exact wrapper
     if (wrapper === null) {
       return false;
     }
@@ -242,7 +230,6 @@ class PDFP {
       wrapper = wrapper.querySelector(".pdfp_wrapper");
     }
 
-    //get data from attribute if it not pass in function
     if (!options && wrapper?.dataset?.options != undefined) {
       options = JSON.parse(wrapper?.dataset?.options || "{}");
     }

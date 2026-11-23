@@ -1,4 +1,5 @@
-import { PanelBody, PanelRow, __experimentalUnitControl as UnitControl } from "@wordpress/components";
+import { PanelBody, PanelRow } from "@wordpress/components";
+import { HelpLabel, UnitControl } from "../../../../../Components/HelpControls";
 import BColor from "../../../../../Components/BColor";
 import BSpacer from "../../../../../Components/BSpacer";
 import { PDFIcon } from "../../../../../icons/PDF";
@@ -22,31 +23,22 @@ const Styles = ({ attributes, setAttributes }) => {
 
                 <div className="pdfp-panel-divider"> {__("Button", "pdf-poster")}</div>
 
-                <div className="components-base-control">
+                <div className="components-base-control mt10">
                     <PanelRow style={{ marginBottom: '4px' }}>
-                        <label className="components-base-control__label">{__("Button Background", "pdf-poster")}</label>
+                        <label className="components-base-control__label"><HelpLabel label={__("Button Background", "pdf-poster")} help={__("Choose a background color for the buttons.", "pdf-poster")} /></label>
                         <BColor value={background} onChange={(background) => setBtnStyles({ ...btnStyles, background })} />
                     </PanelRow>
-                    <p className="components-base-control__help" style={{ marginTop: '0', marginBottom: '12px' }}>
-                        {__("Choose a background color for the buttons.", "pdf-poster")}
-                    </p>
                 </div>
 
-                <div className="components-base-control">
+                <div className="components-base-control mt10">
                     <PanelRow style={{ marginBottom: '4px' }}>
-                        <label className="components-base-control__label">{__("Button Color", "pdf-poster")}</label>
+                        <label className="components-base-control__label"><HelpLabel label={__("Button Color", "pdf-poster")} help={__("Choose a text color for the buttons.", "pdf-poster")} /></label>
                         <BColor value={color} onChange={(color) => setBtnStyles({ ...btnStyles, color })} />
                     </PanelRow>
-                    <p className="components-base-control__help" style={{ marginTop: '0', marginBottom: '12px' }}>
-                        {__("Choose a text color for the buttons.", "pdf-poster")}
-                    </p>
                 </div>
 
-                <div className="components-base-control">
-                    <BSpacer title={__("Padding", "pdf-poster")} value={padding || {}} onChange={(padding) => setBtnStyles({ ...btnStyles, padding })} />
-                    <p className="components-base-control__help" style={{ marginTop: '0', marginBottom: '12px' }}>
-                        {__("Set the internal spacing for the buttons.", "pdf-poster")}
-                    </p>
+                <div className="components-base-control mt10">
+                    <BSpacer title={<HelpLabel label={__("Padding", "pdf-poster")} help={__("Set the internal spacing for the buttons.", "pdf-poster")} />} value={padding || {}} onChange={(padding) => setBtnStyles({ ...btnStyles, padding })} />
                 </div>
             </>}
 

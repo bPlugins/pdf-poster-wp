@@ -15,49 +15,18 @@ const Uploader = ({ setAttributes }) => {
       setIsValid(false);
       return false;
     }
-    // createVideo();
     setIsValid(true);
     setSource("");
-    // A hand-typed URL has no attachment behind it, so clear any id inherited from a
-    // previously picked file rather than leaving it to override the new URL.
     setAttributes({ file: source, fileId: 0 });
   };
 
   const validURL = (str) => {
-    var pattern = new RegExp("https?", "i"); // fragment locator
+    var pattern = new RegExp("https?", "i");
     return !!pattern.test(str);
   };
 
-  // const handleLicenseActive = async () => {
-  //   // licenseWrapper, {
-  //   //   products: ["pdfposter", "uoGmX"],
-  //   //   prefix: "pdfp",
-  //   // }
-  //   // setLoading(true)
-  //   new LicenseHandler(modalRef.current, {
-  //       products: ["pdfposter", "uoGmX"],
-  //       prefix: "pdfp",
-  //   });
-
-  // }
-
   return (
     <Fragment>
-      {/* {!pdfp?.pipe && isOpen && (
-        <Modal title={__("Active the license key", "pdf-poster")} onRequestClose={() => setOpen(false)} className="license_activation_form" ref={modalRef}>
-          <p>
-            {__(
-              "PDF Poster PRO license key is not activated yet. Please active the license key to available all the pro features. ", "pdf-poster"
-            )}
-            {" "}
-            
-          </p>
-          <a href="https://pdfposter.com/docs/license-activation/" target="_blank" className="button button-primary">
-            {__("Learn More", "pdf-poster")}
-          </a>
-       
-        </Modal>
-      )} */}
       <Placeholder
         icon={
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="html5-block-icon">

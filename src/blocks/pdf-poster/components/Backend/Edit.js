@@ -14,9 +14,7 @@ function Edit(props) {
   const [modalOpen, setModalOpen] = useState(false);
   const [preset, setPreset] = useState({ preset: attributes });
 
-  //generate new unique ID
   useEffect(() => {
-    // setAttributes({ adobeOptions: { ...adobeOptions, updated: true } });
   }, []);
 
   const id = `block-${clientId}`;
@@ -31,8 +29,6 @@ function Edit(props) {
       <style>{additional?.CSS}</style>
       <Settings setModalOpen={setModalOpen} {...props} setPreset={setPreset} />
       <Viewer attributes={attributes} RichText={RichText} __={__} setAttributes={setAttributes} isBackend={true} isSelected={isSelected} id={id} />
-      {/* Saved block presets are Pro, so the modal is never mounted here. Kept in
-          place so the Pro build's PresetModal has a slot to land in. */}
     </div>
   );
 }

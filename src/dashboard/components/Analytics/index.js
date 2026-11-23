@@ -5,18 +5,6 @@ import Chart from './Chart';
 import LockedHistory from './LockedHistory';
 import './style.scss';
 
-/**
- * PDF Poster › Analytics.
- *
- * A route inside the dashboard that already exists rather than a second admin page with
- * its own React root: it inherits the header, the nav, Roboto/Lato and the palette, and
- * costs two lines in App.js and Layout.js instead of a new mount and a second stylesheet.
- *
- * Every panel here describes one window, so the whole screen is fed by a single request
- * (model=Analytics, method=summary). Splitting it would let the tiles and the chart
- * disagree whenever responses landed out of order.
- */
-
 const RANGES = [
     { days: 1, label: 'Today' },
     { days: 7, label: '7 days' },
@@ -37,28 +25,14 @@ const delta = (now, before) => {
     return Math.round(((now - before) / before) * 100);
 };
 
-/**
- * Props for a link that leaves the report.
- *
- * Opening in a new tab keeps the range and document filter you were looking at, and
- * `rel=noopener` stops the new tab reaching back through window.opener. The aria-label
- * carries the warning a sighted user gets from the tab appearing.
- */
+/** Props for a link that leaves the report. */
 const newTab = (label) => ({
     target: '_blank',
     rel: 'noopener noreferrer',
     'aria-label': `${label} (opens in a new tab)`,
 });
 
-/**
- * The document filter.
- *
- * Grouped rather than one flat list: a saved poster and a url-keyed embed are different
- * kinds of thing, and an embed is named by the page it sits on because its own identity
- * is a hash nobody can recognise.
- *
- * Present on both tiers. Free filters today's figures; Pro filters the whole report.
- */
+/** The document filter. */
 const DocPicker = ({ list, value, onChange }) => (
     <label className='pdfpDocPicker'>
         <span className='screen-reader-text'>Document</span>
@@ -121,13 +95,6 @@ const DocTable = ({ rows, loading, emptyText }) => {
                                             {doc.title}
                                         </a>
                                     ) : (
-                                        /* No saved poster behind it. The page
-                                           the block sits on IS the useful name
-                                           here, so it takes the primary blue
-                                           link -- exactly like a poster row --
-                                           and the file identity drops to the
-                                           micro-label the rest of this page
-                                           uses for metadata. */
                                         <div className='pdfpDocCell'>
                                             {doc.origin?.id ? (
                                                 <>
@@ -194,25 +161,13 @@ const DocTable = ({ rows, loading, emptyText }) => {
     );
 };
 
-/**
- * The empty-state sentence for a documents table.
- *
- * "Your own visits are not counted" is only true while Settings > Analytics is excluding
- * editors -- it is a switch, not a fact. Telling someone their visits are ignored when
- * they are being counted sends them hunting for a bug that is not there.
- */
+/** The empty-state sentence for a documents table. */
 const emptyFor = (window_, excludeEditors) =>
     `Nothing recorded ${window_} yet. Visit a page where a document is embedded${
         excludeEditors ? ' — your own visits are not counted while you are logged in as an editor' : ''
     }.`;
 
-/**
- * The padlock on a range the free build cannot read.
- *
- * The locked chips are DRAWN rather than hidden: the free user learns the shape of the
- * paid screen before paying, and one screenshot of this page serves both the plugin
- * gallery and the pricing page.
- */
+/** The padlock on a range the free build cannot read. */
 const RangeLock = () => (
     <svg className='pdfpChipLock' viewBox='0 0 9 11' aria-hidden='true' focusable='false'>
         <path d='M2 4.5V3.2a2.5 2.5 0 0 1 5 0v1.3' fill='none' stroke='currentColor' strokeWidth='1.2' />
@@ -220,18 +175,6 @@ const RangeLock = () => (
     </svg>
 );
 
-/**
- * How counting works.
- *
- * The same three facts the footnote carried as one paragraph, in the labelled cells the
- * rest of this screen is built from. People arrive with three separate questions --
- * "does this count me twice?", "does it survive my page cache?", "where does the data
- * go?" -- and three sentences run together answer none of them at a glance.
- *
- * ONE component for both tiers. The paragraph used to be written out twice in this
- * file, which is one careless edit away from the free and paid screens making different
- * promises about privacy.
- */
 const FACTS = [
     {
         key: 'view',
@@ -291,13 +234,7 @@ const Delta = ({ value }) => {
     return <span className={`pdfpPill ${value > 0 ? 'up' : 'down'}`}>{value > 0 ? `+${value}%` : `${value}%`}</span>;
 };
 
-/**
- * The document filter comes from the page URL, not from state.
- *
- * "Show Analytics" on a poster is a real page load carrying ?doc=p:123, so the filter has
- * to survive that navigation -- and it means the filtered view is a bookmarkable,
- * shareable link rather than a mode you can only reach by clicking.
- */
+/** The document filter comes from the page URL, not from state. */
 const docFromUrl = () => {
     try {
         const value = new URLSearchParams(window.location.search).get('doc') || '';
@@ -314,9 +251,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
     const [state, setState] = useState({ loading: true, data: null, error: null });
     const [exporting, setExporting] = useState(false);
 
-    // Free build only. A locked chip answers a question the reader just asked about
-    // their own data, so it brings the card that answers it into view and flags it --
-    // opening a payment dialog at that moment is where the goodwill goes.
     const stageRef = useRef(null);
     const [pulsing, setPulsing] = useState(false);
 
@@ -332,14 +266,7 @@ const Analytics = ({ isPremium, adminUrl }) => {
         return () => window.clearTimeout(t);
     }, [pulsing]);
 
-    /**
-     * Change the filter and keep the URL honest.
-     *
-     * replaceState rather than a reload: the request is already re-fired by the effects
-     * below, and a full navigation would throw away the selected range. Writing ?doc=
-     * back into the address bar keeps the filtered view bookmarkable and shareable,
-     * which is the property docFromUrl() exists to support.
-     */
+    /** Change the filter and keep the URL honest. */
     const selectDoc = useCallback((next) => {
         setDoc(next);
 
@@ -352,12 +279,9 @@ const Analytics = ({ isPremium, adminUrl }) => {
             }
             window.history.replaceState({}, '', url);
         } catch (e) {
-            // A browser that refuses history writes still filters correctly; only the
-            // bookmarkability is lost, so this is not worth surfacing.
         }
     }, []);
 
-    // The picker is on both tiers, so its list is fetched on both.
     useEffect(() => {
         let alive = true;
 
@@ -395,9 +319,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
         if (isPremium) load(days);
     }, [days, isPremium, load]);
 
-    // Free build only. summary() is Pro and 403s, so the free screen is fed by today(),
-    // which answers for every tier. A licensed build never draws that branch and never
-    // makes this request.
     const [today, setToday] = useState({ loading: true, data: null });
 
     useEffect(() => {
@@ -422,8 +343,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
         };
     }, [isPremium, doc]);
 
-    // Component scope, not inside a branch: both tiers show "of N documents", and N is
-    // the picker's own list so the tile and the selectable documents are one set.
     const docTotal = (docList.posters?.length || 0) + (docList.embeds?.length || 0);
 
     const { loading, data, error } = state;
@@ -432,8 +351,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
     const previous = data?.previous || { views: 0, downloads: 0 };
     const docs = data?.docs || [];
 
-    // What the deltas are measured against. A one-day range compares with yesterday,
-    // and "vs previous 1 days" is the kind of string that makes a product look unfinished.
     const vsLabel = days === 1 ? 'vs yesterday' : `vs previous ${days} days`;
     const rangeLabel = days === 1 ? 'today' : `${days} days`;
 
@@ -453,8 +370,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
             data: { model: 'Analytics', method: 'export', days, doc },
         })
             .then(({ csv, filename }) => {
-                // Built and released in the browser: nothing is written on the server, so
-                // there is no temporary file to clean up or to leak.
                 const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
                 const a = document.createElement('a');
                 a.href = url;
@@ -468,13 +383,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
             .finally(() => setExporting(false));
     };
 
-    // ---------------------------------------------------------------- free build
-    // Today is real on every tier -- pdfp_should_count() no longer checks entitlement, so
-    // these figures are this site's own. What Pro unlocks is every reading of the past,
-    // which is why this branch fetches `today` (free-safe) rather than `summary` (403).
-    //
-    // The copy must never imply history is missing: it is being recorded right now, and
-    // saying otherwise here would be the one place in the product that lies about it.
     if (!isPremium) {
         const t = today.data?.totals || { views: 0, downloads: 0 };
         const topDocs = today.data?.docs || [];
@@ -497,9 +405,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                         <div className='pdfpAnalyticsControls'>
                             <DocPicker list={docList} value={doc} onChange={selectDoc} />
 
-                            {/* The Pro control set, in the Pro position, locked. Today
-                                is genuinely selected -- it is the window this screen
-                                shows -- so the group is honest as well as instructive. */}
                             <div className='pdfpChips' role='group' aria-label='Date range'>
                                 <button type='button' className='pdfpChip on' aria-pressed='true'>
                                     Today
@@ -554,10 +459,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                             </span>
                         </div>
 
-                        {/* Counting documents is only a question when looking at all of
-                            them; filtered to one it can only ever say 1 or 0. The
-                            provenance line moves onto the downloads tile in that case so
-                            it is never lost. */}
                         {!doc && (
                             <div className='pdfpTile'>
                                 <span className='pdfpTileLabel'>Documents counted today</span>
@@ -565,10 +466,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                                     {today.loading && !today.data ? '—' : fmt(today.data?.docCount)}
                                 </span>
                                 <span className='pdfpTileFoot'>
-                                    {/* The denominator is the picker's own list, so this
-                                        number and the documents you can select are always
-                                        the same set. "Counted", not "read": a row exists
-                                        for a download too. */}
                                     <span className='pdfpTileNote'>
                                         {docTotal ? `of ${fmt(docTotal)} documents` : 'with a view or download'}
                                     </span>
@@ -577,22 +474,10 @@ const Analytics = ({ isPremium, adminUrl }) => {
                         )}
                     </div>
 
-                    {/* The same ranked table Pro draws, over today. Identical anatomy --
-                        bars, download rate, the embed's host page -- because it is the
-                        same component; only the window differs. */}
                     {today.data?.countingSince && (
                         <p className='pdfpTileNote pdfpSinceLine'>{today.data.countingSince}</p>
                     )}
 
-                    {/* Where Pro draws its chart, so the licensed screen is this screen
-                        with the glass lifted rather than a different layout. The panel is
-                        also the only call to action here -- the previous text-only upgrade
-                        card is folded into it, because two pitches on one screen is the
-                        nag pattern this product should not adopt.
-
-                        Absolute pricing url, not '#pricing': this page can be mounted
-                        standalone with no router, where a bare hash rewrites the fragment
-                        and navigates nowhere. The dashboard route is '#/pricing'. */}
                     <LockedHistory
                         ref={stageRef}
                         history={today.data?.history}
@@ -622,7 +507,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
         );
     }
 
-    // ---------------------------------------------------------------- pro build
     return (
         <div className='bPlDashboardContainer'>
             <div className='pdfpAnalytics'>
@@ -642,9 +526,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                         </p>
                         {data?.doc && (
                             <p className='pdfpAnalyticsCrumbs'>
-                                {/* A button, not the allUrl link: resetting in place keeps
-                                    the selected range, where a navigation would throw it
-                                    away and land the reader back on 30 days. */}
                                 <button type='button' className='pdfpCrumbBtn' onClick={() => selectDoc('')}>
                                     &larr; All documents
                                 </button>
@@ -736,16 +617,11 @@ const Analytics = ({ isPremium, adminUrl }) => {
                         </span>
                     </div>
 
-                    {/* "Busiest day" answers nothing when the range IS one day, so the
-                        slot carries the count of documents read instead -- the question
-                        someone actually has when looking at today. */}
                     {days === 1 ? (
                         <div className='pdfpTile'>
                             <span className='pdfpTileLabel'>Documents counted today</span>
                             <span className='pdfpTileValue'>{loading && !data ? '—' : fmt(data?.docCount)}</span>
                             <span className='pdfpTileFoot'>
-                                {/* Same label and denominator as the free tile: one tier
-                                    must never name the same number differently. */}
                                 <span className='pdfpTileNote'>
                                     {docTotal ? `of ${fmt(docTotal)} documents` : 'with a view or download'}
                                 </span>
@@ -789,11 +665,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                         <p className='pdfpEmpty'>No data in this range yet.</p>
                     )}
 
-                    {/* The range can reach back further than the data goes -- most visibly
-                        right after an upgrade, when 30 days is selected by default and the
-                        site has been counting for one week. Those leading days are zero
-                        because nothing was measured, not because nobody read anything, and
-                        without this line a good first week reads as a collapse. */}
                     {data?.firstDay && data?.range?.from && data.firstDay > data.range.from && (
                         <p className='pdfpChartNote'>
                             <svg viewBox='0 0 14 14' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true' focusable='false'>
@@ -809,8 +680,6 @@ const Analytics = ({ isPremium, adminUrl }) => {
                     )}
                 </div>
 
-                {/* A one-row ranking of one document tells the reader nothing they cannot
-                    already see in the tiles above. */}
                 {!data?.doc && (
                 <div className='bPlDashboardCard pdfpPanel'>
                     <div className='pdfpPanelHead'>

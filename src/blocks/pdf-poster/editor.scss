@@ -180,7 +180,6 @@ $primaryColor: #333;
   margin-right: 15px;
 }
 
-/* Safari */
 @-webkit-keyframes spin {
   0% {
     -webkit-transform: rotate(0deg);
@@ -353,10 +352,10 @@ button[bisactive="true"] svg {
   width: 100%;
 }
 
-.pdfp-panel-pro-badge { 
+.labelPro {
   right: 0;
   padding: 2px 8px;
-  background: #146ef5;
+  background: #1d5bd8;
   color: #fff;
   border-radius: 0;
   text-transform: uppercase;
@@ -365,17 +364,23 @@ button[bisactive="true"] svg {
   line-height: 1.3em;
 }
 
-/* "New", not "Pro" -- green, and shown on every build. Same green as the classic
-   editor's .pdfp-new-badge (src/admin.scss) so one setting does not look like two
-   different things depending on which editor it is opened in.
+.pdfp-panel-pro-badge { 
+  right: 0;
+  padding: 2px 8px;
+  background: #1d5bd8;
+  color: #fff;
+  border-radius: 0;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1px;
+  line-height: 1.3em;
+}
 
-   Absolutely positioned like the Pro chip, which is why a panel header carries one
-   badge or the other and never both: they would land on top of each other. */
 .pdfp-panel-new-badge {
   position: absolute;
   right: 0;
   padding: 2px 8px;
-  background: #08a143;
+  background: #1d5bd8;
   color: #fff;
   border-radius: 0;
   text-transform: uppercase;
@@ -384,23 +389,16 @@ button[bisactive="true"] svg {
   line-height: 1.3em;
 }
 
-/* Field-label chip. Inline, next to the label text, not pinned to the panel edge --
-   control labels are laid out by @wordpress/components and an absolute chip would
-   escape them. */
 .pdfp-label-new {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
 }
 
-/* Spacing comes from the badge's own margin, not from a gap on the wrapper: build/admin.css
-   is enqueued on every admin screen (PDFP_EnqueueAssets::adminAssets), and its .pdfp-new-badge
-   rules are all !important, so on the post screen that copy wins. A gap here would sit on top
-   of its margin-left and space the chip twice as far out as the one in the metabox. */
 .pdfp-new-badge {
   margin-left: 5px;
   padding: 2px 6px;
-  background: #08a143;
+  background: #1d5bd8;
   color: #fff;
   border-radius: 0;
   text-transform: uppercase;
@@ -410,11 +408,6 @@ button[bisactive="true"] svg {
   line-height: 1;
 }
 
-/*
- * Analytics readout in the block inspector -- the Pro panel's shape with its numbers
- * withheld. Same tokens as the classic editor's Analytics box in src/admin.scss, so the
- * two editors show one design of the same thing.
- */
 .pdfp-analytics-grid {
   display: flex;
   gap: 1px;
@@ -453,14 +446,11 @@ button[bisactive="true"] svg {
   font-variant-numeric: tabular-nums;
 }
 
-/* .bPlPremiumPanel is a centred column, so the grid has to be told to fill it --
-   otherwise the two tiles shrink to their text and sit in the middle. */
 .bPlPremiumPanel .pdfp-analytics-grid {
   align-self: stretch;
   width: 100%;
 }
 
-/* Locked variant: same shape, numbers withheld, whole block a link to pricing. */
 .pdfp-analytics-locked {
   display: block;
   cursor: pointer;
@@ -491,8 +481,6 @@ button[bisactive="true"] svg {
   }
 }
 
-/* The counted withholding. "47 days recorded" is a fact about this site; "upgrade for
-   analytics" is a fact about the price list, and only one of them is worth a line here. */
 .pdfp-analytics-lockline {
   display: flex;
   align-items: center;
@@ -518,13 +506,6 @@ button[bisactive="true"] svg {
   flex: none;
 }
 
-/*
- * The example shape.
- *
- * Blurred and labelled, because a free build is sent no daily figure to draw -- so
- * there is no numeral here for the blur to be hiding, and a browser that drops
- * `filter` still exposes nothing.
- */
 .pdfp-analytics-veil {
   display: block;
   width: 100%;
@@ -646,18 +627,9 @@ button[bisactive="true"] svg {
   }
 }
 
-/* ------------------------------------------------------------------
- * Watermark & Branding panel (block sidebar)
- * ------------------------------------------------------------------
- * Spacing is owned here, deliberately. Current WordPress ships NO margin on
- * .components-base-control, so leaning on control margins leaves every field
- * flush against the next. Every stack below sets its own `gap`, and any margin
- * WordPress or a theme might add is zeroed so spacing can't double up.
- */
 .pdfp-wm-panel {
   $gap: 18px;
 
-  /* --- one spacing model: flex column + gap, everywhere --- */
   .pdfp-wm-stack,
   .pdfp-wm-group__body,
   .pdfp-wm-field,
@@ -672,7 +644,6 @@ button[bisactive="true"] svg {
   .pdfp-wm-field { gap: 8px; }
   .pdfp-wm-checks { gap: 10px; }
 
-  /* gap is the single source of spacing -- neutralise inherited margins */
   .pdfp-wm-stack > *,
   .pdfp-wm-group__body > *,
   .pdfp-wm-field > *,
@@ -687,9 +658,6 @@ button[bisactive="true"] svg {
     margin-bottom: 0;
   }
 
-  /* Never let a control overflow its group. WP admin's global reset usually makes
-     these border-box, but a theme or an older WP can leave width:100% + padding
-     spilling out of the panel -- so guarantee it here. */
   input,
   select,
   textarea {
@@ -697,7 +665,6 @@ button[bisactive="true"] svg {
     max-width: 100%;
   }
 
-  /* WordPress puts the label tight against its control; give it air */
   .components-base-control__label {
     display: block;
     margin-bottom: 6px;
@@ -709,7 +676,6 @@ button[bisactive="true"] svg {
     color: #1e1e1e;
   }
 
-  /* help text sits under its control, never wedged against the next field */
   .components-base-control__help {
     margin: 6px 0 0;
     font-size: 12px;
@@ -718,7 +684,6 @@ button[bisactive="true"] svg {
     color: #757575;
   }
 
-  /* toggles: label beside the switch, so no uppercase treatment */
   .components-toggle-control .components-base-control__label,
   .components-checkbox-control__label {
     display: inline;
@@ -729,7 +694,6 @@ button[bisactive="true"] svg {
     letter-spacing: 0;
   }
 
-  /* --- a labelled wrapper for controls WordPress won't label for us --- */
   .pdfp-wm-field__label {
     display: block;
     font-size: 11px;
@@ -748,7 +712,6 @@ button[bisactive="true"] svg {
     color: #757575;
   }
 
-  /* contextual caveat -- only rendered when the chosen viewer is affected */
   .pdfp-wm-note {
     margin: 0;
     padding: 8px 10px;
@@ -759,8 +722,6 @@ button[bisactive="true"] svg {
     line-height: 1.5;
     color: #3c434a;
 
-    /* The "set them yourself" escape hatch sits in the sentence, so it has to sit on
-       the text baseline rather than standing off as a 30px-tall control. */
     .components-button.is-link {
       height: auto;
       font-size: inherit;
@@ -769,10 +730,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* --- "Locked by this theme" --- */
-  /* Twin of .pdfp-wm-locked in src/admin.scss. Where that one borrows the metabox's
-     hairline card, this one borrows the rail's own .pdfp-wm-note: a blue rule down the
-     left on a pale ground, quiet enough to sit between two controls. */
   .pdfp-wm-locked {
     display: flex;
     align-items: flex-start;
@@ -805,7 +762,6 @@ button[bisactive="true"] svg {
       min-width: 0;
     }
 
-    /* Same voice as .components-base-control__label in this rail. */
     &__h {
       margin: 0 0 7px;
       font-size: 11px;
@@ -844,11 +800,7 @@ button[bisactive="true"] svg {
       b { color: #1e1e1e; font-weight: 600; }
     }
 
-    /* Reads as the sentence's escape hatch, like the link button in .pdfp-wm-note --
-       not a filled call to action. */
     &__go {
-      /* Its own row under the text, indented past the lock so it lines up with the
-         sentence it answers -- the button follows .pdfp-wm-locked__body in the markup. */
       flex: 0 0 100%;
       margin: 8px 0 0 25px;
       padding: 0;
@@ -866,8 +818,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* --- the opening card (feature off) --- */
-  /* Twin of .pdfp-wm-intro in src/admin.scss: same deck, stacked for a 300px rail. */
   .pdfp-wm-intro {
     display: flex;
     flex-direction: column;
@@ -893,9 +843,7 @@ button[bisactive="true"] svg {
       border-radius: 3px;
       background: #fff;
       box-shadow: 0 10px 22px -14px rgba(20, 24, 40, .55);
-      /* Pivot at the bottom edge so the cards splay like a hand, not a windmill. */
       transform-origin: 50% 100%;
-      /* The rail is narrower than the metabox, so the fan is drawn in tighter. */
       transform: translateX(calc(-50% + (var(--x) * 0.72))) rotate(var(--r)) scale(var(--s));
       transition: transform .25s ease;
     }
@@ -972,7 +920,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* --- live preview --- */
   .pdfp-wm-preview {
     border: 1px solid #dcdcde;
     border-radius: 3px;
@@ -995,7 +942,6 @@ button[bisactive="true"] svg {
       font-size: 5px;
     }
 
-    /* the mark layer is injected here by applyWatermark() */
     &__page > .pdfp-wm {
       position: absolute;
       inset: 0;
@@ -1031,7 +977,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* --- collapsible group --- */
   .pdfp-wm-group {
     border: 1px solid #dcdcde;
     border-radius: 3px;
@@ -1064,10 +1009,6 @@ button[bisactive="true"] svg {
       }
     }
 
-    /* Same voice as the metabox headline (see .pdfp-wm-subhead__title in
-       src/admin.scss): uppercase, widely tracked, brand blue. The layout differs
-       because this one is a disclosure button carrying a value summary and a
-       chevron, so it can't be a label with a trailing rule. */
     &__title {
       flex: none;
       font-size: 11px;
@@ -1077,7 +1018,6 @@ button[bisactive="true"] svg {
       color: #3858e9;
     }
 
-    /* the group's current value, so a collapsed group is still informative */
     &__summary {
       flex: 1;
       min-width: 0;
@@ -1100,7 +1040,6 @@ button[bisactive="true"] svg {
 
     &__body { padding: 14px 12px; }
 
-    /* plain-language line saying what the group is for, matching the metabox */
     &__desc {
       margin: 0;
       font-size: 12px;
@@ -1109,7 +1048,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* two selects sharing a row -- Strength and Size are one visual decision */
   .pdfp-wm-two-up {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1119,7 +1057,6 @@ button[bisactive="true"] svg {
     > * { min-width: 0; }
   }
 
-  /* --- theme picker: the same SVGs CSF image_select uses in the metabox --- */
   .pdfp-wm-thumbs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1163,7 +1100,6 @@ button[bisactive="true"] svg {
       outline-offset: 1px;
     }
 
-    /* Custom sits on its own full-width row: it is an escape hatch, not a look */
     &--wide {
       display: flex;
       align-items: center;
@@ -1182,7 +1118,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* --- colour: a labelled row, never a bare unexplained circle --- */
   .pdfp-wm-colour {
     display: flex;
     align-items: center;
@@ -1214,7 +1149,6 @@ button[bisactive="true"] svg {
     }
   }
 
-  /* the placeholder insert menu reads as a helper, not a setting */
   .pdfp-wm-insert .components-base-control__label {
     color: #757575;
     font-weight: 400;
@@ -1223,7 +1157,6 @@ button[bisactive="true"] svg {
     font-size: 12px;
   }
 
-  /* --- viewer support, on demand --- */
   .pdfp-wm-disclosure {
     display: flex;
     align-items: center;
@@ -1256,8 +1189,6 @@ button[bisactive="true"] svg {
   }
 }
 
-/* A Pro-only theme in the sidebar gallery. Still clickable -- the click opens the
-   upgrade modal rather than selecting the theme (see themeLocked/pickTheme). */
 .pdfp-wm-thumb.is-pro {
   position: relative;
 
@@ -1278,4 +1209,88 @@ button[bisactive="true"] svg {
     padding: 2px 5px;
     pointer-events: none;
   }
+}
+
+.pdfp-help-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdfp-help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    color: #8a8f98;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: none;
+    cursor: help;
+    user-select: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    &:hover,
+    &:focus {
+        color: var(--wp-admin-theme-color, #3858e9);
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 1.5px var(--wp-admin-theme-color, #3858e9);
+    }
+}
+
+.pdfp-help-tip {
+    position: fixed;
+    z-index: 1000001;
+    max-width: 240px;
+    padding: 7px 10px;
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    pointer-events: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: var(--pdfp-tip-arrow, 50%);
+        margin-left: -5px;
+        border: 5px solid transparent;
+        border-top-color: #1e1e1e;
+    }
+
+    &.is-below::after {
+        top: auto;
+        bottom: 100%;
+        border-top-color: transparent;
+        border-bottom-color: #1e1e1e;
+    }
+}
+
+.components-panel__row.mt10 > .mt10,
+.pdfp-wm-panel .pdfp-wm-stack > .mt10,
+.pdfp-wm-panel .pdfp-wm-group__body > .mt10,
+.pdfp-wm-panel .pdfp-wm-field > .mt10,
+.pdfp-wm-panel .pdfp-wm-checks > .mt10,
+.pdfp-wm-panel .pdfp-wm-two-up > .mt10,
+.pdfp-wm-panel .pdfp-wm-checks .mt10 {
+    margin-top: 0 !important;
 }

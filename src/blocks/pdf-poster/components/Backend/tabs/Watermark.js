@@ -1,33 +1,11 @@
-import { PanelBody, ToggleControl, TextControl, SelectControl, CheckboxControl, Button } from "@wordpress/components";
+import { PanelBody, Button } from "@wordpress/components";
+import { CheckboxControl, ToggleControl, TextControl, SelectControl } from "../../../../../Components/HelpControls";
 import { Notice } from "../../../../../../../bpl-tools/Components";
 import { __ } from "@wordpress/i18n";
 import { useState, useEffect, useRef } from "react";
 import { PDFIcon } from "../../../../../icons/PDF";
 import { PanelNewBadge } from "../../../../../Components/NewBadge";
 import { THEMES, applyWatermark, resolveWatermark } from "../../Common/watermarkSVG";
-
-/**
- * "Watermark & Branding" panel for the block sidebar.
- *
- * Offers exactly the settings the CSF metabox section offers (PDFP_MetaBox::watermark) --
- * the two must stay interchangeable, because both feed the same block attribute. What
- * differs is only the arrangement:
- *
- *  - collapsible groups instead of one flat column, each header carrying its own current
- *    value so a collapsed group still tells you what it is set to
- *  - a live preview, drawn by the same builder the front end uses
- *  - one short line of help where it earns its place, instead of a paragraph per row
- *  - viewer caveats shown only when the selected viewer is actually affected
- *
- * The Pro half -- the logo mark, the three logo themes, the Custom theme and everything
- * it owns, audience rules and anti-leak stamping -- is NOT rendered here as locked rows.
- * The Premium notice at the foot names it, which is how every other partly-free panel in
- * this build reads (see Actions, Controls and Performance).
- *
- * Entitlement is never decided here in any case: PDFP_Functions::pdfp_watermark_resolve()
- * is the single point every render path funnels through, so a poster imported from Pro
- * degrades to a look this build may draw rather than rendering a Pro one.
- */
 
 const THEME_LABELS = {
   confidential: __("Confidential", "pdf-poster"),
@@ -39,14 +17,8 @@ const THEME_LABELS = {
   custom: __("Custom", "pdf-poster"),
 };
 
-/**
- * The themes this build may render. Mirrors PDFP_Functions::pdfp_watermark_free_themes()
- * and the clamp in pdfp_watermark_resolve() -- the server is the authority, this list
- * only decides what the panel offers.
- */
 const FREE_THEMES = ["confidential", "draft", "wash"];
 
-/** Read back off the resolved look for the preview caption, not offered as controls. */
 const COVERAGE = [
   { label: __("Single mark", "pdf-poster"), value: "off" },
   { label: __("Sparse", "pdf-poster"), value: "sparse" },
@@ -68,7 +40,6 @@ const PAGES = [
   { label: __("All except the cover", "pdf-poster"), value: "except-first" },
 ];
 
-/** Tokens the resolver understands, offered as an insert menu rather than a wall of text. */
 const PLACEHOLDERS = [
   "{site_name}", "{post_title}", "{file_name}", "{page}", "{pages}",
   "{date}", "{year}", "{user_name}", "{user_email}", "{user_ip}",
@@ -100,10 +71,7 @@ const labelOf = (list, value, fallback = "") => {
   return hit ? hit.label : fallback;
 };
 
-/**
- * A collapsible sub-section. The header shows the group's current value, so a collapsed
- * group is still informative.
- */
+/** A collapsible sub-section. */
 const Group = ({ title, summary, desc, children, initialOpen = true }) => {
   const [open, setOpen] = useState(initialOpen);
   return (
@@ -166,7 +134,6 @@ const Preview = ({ wm }) => {
   );
 };
 
-/** How the six cards are dealt: rotation, offset and scale, left to right. */
 const FAN = [
   [-16, -30, 0.90], [-10, -18, 0.94], [-4, -6, 0.97],
   [3, 6, 1.00], [9, 18, 0.97], [15, 30, 0.94],
@@ -179,15 +146,7 @@ const INTRO_CHIPS = [
   __("Pick who sees it", "pdf-poster"),
 ];
 
-/**
- * The panel's opening card, shown only while the watermark is off.
- *
- * Twin of PDFP_Functions::pdfp_watermark_intro() — same deck, same words, same order,
- * stacked instead of side by side because the rail is 300px. Without it an author sees
- * one toggle set to Off and no reason to touch it. It fans all six looks deliberately:
- * this is the card that sells the feature, and the notice at the foot of the panel says
- * which of them a licence adds.
- */
+/** The panel's opening card, shown only while the watermark is off. */
 const Intro = ({ pluginDir, onEnable }) => {
   const keys = Object.keys(THEMES).filter((k) => k !== "custom");
   return (
@@ -232,29 +191,16 @@ const Watermark = ({ attributes, setAttributes }) => {
 
   const set = (patch) => setAttributes({ watermark: { ...wm, ...patch } });
 
-  // Theme thumbnails live in the plugin folder; pdfp.dir is localised for the editor too.
   const pluginDir = (typeof pdfp !== "undefined" && pdfp?.dir) || "";
 
-  // Which viewer is selected, so caveats can be shown only when they apply.
   const viewer = adobeEmbedder === true ? "adobe" : (adobeEmbedder === false ? "default" : (adobeEmbedder || "default"));
-  // Only a cross-origin viewer marks the whole frame. The 3D FlipBook draws to a single
-  // canvas but publishes where it put the sheets, so its mark follows the pages on screen
-  // and Pages still applies -- see bookRect() in Common/Watermark.js.
   const isCrossOrigin = viewer === "adobe";
   const marksWholeViewer = isCrossOrigin;
 
-  // The themes this build can draw. The Custom theme and the three logo themes are Pro
-  // and are named in the notice at the foot rather than offered and then refused.
   const themeKeys = FREE_THEMES.filter((k) => THEMES[k]);
 
-  // A theme carried in from Pro cannot be drawn here, and pdfp_watermark_resolve() falls
-  // back to the first one that can. Resolving it the same way means the picker, the
-  // preview and the front end all say the same thing -- and the stored value is left
-  // alone, so a site that upgrades gets its own theme back untouched.
   const effectiveTheme = themeKeys.includes(wm.theme) ? wm.theme : themeKeys[0];
 
-  // markType is clamped for the same reason: the text mark is the only one this build
-  // renders, so the preview must not draw a logo the front end will not.
   const previewWm = { ...wm, theme: effectiveTheme, markType: "text" };
 
   const insertPlaceholder = (token) => {
@@ -267,7 +213,6 @@ const Watermark = ({ attributes, setAttributes }) => {
     set({ apply: next });
   };
 
-  /* ---------------- group summaries ---------------- */
   const markSummary = THEME_LABELS[effectiveTheme] || effectiveTheme;
 
   const whereSummary = [
@@ -278,18 +223,12 @@ const Watermark = ({ attributes, setAttributes }) => {
   return (
     <PanelBody
       className="bPlPanelBody pdfp-wm-panel"
-      /* One badge only -- .pdfp-panel-new-badge and .pdfp-panel-pro-badge are both
-         position:absolute; right:0, so two would stack. Green New, not blue Pro: the
-         panel is genuinely usable on this build, and it matches the New chip on the
-         metabox section of the same name. */
       title={<div className="pdfp-panel-icon">{PDFIcon} {__("Watermark & Branding", "pdf-poster")} <PanelNewBadge /></div>}
       initialOpen={false}
     >
-      {/* Spacing is owned here, not inherited: current WordPress ships no margin on
-          .components-base-control, so consecutive controls would otherwise sit flush. */}
       <div className="pdfp-wm-stack">
         <ToggleControl
-          className="mt5"
+          className="mt10"
           label={__("Enable Watermark", "pdf-poster")}
           id="watermarkEnabled"
           checked={wm.enabled}
@@ -305,10 +244,9 @@ const Watermark = ({ attributes, setAttributes }) => {
           <>
             <Preview wm={previewWm} />
 
-            {/* ---------------- 1. The mark ---------------- */}
             <Group title={__("The mark", "pdf-poster")} summary={markSummary} desc={__("Your wording, and the look it is stamped in.", "pdf-poster")}>
               {pluginDir ? (
-                <div className="pdfp-wm-field">
+                <div className="pdfp-wm-field mt10">
                   <span className="pdfp-wm-field__label">{__("Theme", "pdf-poster")}</span>
                   <div className="pdfp-wm-thumbs">
                     {themeKeys.map((k) => (
@@ -334,7 +272,7 @@ const Watermark = ({ attributes, setAttributes }) => {
                 />
               )}
 
-              <div className="pdfp-wm-field">
+              <div className="pdfp-wm-field mt10">
                 <TextControl
                   label={__("Text", "pdf-poster")}
                   value={wm.text}
@@ -353,13 +291,8 @@ const Watermark = ({ attributes, setAttributes }) => {
               </div>
             </Group>
 
-            {/* ---------------- 2. Where it shows ----------------
-                Apply To and Pages only route the mark this build already draws, so both
-                are free. Who sees it is the row that hands some visitors an unmarked
-                document, and it is Pro -- named in the notice below rather than shown
-                here, because pdfp_watermark_resolve() clamps it to "everyone" anyway. */}
             <Group title={__("Where it shows", "pdf-poster")} summary={whereSummary} desc={__("Which outputs, and which pages.", "pdf-poster")}>
-              <div className="pdfp-wm-field">
+              <div className="pdfp-wm-field mt10">
                 <span className="pdfp-wm-field__label">{__("Apply to", "pdf-poster")}</span>
                 <div className="pdfp-wm-checks">
                   <CheckboxControl
@@ -396,7 +329,6 @@ const Watermark = ({ attributes, setAttributes }) => {
               />
             </Group>
 
-            {/* ---------------- viewer support, on demand ---------------- */}
             <button
               type="button"
               className="pdfp-wm-disclosure"

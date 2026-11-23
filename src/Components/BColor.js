@@ -1,25 +1,13 @@
 import { useState, Fragment } from "react";
 import { Dropdown, ColorPicker, Button } from "@wordpress/components";
 
-// import styles from "./styles.module.scss";
-
-/**
- *
- * @props value: (String) --required
- * @props defaultColor: (String)
- * @props onChange: (Function) required
- * @props className: (String)
- * @props disableAlpha: (Boolean)
- * @props boxPosition: 'top left' (String)
- * return rgba color code
- */
+/** return rgba color code */
 const BColor = (props) => {
   const {
     value,
     title = "",
     defaultColor,
     onChange,
-    // className,
     disableAlpha,
     boxPosition = "top left",
     globalColors = [],
