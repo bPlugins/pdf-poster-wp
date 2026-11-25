@@ -1669,6 +1669,22 @@ body.pdfp-list-empty .pdfp-bar__search {
   color: var(--pg-muted);
 }
 
+.pdfp-skin-settings .pdfp-qe-options .csf-header-inner h1 small {
+  display: block;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pdfp-skin-settings .pdfp-qe-options .csf-header-inner h1 small code {
+  padding: 1px 5px;
+  font-size: 12px;
+  background: var(--pg-tint);
+  color: var(--pg-ink);
+}
+
 .pdfp-skin-settings .csf-options .csf-search input {
   border-color: var(--pg-control);
   background: var(--pg-tint);

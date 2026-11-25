@@ -372,6 +372,8 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 * New: Fresh admin design for the PDF list, editor and Settings.
 * New: PDF Templates: start from 212 ready-made designs.
 * New: PDFs from other websites now open without the “CROSS ORIGIN” error.
+* New: Print button in the action bar (Pro).
+* New: Quick Embedder now has its own submenu.
 * Fix: Valid PDFs no longer show a false “0 bytes” error on some servers.
 
 = 2.6.6 - 18 Nov 2026 = 

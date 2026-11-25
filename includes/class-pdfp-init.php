@@ -20,6 +20,7 @@ if (!class_exists('PDFPro\PDFP_Init')) {
                 Base\PDFP_PDFPoster::class,
                 Base\PDFP_RegisterBlock::class,
                 Admin\PDFP_Settings::class,
+                Admin\PDFP_Quick_Embedder::class,
                 Admin\PDFP_MetaBox::class,
                 Admin\PDFP_LivePreview::class,
                 Rest\PDFP_AjaxCall::class,

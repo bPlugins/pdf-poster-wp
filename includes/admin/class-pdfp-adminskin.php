@@ -99,7 +99,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 
 			$which = '';
 
-			if ($screen->id === self::SETTINGS_SCREEN) {
+			if ($screen->id === self::SETTINGS_SCREEN || $screen->id === PDFP_Quick_Embedder::SCREEN) {
 				$which = 'settings';
 			} elseif ($screen->post_type === self::POST_TYPE && $screen->base === 'edit') {
 				$which = 'list';

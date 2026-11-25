@@ -309,6 +309,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 					),
 					Utils::pro_feature_list(array(
 						__('Customize Download Button Label', 'pdf-poster'),
+						__('Print Button in Action Bar', 'pdf-poster'),
 						__('Open Fullscreen in New Tab', 'pdf-poster'),
 						__('Custom Actions Position (Top/Bottom)', 'pdf-poster'),
 					)),

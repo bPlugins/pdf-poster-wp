@@ -186,6 +186,8 @@ export const welcomeInfo = (adminUrl) => ({
                 '<strong>New:</strong> Fresh admin design for the PDF list, editor and Settings.',
                 '<strong>New:</strong> PDF Templates: start from 212 ready-made designs.',
                 '<strong>New:</strong> PDFs from other websites now open without the “CROSS ORIGIN” error.',
+                '<strong>New:</strong> Print button in the action bar (Pro).',
+                '<strong>New:</strong> Quick Embedder now has its own submenu.',
                 '<strong>Fix:</strong> Valid PDFs no longer show a false “0 bytes” error on some servers.'
             ]
         },
