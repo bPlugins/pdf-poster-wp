@@ -14,7 +14,7 @@ Embed PDF files in WordPress with a responsive PDF viewer, flipbook, shortcode a
 == Description ==
 **The Ultimate PDF Embedder Plugin for WordPress, Loved by Over 20,000+ Users**
 
-[**PDF Poster**](https://bplugins.com/products/pdf-poster/) | [**Documentation**](https://bplugins.com/docs/pdf-poster/) | [**Pricing**](https://bplugins.com/products/pdf-poster/pricing) | [**Support**](https://bplugins.com/support/) | [**Demo**](https://bplugins.com/products/pdf-poster/#demos)
+[**PDF Poster**](https://bplugins.com/products/pdf-poster/) | [**Documentation**](https://bplugins.com/docs/pdf-poster/) | [**Pricing**](https://bplugins.com/products/pdf-poster/pricing) | [**Support**](https://bplugins.com/support/) | [**Live Demos**](https://pdfposter.com/demos/#ppd-gallery)
 
 [**PDF Poster**](https://bplugins.com/products/pdf-poster/) is a flexible plugin that allows you to embed PDF documents directly into WordPress posts, pages, widgets, or templates. Whether you're sharing brochures, eBooks, business files, or portfolios, the plugin provides a responsive and accessible layout that works across all devices.
 
@@ -227,7 +227,7 @@ Open a post or page in the WordPress editor
 
 - Hit Publish and enjoy!
 
-[**Live Demo**](https://bplugins.com/products/pdf-poster/#demos) | [**Get PDF Poster PRO**](https://bplugins.com/products/pdf-poster/pricing)
+[**Live Demo**](https://pdfposter.com/demos/#ppd-gallery) | [**Get PDF Poster PRO**](https://bplugins.com/products/pdf-poster/pricing)
 
 
 ### **Shortcode Usage**

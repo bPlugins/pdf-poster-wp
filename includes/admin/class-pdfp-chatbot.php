@@ -60,7 +60,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                 'pricingUrl'  => 'https://bplugins.com/products/pdf-poster/pricing',
                 'productUrl'  => 'https://bplugins.com/products/pdf-poster/',
                 'supportUrl'  => 'https://bplugins.com/support/',
-                'demoUrl'     => 'https://bplugins.com/products/pdf-poster/#demos',
+                'demoUrl'     => 'https://pdfposter.com/demos/#ppd-gallery',
                 'suggestions' => $this->get_suggestions(),
                 'kb'          => $this->get_knowledge_base(),
             ]);
@@ -420,7 +420,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                 [
                     'q'    => 'Where can I see a demo?',
                     'tags' => 'demo example preview try test sample',
-                    'a'    => 'See live demos at <a href="https://bplugins.com/products/pdf-poster/#demos" target="_blank">bplugins.com/products/pdf-poster</a>.',
+                    'a'    => 'See live demos at <a href="https://pdfposter.com/demos/#ppd-gallery" target="_blank">pdfposter.com/demos</a>.',
                 ],
             ];
         }

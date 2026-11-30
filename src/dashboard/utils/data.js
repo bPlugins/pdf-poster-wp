@@ -53,7 +53,7 @@ export const dashboardInfo = (info) => {
         },
         pages: {
             org: `https://wordpress.org/plugins/${slug}/`,
-            landing: `https://bplugins.com/products/${slug}/`,
+            landing: 'https://pdfposter.com/demos/#ppd-gallery',
             docs: `https://bplugins.com/docs/${slug}/`,
             pricing: `https://bplugins.com/products/${slug}/pricing`,
         },
