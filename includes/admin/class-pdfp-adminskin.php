@@ -176,6 +176,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 						'linkLabel' => __('Link to a PDF', 'pdf-poster'),
 						'useLink' => __('Use link', 'pdf-poster'),
 						'badLink' => __('Paste a full link that starts with http:// or https://', 'pdf-poster'),
+						'notPdfLink' => __('That link is not a PDF. Paste a link that ends in .pdf, or a Google Drive or Dropbox link.', 'pdf-poster'),
+						'notPdf' => __('That file is not a PDF. Choose a PDF file.', 'pdf-poster'),
 						'alsoFrom' => __('Also from', 'pdf-poster'),
 						'setupHint' => __('Not connected yet: opens Settings → Cloud API', 'pdf-poster'),
 						'yourPdf' => __('Your PDF', 'pdf-poster'),

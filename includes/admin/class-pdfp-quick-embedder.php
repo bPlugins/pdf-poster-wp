@@ -22,7 +22,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 		 * YouTube tutorial shown as a "Watch tutorial" button in the page header.
 		 * Empty = no button. Can also be set with the `pdfp_quick_embedder_video_url` filter.
 		 */
-		const VIDEO_URL = 'https://youtu.be/SB58fcPM-lo ';
+		const VIDEO_URL = 'https://youtu.be/y0sfraXxo_A';
 
 		/** Every key the Quick Embedder owns inside fpdf_option (free + Pro). */
 		const KEYS = array(

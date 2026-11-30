@@ -20,6 +20,10 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		public function register() {
 			add_action('template_redirect', array($this, 'maybe_render_preview'));
+			add_filter('pdfp_block_cover', array($this, 'template_cover'), 20, 2);
+			add_filter('render_block_data', array($this, 'local_watermark'));
+			add_filter('render_block_data', array($this, 'drop_sample_popup_image'));
+			add_filter('csf__fpdf_save', array($this, 'clear_sample_popup_image'));
 
 			if (!is_admin()) {
 				return;
@@ -40,13 +44,16 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return function_exists('pdfp_fs') && pdfp_fs()->can_use_premium_code();
 		}
 
-		/** The PDF Poster screens the popup is offered on: the list, Add New and Edit. */
+		/** The PDF Poster screens the popup is offered on: the list, Add New, Edit and every PDF Poster submenu page. */
 		private function on_our_screen() {
 			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
-			if (!$screen || self::POST_TYPE !== $screen->post_type) {
+			if (!$screen) {
 				return false;
 			}
-			return in_array($screen->base, array('edit', 'post'), true);
+			if (0 === strpos((string) $screen->id, self::POST_TYPE . '_page_')) {
+				return true;
+			}
+			return self::POST_TYPE === $screen->post_type && in_array($screen->base, array('edit', 'post'), true);
 		}
 
 		/** The "Templates" button. */
@@ -264,66 +271,116 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return is_string($url) && '' !== $url && $host && wp_parse_url($url, PHP_URL_HOST) === $host;
 		}
 
-		/** The settings with every template-site image swapped for a Media Library copy. */
-		private static function own_images(array $settings) {
-			if (!current_user_can('upload_files')) {
-				return $settings;
+		/** Posters still linked to a template-site PDF (every imported template) show that template's cover. */
+		public function template_cover($found, $attributes = array()) {
+			if (is_array($found) && !empty($found['src'])) {
+				return $found;
 			}
-			foreach (array('watermark_image', 'popup_image') as $key) {
-				if (!isset($settings[$key])) {
-					continue;
+			$file = (string) ($attributes['file'] ?? '');
+			if (!self::is_template_file($file)) {
+				return $found;
+			}
+			$path = wp_parse_url($file, PHP_URL_PATH);
+			foreach (self::bundle()['templates'] as $t) {
+				$design = is_array($t['design'] ?? null) ? $t['design'] : array();
+				$cover = (string) ($design['cover'] ?? '');
+				if ('' !== $cover && $path === wp_parse_url((string) ($design['source'] ?? ''), PHP_URL_PATH) && self::is_template_file($cover)) {
+					return array('src' => esc_url_raw($cover));
 				}
-				$value = $settings[$key];
-				$url = is_array($value) ? (string) ($value['url'] ?? '') : (string) $value;
-				if (!self::is_template_file($url)) {
-					continue;
-				}
-				$copy = self::media_copy($url);
-				if (!$copy) {
-					continue;
-				}
-				$settings[$key] = is_array($value)
-					? array_merge($value, array('url' => $copy['url'], 'id' => $copy['id']))
-					: $copy['url'];
+			}
+			return $found;
+		}
+
+		/**
+		 * Imported templates keep their links to the template site (nothing goes into the Media Library).
+		 * The watermark logo is read with fetch(), which the template site's missing CORS header blocks,
+		 * so the viewer gets a cached copy from uploads/pdfp-remote instead.
+		 */
+		public function local_watermark($block) {
+			if ('pdfp/pdfposter' !== ($block['blockName'] ?? '') || empty($block['attrs']['watermark']['image'])) {
+				return $block;
+			}
+			$image = $block['attrs']['watermark']['image'];
+			$url = is_array($image) ? (string) ($image['url'] ?? '') : (string) $image;
+			$local = self::is_template_file($url) ? self::preview_image($url) : '';
+			if ('' !== $local) {
+				$block['attrs']['watermark']['image'] = is_array($image) ? array_merge($image, array('url' => $local)) : $local;
+			}
+			return $block;
+		}
+
+		/**
+		 * Popup templates use their sample PDF's cover as the popup image. Saved as a fixed image it stays
+		 * after the PDF is replaced, so it is left empty instead: an empty popup image shows the PDF's own cover
+		 * (Settings → "Use cover as popup image"), which follows whatever PDF the poster has.
+		 */
+		private static function without_sample_popup_image(array $settings, $cover) {
+			$image = $settings['popup_image'] ?? '';
+			$url = is_array($image) ? (string) ($image['url'] ?? '') : (string) $image;
+			if ('' !== $url && '' !== self::file_key($cover) && self::file_key($url) === self::file_key($cover)) {
+				unset($settings['popup_image']);
 			}
 			return $settings;
 		}
 
-		/** A Media Library copy of a template image: {id, url}, or null. */
-		private static function media_copy($url) {
-			$found = get_posts(array(
-				'post_type' => 'attachment',
-				'post_status' => 'inherit',
-				'numberposts' => 1,
-				'fields' => 'ids',
-				'meta_key' => '_pdfp_template_image', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- import only
-				'meta_value' => $url, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- import only
-			));
-			if ($found) {
-				$existing = wp_get_attachment_url((int) $found[0]);
-				if ($existing) {
-					return array('id' => (int) $found[0], 'url' => $existing);
+		/** A file's name, lower-cased, without WordPress's "-1" / "-300x200" suffixes. */
+		private static function file_key($url) {
+			$path = wp_parse_url((string) $url, PHP_URL_PATH);
+			if (!is_string($path) || '' === $path) {
+				return '';
+			}
+			$name = strtolower(rawurldecode(wp_basename($path)));
+			return (string) preg_replace('/(-\d+x\d+|-\d+)+(\.[a-z0-9]+)$/', '$2', $name);
+		}
+
+		/** Every template's sample cover => its sample PDF (both as file_key()). */
+		private static function sample_covers() {
+			static $map = null;
+			if (null !== $map) {
+				return $map;
+			}
+			$map = array();
+			foreach (self::bundle()['templates'] as $t) {
+				$design = is_array($t['design'] ?? null) ? $t['design'] : array();
+				$cover = self::file_key((string) ($design['cover'] ?? ''));
+				$pdf = self::file_key((string) ($design['source'] ?? ''));
+				if ('' !== $cover && '' !== $pdf) {
+					$map[$cover] = $pdf;
 				}
 			}
+			return $map;
+		}
 
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-			require_once ABSPATH . 'wp-admin/includes/image.php';
+		/** Is $image a template's sample cover while $file is no longer that template's sample PDF? */
+		private static function is_stale_sample_image($image, $file) {
+			$key = self::file_key($image);
+			$map = self::sample_covers();
+			return '' !== $key && isset($map[$key]) && self::file_key($file) !== $map[$key];
+		}
 
-			$tmp = download_url($url, 30);
-			if (is_wp_error($tmp)) {
-				return null;
+		/** Posters imported earlier: once the sample PDF is replaced, the popup shows the new PDF's cover. */
+		public function drop_sample_popup_image($block) {
+			if ('pdfp/pdfposter' !== ($block['blockName'] ?? '')) {
+				return $block;
 			}
-			$name = sanitize_file_name(wp_basename((string) wp_parse_url($url, PHP_URL_PATH)));
-			$file = array('name' => $name, 'tmp_name' => $tmp);
-			$id = media_handle_sideload($file, 0);
-			if (is_wp_error($id)) {
-				wp_delete_file($tmp);
-				return null;
+			$image = $block['attrs']['popupOptions']['image'] ?? '';
+			if (is_string($image) && '' !== $image && self::is_stale_sample_image($image, (string) ($block['attrs']['file'] ?? ''))) {
+				$block['attrs']['popupOptions']['image'] = '';
 			}
-			update_post_meta($id, '_pdfp_template_image', $url);
-			$copy = wp_get_attachment_url($id);
-			return $copy ? array('id' => (int) $id, 'url' => $copy) : null;
+			return $block;
+		}
+
+		/** On save, clear a sample popup image left over from a template whose PDF was replaced. */
+		public function clear_sample_popup_image($data) {
+			if (!is_array($data) || empty($data['popup_image'])) {
+				return $data;
+			}
+			$image = $data['popup_image'];
+			$url = is_array($image) ? (string) ($image['url'] ?? '') : (string) $image;
+			if ('' !== $url && self::is_stale_sample_image($url, (string) ($data['source'] ?? ''))) {
+				$data['popup_image'] = is_array($image) ? array_fill_keys(array_keys($image), '') : '';
+			}
+			return $data;
 		}
 
 		/** Copy a template-site logo locally for the preview watermark. */
@@ -468,7 +525,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				'format' => PDFP_SettingsTransfer::FORMAT,
 				'title' => (string) ($design['title'] ?? $template['title'] ?? ''),
 				'source' => (string) ($design['source'] ?? ''),
-				'settings' => self::own_images((array) ($design['settings'] ?? array())),
+				'settings' => self::without_sample_popup_image((array) ($design['settings'] ?? array()), (string) ($design['cover'] ?? '')),
 			), 0, true);
 			if (is_wp_error($result)) {
 				wp_send_json_error(array('message' => $result->get_error_message()));

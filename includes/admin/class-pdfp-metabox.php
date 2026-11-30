@@ -61,19 +61,21 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 				'title' => __('General', 'pdf-poster'),
 				'fields' => array(
 					array(
+						'id' => 'source',
+						'type' => 'upload',
+						'title' => __('PDF Source', 'pdf-poster'),
+						'desc' => __('Select or upload your PDF file.', 'pdf-poster'),
+						'library' => 'application/pdf',
+						'sanitize' => array('\\PDFPro\\Helper\\PDFP_Functions', 'pdfp_sanitize_pdf_source'),
+						'attributes' => array('id' => 'picker_field')
+					),
+					array(
 						'id' => 'viewer',
 						'type' => 'button_set',
 						'title' => __('Viewer', 'pdf-poster'),
 						'desc' => __('Select the PDF viewer engine.', 'pdf-poster'),
 						'default' => 'default',
 						'options' => $this->viewer_options()
-					),
-					array(
-						'id' => 'source',
-						'type' => 'upload',
-						'title' => __('PDF Source', 'pdf-poster'),
-						'desc' => __('Select or upload your PDF file.', 'pdf-poster'),
-						'attributes' => array('id' => 'picker_field')
 					),
 					array(
 						'id' => 'flipbook_source_type',
@@ -361,7 +363,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 						'title' => __('Image', 'pdf-poster'),
 						'type' => 'media',
 						'library' => 'image',
-						'desc' => __('Select an image to use as the popup trigger.', 'pdf-poster'),
+						'desc' => __('Select an image to use as the popup trigger. Leave it empty to show the PDF’s cover.', 'pdf-poster'),
 						'dependency' => array('popup_trigger_type|popup', '==|==', 'image|1')
 					),
 					array(

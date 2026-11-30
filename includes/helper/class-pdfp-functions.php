@@ -42,6 +42,28 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
         /** Resolve a stored PDF reference to a URL this site can actually serve. */
+        /** PDF Source keeps PDF links only: a .pdf file, a Google Drive / Dropbox link, or a Drive file in the Media Library (ccpigd). */
+        public static function pdfp_sanitize_pdf_source($url) {
+            $url = trim((string) $url);
+            if ('' === $url) {
+                return '';
+            }
+            $url = esc_url_raw($url, array('http', 'https'));
+            if ('' === $url) {
+                return '';
+            }
+            $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+            if (preg_match('/(^|\.)(drive|docs)\.google\.com$|(^|\.)dropbox(usercontent)?\.com$/', $host)) {
+                return $url;
+            }
+            $path = strtolower(rawurldecode((string) wp_parse_url($url, PHP_URL_PATH)));
+            $query = strtolower(rawurldecode((string) wp_parse_url($url, PHP_URL_QUERY)));
+            if ('.pdf' === substr($path, -4) || preg_match('/\.pdf\b/', $query) || preg_match('#/ccpigd/(attachment|preview)/#', $path)) {
+                return $url;
+            }
+            return '';
+        }
+
         public static function pdfp_resolve_file_url($url, $attachment_id = 0) {
             $attachment_id = (int) $attachment_id;
 
