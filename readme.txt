@@ -351,8 +351,6 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 
 == Screenshots ==
 
-== Screenshots ==
-
 1. Five PDF viewers. One plugin. — choose Default, Adobe, FlipBook, Scroll or Slider for each document, right inside WordPress.
 2. Realistic FlipBook. Real page turns. — turn any PDF, or an ordered image gallery, into a page-flip book with keyboard navigation.
 3. Know which PDFs actually get read — views, downloads, download rate and a 30-day trend for every document, with top documents and a CSV export. Counted on your own site, and shown in the block editor too.
