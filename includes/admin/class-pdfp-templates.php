@@ -252,6 +252,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'adobe' => 'adobe' === ($t['design']['settings']['viewer'] ?? ''),
 					'thumb' => preg_match('#^https?://#i', $thumb) ? esc_url_raw($thumb) : '',
 					'terms' => (string) ($t['terms'] ?? ''),
+					'demo' => 'pro' === ($t['plan'] ?? '') ? esc_url_raw(self::demo_url($t)) : '',
 				);
 			}
 			if (!$list) {
@@ -448,13 +449,49 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return (string) ob_get_clean();
 		}
 
-		/** Where the "See the live demo" link of a Pro template goes. */
-		private static function demo_url() {
-			return (string) apply_filters('pdfp_templates_demo_url', 'https://bplugins.com/products/pdf-poster/#demos');
+		/** The pdfposter.com demo that shows each document type. */
+		const DEMOS = array(
+			'board-papers' => 'board-pack',
+			'brochures' => 'visitor-guide',
+			'catalogues' => 'product-catalog',
+			'course-material' => 'protected-course-material',
+			'datasheets' => 'product-datasheet',
+			'ebooks' => 'recipe-ebook',
+			'forms' => 'membership-form',
+			'legal' => 'contract-draft',
+			'magazines' => 'digital-magazine',
+			'manuals' => 'user-manual',
+			'menus' => 'restaurant-menu',
+			'newsletters' => 'charity-newsletter',
+			'portfolios' => 'studio-portfolio',
+			'presentations' => 'pitch-deck',
+			'reports' => 'annual-report',
+			'schedules' => 'gym-timetable',
+			'sheet-music' => 'score-preview',
+		);
+
+		/**
+		 * Where the "See the live demo" link of a Pro template goes:
+		 * pdfposter.com/demos/#demo={demo}#{style name}, e.g. forms/scroll → #demo=membership-form#scroll-viewer.
+		 * A template can set its own 'demo' URL in templates.json; with no template, the demos page.
+		 */
+		private static function demo_url($template = null) {
+			$url = 'https://pdfposter.com/demos/';
+			if (is_array($template)) {
+				$own = (string) ($template['demo'] ?? '');
+				$demo = self::DEMOS[(string) ($template['type'] ?? '')] ?? '';
+				$slug = sanitize_title((string) ($template['styleName'] ?? ($template['style'] ?? '')));
+				if (preg_match('#^https?://#i', $own)) {
+					$url = $own;
+				} elseif ('' !== $demo) {
+					$url .= '#demo=' . $demo . ('' !== $slug ? '#' . $slug : '');
+				}
+			}
+			return (string) apply_filters('pdfp_templates_demo_url', $url, $template);
 		}
 
 		/** The preview of a Pro template on the free plugin: its cover, a live demo and pricing. */
-		private static function pro_card(array $design, $title) {
+		private static function pro_card(array $design, $title, $demo_url = '') {
 			$cover = self::preview_image((string) ($design['cover'] ?? ''));
 			ob_start();
 			?>
@@ -467,7 +504,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					<p class="pdfp-template-adobe__title"><?php esc_html_e('This design is part of PDF Poster Pro', 'pdf-poster'); ?></p>
 					<p><?php esc_html_e('See it working on our website first. Upgrade to Pro to import it here, along with every other Pro template.', 'pdf-poster'); ?></p>
 					<p class="pdfp-template-adobe__actions">
-						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url(self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See the live demo', 'pdf-poster'); ?></a>
+						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url('' !== $demo_url ? $demo_url : self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See the live demo', 'pdf-poster'); ?></a>
 						<a class="pdfp-template-adobe__link" href="<?php echo esc_url(Utils::pricing_url()); ?>" target="_blank" rel="noopener"><?php esc_html_e('See pricing', 'pdf-poster'); ?></a>
 					</p>
 				</div>
@@ -600,7 +637,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			Assets::enqueue_viewer_assets();
 			$is_locked = 'pro' === ($template['plan'] ?? '') && !self::is_premium();
 			if ($is_locked) {
-				$html = self::pro_card($design, (string) ($template['title'] ?? ''));
+				$html = self::pro_card($design, (string) ($template['title'] ?? ''), self::demo_url($template));
 			} elseif ('adobe' === ($settings['viewer'] ?? '') && !self::adobe_ready()) {
 				$html = self::adobe_key_card($design, (string) ($template['title'] ?? ''));
 			} else {

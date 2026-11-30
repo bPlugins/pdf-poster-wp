@@ -407,7 +407,7 @@
       var proNote = document.createElement("span");
       proNote.className = "pdfp-tpl__adobenote pdfp-tpl__pronote";
       proNote.innerHTML = esc(t.proNote) +
-        ' <span class="pdfp-tpl__notelinks"><a href="' + esc(cfg.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.proDemo) + "</a>" +
+        ' <span class="pdfp-tpl__notelinks"><a href="' + esc(tpl.demo || cfg.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.proDemo) + "</a>" +
         ' <a href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener">' + esc(t.proPricing) + "</a></span>";
       descEl.appendChild(proNote);
     } else if (tpl.adobe && !cfg.adobeReady) {
