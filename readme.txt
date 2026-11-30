@@ -16,14 +16,12 @@ Embed PDF files in WordPress with a responsive PDF viewer, flipbook, shortcode a
 
 [**PDF Poster**](https://bplugins.com/products/pdf-poster/) | [**Documentation**](https://bplugins.com/docs/pdf-poster/) | [**Pricing**](https://bplugins.com/products/pdf-poster/pricing) | [**Support**](https://bplugins.com/support/) | [**Live Demos**](https://pdfposter.com/demos/#ppd-gallery)
 
-[**PDF Poster**](https://bplugins.com/products/pdf-poster/) is a flexible plugin that allows you to embed PDF documents directly into WordPress posts, pages, widgets, or templates. Whether you're sharing brochures, eBooks, business files, or portfolios, the plugin provides a responsive and accessible layout that works across all devices.
-
-Embed with the Gutenberg block, the `[pdf_embed]` shortcode, or the classic editor — whichever fits how you already work. The free version ships three PDF viewers (the bundled PDF.js viewer, an interactive FlipBook and a Slider), independent height and width for desktop, tablet and mobile, print, download and full-screen buttons, social sharing, light/dark theming, RTL support, a popup (lightbox) viewer, automatic PDF cover thumbnails, 113 ready-made templates, text watermarking, custom CSS and progressive loading for large files. It also counts how many times each PDF is viewed and downloaded each day, in your own database, with no third-party service and no IP address stored. Analytics history and trends, content protection, logo watermarking, Reader Mode, the Adobe and Continuous Scroll viewers and cloud imports are [Pro](https://bplugins.com/products/pdf-poster/pricing).
+[**PDF Poster**](https://bplugins.com/products/pdf-poster/) embeds PDF documents in WordPress posts, pages, widgets and templates — brochures, eBooks, menus, reports or portfolios — in a responsive, accessible viewer that works on every device. Use the Gutenberg block, the `[pdf_embed]` shortcode or the classic editor, whichever fits how you already work.
 
 
 ### PDF Poster Free Features — Everything Below Is Included, Free
 
-No trials, no locked toggles, no watermark on your pages. Everything in this section works in the plugin you install from WordPress.org.
+No trials, no locked toggles, no watermark on your pages.
 
 #### Free PDF Viewers — Three Ways to Read a Document
 
@@ -121,7 +119,7 @@ A view is recorded once the viewer has genuinely been on screen — not on every
 
 ### PDF Poster Pro Features — What Upgrading Adds
 
-Everything above stays exactly as it is. [PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) adds the following on top.
+[PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) keeps everything above and adds:
 
 #### Two More PDF Viewers
 
@@ -168,7 +166,7 @@ Watermarking is a deterrent, not DRM — an on-screen mark can be removed with b
 
 #### Full PDF Analytics History
 
-Every day is recorded on every version, in your own database. The free plugin shows you today; Pro reads the rest back — so there is nothing to import when you upgrade, and the history your site has already built is there waiting.
+Every version records every day in your own database. Free shows today; Pro reads back the full history your site has already built — nothing to import.
 
 - **All-time totals and history** — Total views and downloads for any document, over any period.
 - **7, 30 and 90 day reports** — Views and downloads over time as a chart, with the change against the previous period.
@@ -185,7 +183,7 @@ Every day is recorded on every version, in your own database. The free plugin sh
 - **All 212 templates** — Import the 99 Pro templates too, including Adobe, Scroll, logo watermark and content protection designs.
 - **Priority one-on-one support** — Straight to the developers.
 
-**Coming soon in Pro**: in-viewer Ads, already sketched in the interface and shipping in a later release.
+**Coming soon in Pro**: in-viewer Ads.
 
 [**Try PDF Poster Pro**](https://bplugins.com/products/pdf-poster/pricing) — unlock every premium feature today.
 
@@ -194,80 +192,24 @@ Every day is recorded on every version, in your own database. The free plugin sh
 
 https://youtube.com/watch?v=419cCdIRf3g
 
-Getting started with PDF Poster is quick and easy!
+**With a saved document:** open the PDF Poster menu, click "Add New PDF" (start blank or pick one of the 212 templates), upload your PDF, then copy the shortcode from the editor or PDF list into any post, page or widget and publish.
 
-#### Step-by-Step Instructions
-
-- After installing, go to the “PDF Poster” menu in your WordPress dashboard
-
-- Click "Add New PDF" and start from scratch, or pick one of the 212 ready-made templates
-
-- Upload one or more PDF documents (or keep the template's sample PDF for now)
-
-- Copy the Shortcode shown in the editor or PDF list
-
-- Paste the shortcode into any post, page, or widget area
-
-- Hit the Publish button.
-
-Enjoy your beautifully embedded PDF!
-
-**Gutenberg Block Integration**
-
-Using the block editor? Here’s how to embed PDFs in just a few clicks:
-Open a post or page in the WordPress editor
-
-- Click the + icon or use the slash command (/pdf)
-
-- Find PDF Poster under the Layout Elements category
-
-- Click the icon to insert the block
-
-- Choose your PDF from the media library
-
-- Hit Publish and enjoy!
+**With the block editor:** click + or type `/pdf`, insert the PDF Poster block, choose your PDF from the media library and publish.
 
 [**Live Demo**](https://pdfposter.com/demos/#ppd-gallery) | [**Get PDF Poster PRO**](https://bplugins.com/products/pdf-poster/pricing)
 
 
-### **Shortcode Usage**
+### Shortcode Usage
 
-### Shortcode
+`[pdf_embed url="https://example.com/document.pdf" width="100%" height="842px" print="true" title="My PDF Document" download_btn="true" fullscreen_btn_text="View in Fullscreen"]`
 
-[pdf_embed url="https://example.com/document.pdf" width="100%" height="842px" print="true" title="My PDF Document" download_btn="true" fullscreen_btn_text="View in Fullscreen"]
-
-
-#### Attributes
-
-* **url** (required): The URL of the PDF file.
-  * Default: `null`
-  * Example: `url="https://example.com/document.pdf"`
-
-* **width** (optional): Width of the PDF viewer.
-  * Default: `"100%"`
-  * Example: `width="80%"`
-
-* **height** (optional): Height of the PDF viewer.
-  * Default: `"842px"`
-  * Example: `height="600px"`
-
-* **print** (optional): Display a print button.
-  * Accepted values: `"true"`, `"false"`
-  * Default: `"false"`
-  * Example: `print="true"`
-
-* **title** (optional): Title displayed above the PDF viewer.
-  * Default: `null`
-  * Example: `title="Document Title"`
-
-* **download_btn** (optional): Display a download button.
-  * Accepted values: `"true"`, `"false"`
-  * Default: `"false"`
-  * Example: `download_btn="true"`
-
-* **fullscreen_btn_text** (optional): Text for the fullscreen button.
-  * Default: `"View Fullscreen"`
-  * Example: `fullscreen_btn_text="Open Fullscreen"`
+* **url** (required) — the PDF's address.
+* **width** — viewer width. Default `100%`.
+* **height** — viewer height. Default `842px`.
+* **print** — `true` or `false`: show the print button. Default `false`.
+* **title** — title shown above the viewer. Default none.
+* **download_btn** — `true` or `false`: show the download button. Default `false`.
+* **fullscreen_btn_text** — full-screen button label. Default `View Fullscreen`.
 
 
 ---
@@ -284,9 +226,9 @@ Open a post or page in the WordPress editor
 
 = External services =
 
-**PDF Templates (templates.bplugins.com).** The 212 templates ship with the plugin: listing, searching and previewing them needs no outside request for the list itself. The sample PDF and images a template uses are hosted on the PDF Poster template site, run by bPlugins, and load from there when you preview a template in the admin, and on your pages if you keep the sample PDF after importing. No personal data, account or site details are sent. Turn the feature off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`.
+**PDF Templates (templates.bplugins.com).** The template list ships with the plugin. A template's sample PDF and images are hosted on the PDF Poster template site, run by bPlugins, and load from there when you preview a template, and on your pages if you keep the sample PDF. No personal data, account or site details are sent. Turn the feature off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`.
 
-**PDFs on other websites.** When a PDF you embed lives on another website that does not allow other sites to load it, your own site downloads that PDF and shows it from a copy under `wp-content/uploads/pdfp-remote/`. Only the PDF's address is requested, from the server that already hosts it. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
+**PDFs on other websites.** When an embedded PDF lives on another website that blocks cross-site loading, your site downloads it and serves a copy from `wp-content/uploads/pdfp-remote/`. Only the PDF's address is requested, from the server that hosts it. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
 
 == Installation ==
 
