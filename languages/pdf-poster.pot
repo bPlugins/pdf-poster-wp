@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T03:15:38+00:00\n"
+"POT-Creation-Date: 2026-12-02T03:48:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pdf-poster\n"
@@ -1555,10 +1555,8 @@ msgstr ""
 msgid "Dismiss banner"
 msgstr ""
 
-#. translators: %s: The discount, e.g. "45%" or "up to 60%".
-#: includes/admin/class-pdfp-promo-banner.php:434
-#, php-format
-msgid "Get Pro Now and Save %s in this BFCM!"
+#: includes/admin/class-pdfp-promo-banner.php:431
+msgid "Save 45% - Biggest Black Friday Sale!"
 msgstr ""
 
 #: includes/admin/class-pdfp-quick-embedder.php:66

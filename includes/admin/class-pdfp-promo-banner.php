@@ -425,15 +425,10 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
                 return $actions;
             }
 
-            $actions['bfcm-deal'] = sprintf(
-                '<a href="%s" style="%s">%s</a>',
-                esc_url( Deal::url() ),
-                'color: #dc2626; font-weight: 700;',
-                esc_html( sprintf(
-                    /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
-                    __( 'Get Pro Now and Save %s in this BFCM!', 'pdf-poster' ),
-                    Deal::offText()
-                ) )
+            $actions['special_offer'] = sprintf(
+                '<a href="%s" target="_blank" rel="noopener noreferrer" style="color: #ff7a00; font-weight: 700;">%s</a>',
+                esc_url( 'https://bplugins.com/products/pdf-poster/pricing/?utm_source=admin&utm_medium=dashboard&utm_campaign=bfcm2026' ),
+                esc_html__( 'Save 45% - Biggest Black Friday Sale!', 'pdf-poster' )
             );
 
             return $actions;
