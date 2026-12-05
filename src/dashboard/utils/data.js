@@ -232,6 +232,13 @@ export const welcomeInfo = (adminUrl) => ({
     ],
     changelogs: [
         {
+            version: '2.7.2 - 5 Dec 2026',
+            type: 'fixed',
+            list: [
+                '<strong>Fix:</strong> The popup (lightbox) viewer opens again.'
+            ]
+        },
+        {
             version: '2.7.1 - 2 Dec 2026',
             type: 'new',
             list: [
