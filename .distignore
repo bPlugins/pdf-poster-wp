@@ -12,6 +12,8 @@ node_modules/
 package.json
 package-lock.json
 webpack.config.js
+babel.config.js
+.bpl-tools-ref
 bin/
 
 # PHP package manager

@@ -18,6 +18,7 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
         add_action('script_loader_tag', [$this, 'script_loader_tag'], 10, 3);
         add_action('init', [$this, 'init']);
         add_action('enqueue_block_assets', [$this, 'blockAssets']);
+        add_action('enqueue_block_editor_assets', [$this, 'blockEditorAssets']);
     }
 
     /** inti action */
@@ -95,27 +96,32 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
         return $tag;
     }
 
-    /** enqueue admin assets */
-    function adminAssets($hook) {
-        $option = get_option('fpdf_option');
-        $postType = get_post_type();
-        if (in_array($hook, ['admin_page_pdf-poster-pricing-manual', 'pdfposter_page_fpdf-support', 'pdfposter_page_fpdf-settings', 'post.php', 'post-new.php']) || $postType === 'pdfposter') {
-            if (Utils::pdfp_has_flipbook_engine()) {
-                wp_enqueue_script('dflip-script');
-                wp_enqueue_style('dflip-style');
-            }
+    /** Is this one of PDF Poster's own admin screens (its list, editor, settings or any page under its menu)? */
+    public static function is_plugin_screen($hook = '') {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if ($screen && 'pdfposter' === $screen->post_type) {
+            return true;
         }
+
+        $id = $screen ? (string) $screen->id : (string) $hook;
+        return false !== strpos($id, 'pdf-poster') || false !== strpos($id, 'pdfposter') || false !== strpos($id, 'fpdf');
+    }
+
+    /** enqueue admin assets -- only on PDF Poster's own screens, never site-wide. */
+    function adminAssets($hook) {
+        if (!self::is_plugin_screen($hook)) {
+            return;
+        }
+
+        // The flipbook engine is only needed where a poster is edited (its live preview).
+        $screen = get_current_screen();
+        if ($screen && 'post' === $screen->base && Utils::pdfp_has_flipbook_engine()) {
+            wp_enqueue_script('dflip-script');
+            wp_enqueue_style('dflip-style');
+        }
+
         wp_enqueue_script('pdfp-admin', PDFPRO_PLUGIN_DIR . 'build/admin.js', array('jquery'), PDFPRO_VER, true);
         wp_enqueue_style('pdfp-admin', PDFPRO_PLUGIN_DIR . 'build/admin.css', array(), PDFPRO_VER);
-
-        $current_screen = get_current_screen();
-        if ('settings_page_pdf_poster_settings' == $hook) {
-            $cm_settings['codeEditor'] = wp_enqueue_code_editor(array('type' => 'text/css'));
-            wp_localize_script('jquery', 'cm_settings', $cm_settings);
-            wp_enqueue_script('wp-theme-plugin-editor');
-            wp_enqueue_style('wp-codemirror');
-            wp_enqueue_script('pdfp-codemirror', PDFPRO_PLUGIN_DIR . 'assets/admin/js/codemirror-init.js', array('jquery'), PDFPRO_VER, true);
-        }
 
         $fpdfAdmin = array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -124,6 +130,13 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
         );
 
         wp_localize_script('pdfp-admin', 'fpdfAdmin', $fpdfAdmin);
+    }
+
+    /** Block editor (any post type the block can be added to): the flipbook preview needs the engine. */
+    public function blockEditorAssets() {
+        if (Utils::pdfp_has_flipbook_engine()) {
+            wp_enqueue_script('dflip-script');
+        }
     }
 
     public function blockAssets() {

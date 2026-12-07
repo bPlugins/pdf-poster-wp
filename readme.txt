@@ -12,7 +12,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Embed PDF files in WordPress with a responsive PDF viewer, flipbook, shortcode and Gutenberg block, plus print, download and view analytics.
 
 == Description ==
-**The Ultimate PDF Embedder Plugin for WordPress, Loved by Over 20,000+ Users**
+**Embed PDF files in WordPress with a responsive viewer, flipbook, slider or popup, and see how often each one is read.**
 
 [**PDF Poster**](https://bplugins.com/products/pdf-poster/) | [**Documentation**](https://bplugins.com/docs/pdf-poster/) | [**Pricing**](https://bplugins.com/products/pdf-poster/pricing) | [**Support**](https://bplugins.com/support/) | [**Live Demos**](https://pdfposter.com/demos/#ppd-gallery)
 
@@ -174,7 +174,7 @@ https://youtube.com/watch?v=419cCdIRf3g
 PDF Poster connects to the services below only in the situations described. Nothing is sent in the background, and no service gets your site's content.
 
 * **PDF Poster template site (templates.bplugins.com), by bPlugins.** When you open the Templates popup, template thumbnails load in your browser from this site. Previewing or importing a template makes your server download that template's sample PDF and images. If a sample PDF can't be copied to your site, visitors load it from this site. Your browser's or server's IP address and the requested file name reach bPlugins. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
-* **bPlugins product API (api.bplugins.com).** Opening the Pricing, Deal or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **bPlugins product API (api.bplugins.com).** Opening the Pricing or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
 * **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
 * **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
 * **Google Docs Viewer (docs.google.com).** If a PDF from another website can't be opened in the built-in viewer, or you chose the browser's own viewer and the visitor uses Microsoft Edge, the PDF is shown through Google Docs Viewer. The visitor's browser sends the PDF's address and their IP address to Google. [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
@@ -244,6 +244,20 @@ If you find a conflict between our plugin and a third-party plugin, please let u
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the PDF Poster plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbc24-d506-44cf-b163-a113692136c7). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
+
+= Where is the source code? =
+
+The JavaScript and CSS in the plugin's `build/` folder are compiled from human-readable source code, which is public:
+
+* PDF Poster: [github.com/bPlugins/pdf-poster-wp](https://github.com/bPlugins/pdf-poster-wp). Each release is tagged with its version number.
+* **Shared components that `src` imports:** [github.com/bPlugins/bpl-tools](https://github.com/bPlugins/bpl-tools), version [2.0.0](https://github.com/bPlugins/bpl-tools/tree/v2.0.0)
+
+To build it yourself:
+
+1. Clone both repositories into the same folder, keeping the folder name `bpl-tools` for the second one, and check out bpl-tools at the version named above.
+2. Run `npm install` in both folders.
+3. In the PDF Poster folder, run `npx wp-scripts build`. The output goes to `build/`.
+
 == Screenshots ==
 
 1. Five PDF viewers. One plugin. — choose Default, Adobe, FlipBook, Scroll or Slider for each document, right inside WordPress.
@@ -261,11 +275,23 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 
 == Changelog ==
 
+= 2.7.3 =
+* Security: Draft, pending, scheduled, private and password-protected PDF Posters no longer show to visitors through [pdf], [raw_pdf], the Elementor widget or the selector block. Editors still see them, with a note.
+* Security: View and download counting only accepts published PDF Posters and PDFs this site shows, and is rate-limited per IP address.
+* Security: PDFs from other websites are loaded through your site only from Settings › Performance › Allowed Remote PDF Sites. Sites your posts already use were added automatically.
+* Security: Stricter permission and nonce checks on the plugin's REST and AJAX requests.
+* Security: Only Administrators and Editors can add or change custom CSS on a block or PDF Poster. CSS already saved keeps working.
+* Update: The free watermark offers its three text themes: Confidential, Draft Stamp and Sample Wash.
+* Update: Quick Embedder's "Customize one PDF" lists only the options the free [pdf_embed] shortcode supports.
+* Update: The readme lists every external service the plugin uses, with terms and privacy links.
+* Update: The PDF Poster Selector block is now named pdfp/selector. Existing blocks are converted automatically and keep working.
+* Removed: The Black Friday banner, sale page and Plugins-screen link.
+
 = 2.7.2 - 5 Dec 2026 =
 * Fix: The popup (lightbox) viewer opens again.
 
 = 2.7.1 - 2 Dec 2026 =
-* New: Black Friday Special Submenu: 45% off every PDF Poster Pro plan until 7 December.
+* New: A seasonal sale page (removed in 2.7.3).
 
 = 2.7.0 - 30 Nov 2026 =
 * New: Fresh admin design for the PDF list, editor and Settings.
@@ -541,5 +567,5 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 
 == Upgrade Notice ==
 
-= 2.1.21 - 25 March, 2024 =
-* Fixed: Avada Builder style broken
+= 2.7.3 =
+Security update: unpublished PDF Posters stay hidden from visitors, view counting only accepts real documents, remote PDFs load only from allowed sites, and admin requests are checked more strictly. Recommended for everyone.

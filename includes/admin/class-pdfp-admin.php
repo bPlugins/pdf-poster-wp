@@ -37,6 +37,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 
 				wp_enqueue_script('pdfp-dashboard-script', PDFPRO_PLUGIN_DIR . 'build/dashboard.js', array_merge($asset_file['dependencies'], ['react-dom']), $asset_file['version'], true);
 				
+				wp_set_script_translations('pdfp-dashboard-script', 'pdf-poster', PDFPRO_PATH . 'languages');
+
 				wp_localize_script('pdfp-dashboard-script', 'pdfpDashboard', [
 					'dir' => PDFPRO_PLUGIN_DIR,
 				]);

@@ -27,6 +27,8 @@ function pdfp_uninstall_plugin() {
 		'pdfposter_stats_database_version',
 		'pdfp_track_salt',
 		'pdfp_track_salt_day',
+		'pdfp_remote_hosts_seeded',
+		'pdfp_selector_block_migrated',
 	];
 
 	foreach ( $options as $option ) {
@@ -45,6 +47,9 @@ function pdfp_uninstall_plugin() {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		$wpdb->delete( $wpdb->postmeta, [ 'meta_key' => $meta_key ] );
 	}
+
+	// Left behind by the removed Black Friday banner.
+	delete_metadata( 'user', 0, 'pdfp_promo_banner_dismissed_v5', '', true );
 }
 
 pdfp_uninstall_plugin();

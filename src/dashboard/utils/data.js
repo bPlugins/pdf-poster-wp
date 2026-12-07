@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 import { facebookIcon } from '../../../../bpl-tools/Admin/utils/icons';
 
@@ -57,8 +57,7 @@ export const dashboardInfo = (info) => {
         },
         freemius: {
             product_id: 14261,
-            plan_id: 23852,
-            public_key: 'pk_6e833032174d131283193892a44a2'
+            plan_id: 23852
         },
         startButton: {
             label: 'Start Now',
@@ -66,56 +65,6 @@ export const dashboardInfo = (info) => {
         }
     }
 }
-
-// Sale page (the "Black Friday" submenu). Dates, discount and coupon come from PHP (PDFPro\Admin\Deal).
-export const dealPageInfo = (info) => {
-    const { version, endTime = 0, discount = 0, upTo = 0, coupon = '', dashboardUrl = '' } = info;
-    const { media, freemius } = dashboardInfo({ version });
-    const utm = 'utm_source=admin&utm_medium=deal-page&utm_campaign=bfcm2026';
-
-    const endDate = new Date(endTime).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-
-    return {
-        name: 'PDF Poster',
-        version,
-        media,
-        freemius,
-        deal: {
-            endTime,
-            discount,
-            upTo,
-            coupon,
-            label: __('Black Friday · Cyber Monday', 'pdf-poster'),
-            licenses: [1, 3, null],
-            featured: 'unlimited',
-            hero: {
-                description: __('You are on the free version. Upgrade at our lowest price of the year and unlock logo watermarking, content protection, your full analytics history, two more viewers and all 212 templates.', 'pdf-poster')
-            },
-            // Ordered by what people buy Pro for. Taken from readme.txt "PDF Poster Pro Features", which is newer than the pricing page.
-            spotlight: {
-                licenses: 1,
-                cycle: 'lifetime',
-                items: [
-                    { title: __('Logo Watermark & Anti-Leak', 'pdf-poster'), description: __('Stamp your logo on every page and trace who leaked a screenshot', 'pdf-poster') },
-                    { title: __('PDF Content Protection', 'pdf-poster'), description: __('Block right-click, copying and text selection on your documents', 'pdf-poster') },
-                    { title: __('Full PDF Analytics', 'pdf-poster'), description: __('All-time views and downloads, 7, 30 and 90 day charts, and CSV export', 'pdf-poster') },
-                    { title: __('Adobe & Continuous Scroll Viewers', 'pdf-poster'), description: __('Two more viewers, including Adobe\'s own PDF Embed API', 'pdf-poster') },
-                    { title: __('All 212 Templates', 'pdf-poster'), description: __('Import the 99 Pro designs, ready to drop into any page', 'pdf-poster') },
-                    { title: __('Advanced Reading Controls', 'pdf-poster'), description: __('Reader Mode, a thumbnail sidebar, and a set start page and zoom', 'pdf-poster') }
-                ]
-            },
-            secondaryBtn: { label: __('View Demos', 'pdf-poster'), link: 'https://pdfposter.com/demos/' },
-            pricingUrl: `https://bplugins.com/products/pdf-poster/pricing/?${utm}`,
-            supportUrl: 'https://bplugins.com/support/',
-            dashboardUrl,
-            terms: sprintf(
-                /* translators: %s: Last day of the sale. */
-                __('Sale ends %s. Prices are in USD.', 'pdf-poster'),
-                endDate
-            )
-        }
-    };
-};
 
 export const welcomeInfo = (adminUrl) => ({
     keywords: ['PDF Embedder', 'FlipBook', 'Gutenberg Block', 'Shortcode', 'Adobe Viewer'],
@@ -231,13 +180,6 @@ export const welcomeInfo = (adminUrl) => ({
             type: 'fixed',
             list: [
                 '<strong>Fix:</strong> The popup (lightbox) viewer opens again.'
-            ]
-        },
-        {
-            version: '2.7.1 - 2 Dec 2026',
-            type: 'new',
-            list: [
-                '<strong>New:</strong> Black Friday Special Submenu: 45% off every PDF Poster Pro plan until 7 December.'
             ]
         },
         {
@@ -467,7 +409,6 @@ export const welcomeInfo = (adminUrl) => ({
 })
 
 export const pricingInfo = {
-    logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
     pluginId: 14261,
     planId: 23852,
     licenses: [
