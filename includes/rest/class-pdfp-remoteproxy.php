@@ -18,6 +18,11 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         const TIMEOUT = 60;
         const FAIL_TTL = 2 * MINUTE_IN_SECONDS;
 
+        /** Settings > Performance field (one host per line) holding the sites the proxy may fetch from. */
+        const HOSTS_FIELD = 'pdfp_remote_hosts';
+        /** Set once the list has been filled from the hosts existing content already uses. */
+        const SEEDED_OPTION = 'pdfp_remote_hosts_seeded';
+
         const REASONS = array(
             'unreachable' => 'temporary',
             'unavailable' => 'temporary',
@@ -30,6 +35,10 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         public function register()
         {
             add_action('rest_api_init', array($this, 'register_routes'));
+
+            // An Editor or Admin publishing a remote PDF approves its host for everyone.
+            add_action('wp_after_insert_post', array($this, 'approve_on_publish'), 10, 2);
+            add_action('elementor/document/after_save', array($this, 'approve_on_elementor_save'), 10, 1);
         }
 
         public function register_routes()
@@ -48,7 +57,7 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                 'methods' => 'GET',
                 'callback' => array($this, 'sign_for_editor'),
                 'permission_callback' => function () {
-                    return current_user_can('upload_files');
+                    return current_user_can('edit_posts');
                 },
                 'args' => array(
                     'url' => array('type' => 'string', 'required' => true),
@@ -60,13 +69,20 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
             return (bool) apply_filters('pdfp_remote_proxy', true);
         }
 
-        /** Get the same-origin proxy URL for $url, or '' when none is needed. */
+        /**
+         * Get the same-origin proxy URL for $url, or '' when none is needed or allowed.
+         * Only hosts on the allow-list are signed, so a Contributor previewing a block (or an Author)
+         * cannot point the server at a new website. Editors and Admins may, and publishing approves it.
+         */
         public static function proxy_url($url) {
             $url = self::normalise($url);
             if ('' === $url || !self::enabled() || self::is_local($url)) {
                 return '';
             }
             if (self::is_drive($url)) {
+                return '';
+            }
+            if (!self::is_allowed($url) && !self::can_approve()) {
                 return '';
             }
 
@@ -93,12 +109,9 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
             $cached = $fresh();
             if ('' === $cached && $fetch && false === get_transient($self->fail_key($url))) {
                 $lock = 'pdfp_remote_lock_' . self::sign($url);
-                if (get_transient($lock)) {
-                    for ($i = 0; $i < 80 && '' === $cached; $i++) {
-                        usleep(250000);
-                        $cached = $fresh();
-                    }
-                } else {
+                // Another request is already downloading it: don't hold this one open waiting. The caller
+                // falls back to the original link (or the older copy below) and the next request finds it ready.
+                if (!get_transient($lock)) {
                     set_transient($lock, 1, MINUTE_IN_SECONDS);
                     $result = $self->download($url);
                     delete_transient($lock);
@@ -119,10 +132,181 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
 
         public function sign_for_editor(\WP_REST_Request $request) {
             $url = self::normalise((string) $request->get_param('url'));
-            if ('' !== $url) {
-                delete_transient($this->fail_key($url));
+            if ('' === $url || self::is_local($url) || self::is_drive($url)) {
+                return rest_ensure_response(array('url' => ''));
             }
+
+            if (!self::is_allowed($url) && !self::can_approve()) {
+                return rest_ensure_response(array(
+                    'url' => '',
+                    'blocked' => true,
+                    'host' => self::host_of($url),
+                ));
+            }
+
+            delete_transient($this->fail_key($url));
             return rest_ensure_response(array('url' => self::proxy_url($url)));
+        }
+
+        /** Can the current user approve a new host (by previewing it now, and by publishing it)? */
+        private static function can_approve() {
+            return current_user_can('edit_others_posts');
+        }
+
+        private static function host_of($url) {
+            return strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+        }
+
+        /** Is $url's host on the allow-list? */
+        public static function is_allowed($url) {
+            $host = self::host_of($url);
+            return '' !== $host && in_array($host, self::allowed_hosts(), true);
+        }
+
+        /** The allow-list, filled once from the hosts existing content already uses. */
+        public static function allowed_hosts() {
+            if (!get_option(self::SEEDED_OPTION)) {
+                self::seed();
+            }
+            $options = get_option('fpdf_option');
+            return self::parse_hosts(is_array($options) ? ($options[self::HOSTS_FIELD] ?? '') : '');
+        }
+
+        /** Text (one per line, commas or spaces also fine, URLs reduced to their host) → clean host list. */
+        public static function parse_hosts($raw) {
+            $hosts = array();
+            foreach (preg_split('/[\s,]+/', strtolower((string) $raw)) as $item) {
+                if ('' === $item) {
+                    continue;
+                }
+                if (false !== strpos($item, '/')) {
+                    $item = (string) wp_parse_url((0 === strpos($item, 'http') ? '' : 'https://') . $item, PHP_URL_HOST);
+                }
+                if (preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $item)) {
+                    $hosts[] = $item;
+                }
+            }
+            return array_values(array_unique($hosts));
+        }
+
+        /** Add hosts to the list (kept in the settings field, so Admins see and can edit it). */
+        public static function add_hosts($hosts) {
+            $options = get_option('fpdf_option');
+            $options = is_array($options) ? $options : array();
+            $current = self::parse_hosts($options[self::HOSTS_FIELD] ?? '');
+            $merged = array_values(array_unique(array_merge($current, self::parse_hosts(implode("\n", (array) $hosts)))));
+
+            if ($merged !== $current) {
+                $options[self::HOSTS_FIELD] = implode("\n", $merged);
+                update_option('fpdf_option', $options);
+            }
+        }
+
+        /** Remote hosts (not this site, not Google Drive) among $files. */
+        private static function remote_hosts($files) {
+            $hosts = array();
+            foreach ((array) $files as $file) {
+                $url = self::normalise($file);
+                if ('' !== $url && !self::is_local($url) && !self::is_drive($url)) {
+                    $hosts[] = self::host_of($url);
+                }
+            }
+            return array_filter($hosts);
+        }
+
+        /** Every PDF file one post embeds: blocks and [pdf_embed] in its content, a poster's file, Elementor widgets. */
+        private static function post_files($post_id, $content = null) {
+            $post_id = (int) $post_id;
+            $content = null === $content ? (string) get_post_field('post_content', $post_id) : (string) $content;
+            $files = \PDFPro\Helper\PDFP_Functions::pdfp_extract_embed_files($content);
+
+            if ('pdfposter' === get_post_type($post_id)) {
+                $meta = get_post_meta($post_id, '_fpdf', true);
+                if (is_array($meta) && !empty($meta['source']) && is_string($meta['source'])) {
+                    $files[] = $meta['source'];
+                }
+            }
+
+            $elementor = get_post_meta($post_id, '_elementor_data', true);
+            if (is_string($elementor) && false !== strpos($elementor, 'file_url')) {
+                $elementor = json_decode($elementor, true);
+            }
+            if (is_array($elementor)) {
+                // The widget stores its link as file_url => array('url' => ...).
+                $stack = array($elementor);
+                while ($stack) {
+                    $node = array_pop($stack);
+                    foreach ($node as $key => $value) {
+                        if ('file_url' === $key && is_array($value) && !empty($value['url']) && is_string($value['url'])) {
+                            $files[] = $value['url'];
+                        } elseif (is_array($value)) {
+                            $stack[] = $value;
+                        }
+                    }
+                }
+            }
+
+            return $files;
+        }
+
+        /** Once, after updating: trust every host existing content already embeds, so nothing that works today stops. */
+        private static function seed() {
+            update_option(self::SEEDED_OPTION, 1, true);
+
+            global $wpdb;
+            $hosts = array();
+            $last = 0;
+
+            do {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $ids = $wpdb->get_col($wpdb->prepare(
+                    "SELECT DISTINCT p.ID FROM {$wpdb->posts} p
+                     LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key IN ('_fpdf', '_elementor_data')
+                     WHERE p.ID > %d AND p.post_status NOT IN ('trash', 'auto-draft', 'inherit')
+                       AND (p.post_type = 'pdfposter'
+                            OR p.post_content LIKE %s OR p.post_content LIKE %s
+                            OR (m.meta_key = '_elementor_data' AND m.meta_value LIKE %s))
+                     ORDER BY p.ID ASC LIMIT 200",
+                    $last,
+                    '%' . $wpdb->esc_like('pdfp/pdfposter') . '%',
+                    '%' . $wpdb->esc_like('[pdf_embed') . '%',
+                    '%' . $wpdb->esc_like('file_url') . '%'
+                ));
+
+                foreach ($ids as $id) {
+                    $hosts = array_merge($hosts, self::remote_hosts(self::post_files($id)));
+                    $last = max($last, (int) $id);
+                }
+            } while (count($ids) === 200);
+
+            if ($hosts) {
+                self::add_hosts($hosts);
+            }
+        }
+
+        /** Publishing as an Editor/Admin approves the remote hosts the post embeds. */
+        public function approve_on_publish($post_id, $post) {
+            if (!$post instanceof \WP_Post || wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) {
+                return;
+            }
+            if (!in_array($post->post_status, array('publish', 'future', 'private'), true) || !self::can_approve()) {
+                return;
+            }
+            $hosts = self::remote_hosts(self::post_files($post_id, $post->post_content));
+            if ($hosts) {
+                self::add_hosts($hosts);
+            }
+        }
+
+        /** Same for a page saved from Elementor. */
+        public function approve_on_elementor_save($document) {
+            if (!is_object($document) || !method_exists($document, 'get_main_id')) {
+                return;
+            }
+            $post = get_post((int) $document->get_main_id());
+            if ($post) {
+                $this->approve_on_publish($post->ID, $post);
+            }
         }
 
         public function serve(\WP_REST_Request $request) {

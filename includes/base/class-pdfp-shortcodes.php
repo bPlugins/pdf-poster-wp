@@ -17,9 +17,10 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
   }
 
   public function pdf($atts, $content) {
-    extract(shortcode_atts(array(
+    $atts = shortcode_atts(array(
       'id' => null,
-    ), $atts));
+    ), $atts, 'pdf');
+    $id = $atts['id'];
 
     if (empty($id)) {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: Please provide a valid ID in shortcode.</p>' : '';
@@ -37,10 +38,16 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
     if ($post->post_status === 'trash') {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: This PDF Poster is in the trash.</p>' : '';
     }
+
+    $access = Utils::pdfp_poster_access($post);
+    if (!$access) {
+      return '';
+    }
+    $notice = 'owner' === $access ? Utils::pdfp_poster_hidden_notice($post) : '';
     
     Assets::enqueue_viewer_assets();
 
-    return render_block($this->resolve_block($id, $post));
+    return $notice . render_block($this->resolve_block($id, $post));
   }
 
   
@@ -59,9 +66,10 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
 
   /** Raw PDF ShortCode */
   public function raw_pdf($atts) {
-    extract(shortcode_atts(array(
+    $atts = shortcode_atts(array(
       'id' => null,
-    ), $atts));
+    ), $atts, 'raw_pdf');
+    $id = $atts['id'];
 
     if (empty($id)) {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: Please provide a valid ID in shortcode.</p>' : '';
@@ -79,12 +87,18 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: This PDF Poster is in the trash.</p>' : '';
     }
 
+    $access = Utils::pdfp_poster_access($post);
+    if (!$access) {
+      return '';
+    }
+    $notice = 'owner' === $access ? Utils::pdfp_poster_hidden_notice($post) : '';
+
     Assets::enqueue_viewer_assets();
 
     $block = $this->resolve_block($id, $post);
     $block['attrs']['onlyPDF'] = true;
 
-    return render_block($block);
+    return $notice . render_block($block);
   }
 
   public function pdf_embed($atts) {
@@ -127,7 +141,17 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
   }
 
   public function pdf_embed_to_block($attrs) {
-    extract($attrs);
+    $attrs = wp_parse_args((array) $attrs, $this->pdf_embed_attrs());
+
+    $url                 = (string) $attrs['url'];
+    $title               = (string) $attrs['title'];
+    $height              = (string) $attrs['height'];
+    $width               = (string) $attrs['width'];
+    $print               = (string) $attrs['print'];
+    $show_name           = (string) $attrs['show_name'];
+    $download_btn        = (string) $attrs['download_btn'];
+    $download_btn_text   = (string) $attrs['download_btn_text'];
+    $fullscreen_btn_text = (string) $attrs['fullscreen_btn_text'];
 
     if (empty($title) && !empty($url)) {
       $title = basename(wp_parse_url($url, PHP_URL_PATH));

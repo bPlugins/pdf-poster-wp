@@ -39,14 +39,6 @@ else {
     }
   }
   
-  if (file_exists(PDFPRO_PATH . 'includes/admin/Deal.php')) {
-    require_once PDFPRO_PATH . 'includes/admin/Deal.php';
-  }
-
-  if (file_exists(PDFPRO_PATH . 'includes/admin/class-pdfp-promo-banner.php')) {
-    require_once PDFPRO_PATH . 'includes/admin/class-pdfp-promo-banner.php';
-  }
-
 
   if (!function_exists('pdfp_fs')) { 
     function pdfp_fs()  {
@@ -102,14 +94,6 @@ else {
   function pdfp_admin_init() {
   }
 
-  add_action('wp_head', function () {
-    $option = get_option('fpdf_option');
-?>
-<style>
-  <?php echo esc_html($option['custom_css'] ?? '')?>
-</style>
-<?php
-  });
 }
 
 

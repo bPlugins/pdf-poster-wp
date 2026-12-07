@@ -5,7 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $pdfp_attributes = $attributes;
-$pdfp_attributes['isPremium'] = false;
 
 if (array_key_exists('adobeEmbedder', $pdfp_attributes)) {
     $pdfp_attributes['adobeEmbedder'] = \PDFPro\Helper\PDFP_Functions::pdfp_resolve_viewer($pdfp_attributes['adobeEmbedder']);
@@ -136,7 +135,7 @@ if ($pdfp_is_dropbox) {
         <?php echo $pdfp_is_rtl ? "dir='rtl'" : ''; ?>
         <?php echo $pdfp_theme_attr ? "data-pdfp-theme='" . esc_attr($pdfp_theme_attr) . "'" : ''; ?>
         <?php echo $pdfp_is_watermarked ? "data-pdfp-wm='1'" : ''; ?>
-        <?php echo $pdfp_track_enabled ? "data-pdfp-doc='" . esc_attr($pdfp_track_doc_key) . "' data-pdfp-track='1'" : ''; ?>
+        <?php echo $pdfp_track_enabled ? "data-pdfp-doc='" . esc_attr($pdfp_track_doc_key) . "' data-pdfp-sig='" . esc_attr(\PDFPro\Helper\PDFP_Functions::pdfp_doc_sig($pdfp_track_doc_key)) . "' data-pdfp-track='1'" : ''; ?>
         <?php echo ($pdfp_track_enabled && $pdfp_track_origin) ? "data-pdfp-origin='" . esc_attr($pdfp_track_origin) . "'" : ''; ?>
         style="text-align: <?php echo esc_attr($pdfp_alignment) ?>">
         <?php if ($pdfp_cover_first) {

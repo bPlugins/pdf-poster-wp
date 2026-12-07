@@ -122,7 +122,7 @@ const Settings = (props) => {
         <AlignmentToolbar
           value={alignment}
           onChange={(val) => setAttributes({ alignment: val })}
-          describedBy={__("Alert Alignment")}
+          describedBy={__("Alert Alignment", "pdf-poster")}
           alignmentControls={[
             { title: __("Alert in left", "pdf-poster"), align: "left", icon: "align-left" },
             { title: __("Alert in center", "pdf-poster"), align: "center", icon: "align-center" },

@@ -19,6 +19,8 @@ if (!class_exists('PDFPro\PDFP_Init')) {
                 Base\PDFP_Shortcodes::class,
                 Base\PDFP_PDFPoster::class,
                 Base\PDFP_RegisterBlock::class,
+                Base\PDFP_BlockMigration::class,
+                Base\PDFP_CustomCss::class,
                 Admin\PDFP_Settings::class,
                 Admin\PDFP_Quick_Embedder::class,
                 Admin\PDFP_MetaBox::class,

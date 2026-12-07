@@ -1,9 +1,8 @@
 /* global ReactDOM */
-import DealPage from '../../../bpl-tools/Admin/DealPage';
 
 
 import './admin.scss';
-import { dashboardInfo, dealPageInfo } from './utils/data';
+import { dashboardInfo } from './utils/data';
 
 
 import App from './components/App';
@@ -40,5 +39,4 @@ document.addEventListener('DOMContentLoaded', () => {
   mount('pdfpAnalyticsPage', info => <AnalyticsPage {...dashboardInfo(info)} />);
 
   // The sale page, shown under its own submenu while a sale runs
-  mount('pdfpDeal', info => <DealPage {...dealPageInfo(info)} />);
 });

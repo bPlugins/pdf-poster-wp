@@ -127,7 +127,7 @@
   }
 
   function actionFor(tpl, label) {
-    return tpl.plan === "pro" && !cfg.isPremium
+    return tpl.plan === "pro"
       ? '<a class="pdfp-tpl__btn pdfp-tpl__btn--pro" href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.unlock) + "</a>"
       : '<button type="button" class="pdfp-tpl__btn pdfp-tpl__btn--primary" data-act="import" data-id="' + esc(tpl.id) + '">' + esc(label || t.import) + "</button>";
   }
@@ -168,7 +168,7 @@
     if (!ty) return "";
     var items = ty.items.filter(matchesFilters);
     if (!items.length) items = ty.items;
-    return (items.filter(function (x) { return x.plan === "free" || cfg.isPremium; })[0] || items[0]).id;
+    return (items.filter(function (x) { return x.plan === "free"; })[0] || items[0]).id;
   }
 
   /** Load the selected style at the frame's height, less the room its buttons took last time. */
@@ -403,12 +403,12 @@
     pv.querySelector(".pdfp-tpv__style").innerHTML = esc(tpl.styleName) + " " + planBadge(tpl);
     var descEl = pv.querySelector(".pdfp-tpl__stagedesc");
     descEl.textContent = tpl.desc;
-    if (tpl.plan === "pro" && !cfg.isPremium) {
+    if (tpl.plan === "pro") {
       var proNote = document.createElement("span");
       proNote.className = "pdfp-tpl__adobenote pdfp-tpl__pronote";
       proNote.innerHTML = esc(t.proNote) +
         ' <span class="pdfp-tpl__notelinks"><a href="' + esc(tpl.demo || cfg.demoUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.proDemo) + "</a>" +
-        ' <a href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener">' + esc(t.proPricing) + "</a></span>";
+        ' <a href="' + esc(cfg.pricingUrl) + '" target="_blank" rel="noopener">' + esc(t.unlock) + "</a></span>";
       descEl.appendChild(proNote);
     } else if (tpl.adobe && !cfg.adobeReady) {
       var note = document.createElement("span");
@@ -434,7 +434,7 @@
     pv.hidden = false;
     requestAnimationFrame(function () { pv.classList.add("is-open"); });
     var pick = id && items.some(function (x) { return x.id === id; }) ? id
-      : (items.filter(function (x) { return x.plan === "free" || cfg.isPremium; })[0] || items[0]).id;
+      : (items.filter(function (x) { return x.plan === "free"; })[0] || items[0]).id;
     selectStyle(pick, true);
   }
 

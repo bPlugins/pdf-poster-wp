@@ -197,10 +197,6 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                 }
             }
 
-            if (!empty($merged['watermark_audience'])) {
-                $merged['watermark_audience'] = 'everyone';
-            }
-
             $shim = function ($value, $object_id, $meta_key) use ($post_id, $merged) {
                 if ((int) $object_id === $post_id && $meta_key === '_fpdf') {
                     return [$merged];

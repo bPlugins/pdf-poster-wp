@@ -225,10 +225,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			));
 		}
 
-		/**
-		 * The [pdf_embed] attributes that override a setting on this page.
-		 * 'pro' rows only work in PDF Poster Pro; the free build shows them locked.
-		 */
+		/** The [pdf_embed] attributes that override a setting on this page. */
 		private static function attributes() {
 			$on = __('On', 'pdf-poster');
 			$off = __('Off', 'pdf-poster');
@@ -241,7 +238,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 					'desc' => __('How wide this PDF is. Use pixels (px) or a percentage of the page (%).', 'pdf-poster'),
 					'setting' => __('Viewer Width', 'pdf-poster'),
 					'values' => array(array('100%', '100%'), array('600px', '600px')),
-					'pro' => false,
 				),
 				array(
 					'key' => 'height',
@@ -249,15 +245,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 					'desc' => __('How tall this PDF is.', 'pdf-poster'),
 					'setting' => __('Viewer Height', 'pdf-poster'),
 					'values' => array(array('600px', '600px'), array('1000px', '1000px')),
-					'pro' => false,
-				),
-				array(
-					'key' => 'theme',
-					'label' => __('Theme', 'pdf-poster'),
-					'desc' => __('Light or dark toolbar. Auto follows the visitor\'s device.', 'pdf-poster'),
-					'setting' => __('Viewer Theme', 'pdf-poster'),
-					'values' => array(array('light', __('Light', 'pdf-poster')), array('dark', __('Dark', 'pdf-poster')), array('auto', __('Auto', 'pdf-poster'))),
-					'pro' => true,
 				),
 				array(
 					'key' => 'print',
@@ -265,7 +252,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 					'desc' => __('Let visitors print this PDF, or stop them.', 'pdf-poster'),
 					'setting' => __('Enable Printing', 'pdf-poster'),
 					'values' => $bool,
-					'pro' => false,
 				),
 				array(
 					'key' => 'download_btn',
@@ -273,7 +259,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 					'desc' => __('Show or hide the Download button above this PDF.', 'pdf-poster'),
 					'setting' => __('Download Button', 'pdf-poster'),
 					'values' => $bool,
-					'pro' => false,
 				),
 				array(
 					'key' => 'download_btn_text',
@@ -281,47 +266,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 					'desc' => __('The words on the Download button.', 'pdf-poster'),
 					'setting' => __('Download Label', 'pdf-poster'),
 					'values' => array(array(__('Get the PDF', 'pdf-poster'), __('Get the PDF', 'pdf-poster'))),
-					'pro' => false,
-				),
-				array(
-					'key' => 'fullscreen_btn',
-					'label' => __('Fullscreen button', 'pdf-poster'),
-					'desc' => __('Show or hide the Fullscreen button.', 'pdf-poster'),
-					'setting' => __('Fullscreen Button', 'pdf-poster'),
-					'values' => $bool,
-					'pro' => true,
-				),
-				array(
-					'key' => 'fullscreen_btn_text',
-					'label' => __('Fullscreen button text', 'pdf-poster'),
-					'desc' => __('The words on the Fullscreen button.', 'pdf-poster'),
-					'setting' => __('Fullscreen Label', 'pdf-poster'),
-					'values' => array(array(__('Read full screen', 'pdf-poster'), __('Read full screen', 'pdf-poster'))),
-					'pro' => false,
-				),
-				array(
-					'key' => 'new_window',
-					'label' => __('Fullscreen in new tab', 'pdf-poster'),
-					'desc' => __('Open the fullscreen view in a new browser tab.', 'pdf-poster'),
-					'setting' => __('Open in New Tab', 'pdf-poster'),
-					'values' => $bool,
-					'pro' => true,
-				),
-				array(
-					'key' => 'protect',
-					'label' => __('Copy protection', 'pdf-poster'),
-					'desc' => __('Block right-click and text selection on this PDF.', 'pdf-poster'),
-					'setting' => __('Disable Context Menu', 'pdf-poster'),
-					'values' => $bool,
-					'pro' => true,
-				),
-				array(
-					'key' => 'thumb_menu',
-					'label' => __('Page thumbnails', 'pdf-poster'),
-					'desc' => __('Show the side panel with small previews of each page.', 'pdf-poster'),
-					'setting' => __('Enable Thumbnails', 'pdf-poster'),
-					'values' => $bool,
-					'pro' => true,
 				),
 			);
 		}
@@ -370,24 +314,20 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			$rows = '';
 
 			foreach (self::attributes() as $attr) {
-				$locked = $attr['pro'];
 				$chips = '';
 
 				foreach ($attr['values'] as $value) {
 					$chips .= sprintf(
-						'<button type="button" class="pdfp-qe-chip" data-key="%1$s" data-value="%2$s" aria-pressed="false"%3$s>%4$s</button>',
+						'<button type="button" class="pdfp-qe-chip" data-key="%1$s" data-value="%2$s" aria-pressed="false">%3$s</button>',
 						esc_attr($attr['key']),
 						esc_attr($value[0]),
-						$locked ? ' disabled' : '',
 						esc_html($value[1])
 					);
 				}
 
 				$rows .= sprintf(
-					'<div class="pdfp-qe-mrow%1$s"><div class="pdfp-qe-mtext"><strong>%2$s</strong>%3$s<span>%4$s</span><small>%5$s</small></div><div class="pdfp-qe-chips">%6$s</div></div>',
-					$locked ? ' is-locked' : '',
+					'<div class="pdfp-qe-mrow"><div class="pdfp-qe-mtext"><strong>%1$s</strong><span>%2$s</span><small>%3$s</small></div><div class="pdfp-qe-chips">%4$s</div></div>',
 					esc_html($attr['label']),
-					$locked ? ' <a class="pdfp-qe-pro" href="' . esc_url(Utils::pricing_url()) . '">PRO</a>' : '',
 					esc_html($attr['desc']),
 					/* translators: %s: name of a setting on the Quick Embedder page */
 					esc_html(sprintf(__('Replaces: %s', 'pdf-poster'), $attr['setting'])),

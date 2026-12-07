@@ -46,7 +46,6 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_AjaxCall' ) ) {
             $allowed_models = [
                 'Analytics',
                 'Block',
-                'AjaxCall'
             ];
 
             if (!in_array($requestModel, $allowed_models, true)) {

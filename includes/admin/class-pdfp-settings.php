@@ -65,6 +65,16 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 					'default' => true,
 					'desc' => __('Load each viewer only when it is about to scroll into view or its popup is opened. Pages with many PDFs open faster and use less data. When off, viewers on the page load as soon as it opens; popups still load when opened.', 'pdf-poster'),
 				),
+				array(
+					'id' => 'pdfp_remote_hosts',
+					'type' => 'textarea',
+					'title' => __('Allowed Remote PDF Sites', 'pdf-poster'),
+					'attributes' => array('rows' => 5, 'placeholder' => 'files.example.com'),
+					'sanitize' => function ($value) {
+						return implode("\n", \PDFPro\Rest\PDFP_RemoteProxy::parse_hosts($value));
+					},
+					'desc' => __('One website per line. When another website blocks browsers from opening its PDF, PDF Poster can load it through your site instead, but only from the websites listed here. Websites your posts already used were added when you updated, and a website is added automatically when an Editor or Administrator publishes a PDF from it.', 'pdf-poster'),
+				),
 			)
 		));
 	}

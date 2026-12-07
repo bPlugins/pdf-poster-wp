@@ -307,25 +307,12 @@
       "type": "object",
       "default": {
         "enabled": false,
-        "markType": "text",
         "theme": "confidential",
         "text": "CONFIDENTIAL",
-        "image": "",
-        "imageStyle": "grayscale",
-        "color": "#808080",
-        "coverage": "normal",
-        "position": "center",
-        "strength": "subtle",
-        "size": "medium",
-        "angle": "diagonal",
         "apply": [
           "screen"
         ],
         "pages": "all",
-        "audience": "everyone",
-        "antileak": false,
-        "stamp": false,
-        "lock": false,
         "dynamic": false
       }
     }
