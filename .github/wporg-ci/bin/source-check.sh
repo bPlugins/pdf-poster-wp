@@ -104,6 +104,21 @@ section "Shortcodes show only posts the visitor may read; output buffers are clo
 php_check shortcode-visibility shortcodes "${OWN_PHP[@]}"
 php_check ob-start obstart "${OWN_PHP[@]}"
 
+section "Data kept on deactivation, privacy tools, files in uploads, rate-limited visitor writes (source-rules.py)"
+if command -v python3 >/dev/null; then
+	skip=""
+	for r in deactivation-data privacy plugin-dir-write rate-limit; do rule_off "$r" && skip="$skip,$r"; done
+	while IFS='|' read -r level id file line msg; do
+		[ -z "$level" ] && continue
+		if sed -n "$(( line > 1 ? line - 1 : 1 )),${line}p" "$file" 2>/dev/null | grep -qE "wporg-ci-ignore[[:space:]]+[[:alnum:], _-]*\b$id\b[[:alnum:], _-]*:[[:space:]]*[^[:space:]]"; then
+			continue
+		fi
+		annotate "$level" "$file" "$line" "$msg [$id]"
+	done < <(files "${OWN_PHP[@]}" | python3 -I "$CI_ROOT/bin/source-rules.py" --skip "${skip#,}")
+else
+	echo "   skipped: no python3"
+fi
+
 section "Bundled PHP libraries are guarded against another plugin's copy"
 php_check library-conflict classguard 'vendor/*.php' 'lib/*.php' 'libs/*.php' 'includes/vendor/*.php' ':!vendor/freemius/*' ':!freemius/*' ':!vendor/composer/*' ':!vendor/autoload.php'
 
@@ -135,6 +150,14 @@ report error sslverify "TLS verification turned off" "['\"]sslverify['\"]\s*=>\s
 report error session "PHP sessions (break page caching; use user meta, transients or cookies)" '(?<![\w>:])session_start\s*\(' "${OWN_PHP[@]}"
 report error self-updater "Updates or update checks from another server (Guideline 8; wp.org serves updates)" \
 	"(pre_set_site_transient_update_plugins|site_transient_update_plugins|['\"]plugins_api['\"]|upgrader_pre_download|Puc_v\d|PucFactory|YahnisElsts|['\"]auto_update_plugin['\"])" "${OWN_PHP[@]}" 'vendor/*.php' ':!vendor/freemius/*'
+report error plugin-install "Downloads or installs plugins, themes or add-ons itself (Guideline 8; users install from WordPress.org)" \
+	'(?<![\w>:$])(Plugin_Upgrader|Theme_Upgrader|Plugin_Installer_Skin|download_url\s*\(|install_plugin_install_status\s*\()' "${OWN_PHP[@]}"
+report error plugin-install "Installs or activates plugins from the browser (Guideline 8; users install from WordPress.org)" \
+	'\bwp\.updates\.(installPlugin|installTheme|activatePlugin)\b|["\x27`]/?wp/v2/plugins\b[^;]{0,200}\bPOST\b' "${JS[@]}"
+report error shell "Runs shell commands (exec, shell_exec, system, passthru, proc_open, popen)" \
+	'(?<![\w>:$])(?<!function )(exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec)\s*\(' "${OWN_PHP[@]}"
+report error wp-load "Loads WordPress from a plugin file (use AJAX, REST or admin-post.php)" \
+	'(require|include)(_once)?\b[^;]*wp-(load|config|blog-header)\.php' "${OWN_PHP[@]}"
 report error upload "Uploads must go through wp_handle_upload() with a type check" '(?<![\w>:])move_uploaded_file\s*\(|ALLOW_UNFILTERED_UPLOADS' "${OWN_PHP[@]}"
 report warning upload "upload_mimes filter: SVG and other added types must be sanitised (SVG can carry script)" "add_filter\s*\(\s*['\"]upload_mimes['\"]" "${OWN_PHP[@]}"
 report error role-from-request "User role taken from the request (privilege escalation)" '[\x27"]role[\x27"]\s*=>\s*[^,;]*\$_(POST|GET|REQUEST)|(set|add)_role\s*\([^;]*\$_(POST|GET|REQUEST)' "${OWN_PHP[@]}"
@@ -227,6 +250,18 @@ if ! rule_off css-in-style; then
 		}')
 fi
 
+if [ "$BLOCK_DIRECTORY" = true ]; then
+	section "Block Directory plugin (Part 2: editor only, no admin pages or notices)"
+	report error block-directory "Block Directory plugins add no admin pages" '(?<![\w>:])add_(menu|submenu|options|management|theme|dashboard)_page\s*\(' "${OWN_PHP[@]}"
+	report error block-directory "Block Directory plugins show no admin notices" "add_action\s*\(\s*['\"](admin_notices|all_admin_notices|network_admin_notices)['\"]" "${OWN_PHP[@]}"
+fi
+
+if ! rule_off admin-menus; then
+	section "One top-level admin menu (Guideline 11)"
+	n=$(files "${OWN_PHP[@]}" | xargs -0 grep -hoE '(^|[^_[:alnum:]>:])add_menu_page[[:space:]]*\(' 2>/dev/null | wc -l | tr -d ' ')
+	[ "${n:-0}" -le 1 ] || annotate warning "$MAIN_FILE" 1 "$n add_menu_page() calls: keep one top-level menu and put the rest under it as submenus [admin-menus]"
+fi
+
 if ! rule_off activation-redirect; then
 	section "Activation redirects only after a single, explicit activation"
 	while IFS= read -r -d '' f; do
@@ -236,6 +271,11 @@ if ! rule_off activation-redirect; then
 		annotate warning "$f" 1 "Redirect after activation without a check for bulk, network, WP-CLI or AJAX activation (activate-multi) [activation-redirect]"
 	done < <(files "${OWN_PHP[@]}")
 fi
+
+section "Affiliate links and review prompts (Guidelines 9 and 12)"
+report warning affiliate-link "Short or affiliate link (Guideline 12: disclose affiliate links and point straight at the service)" '(?i)https?://(bit\.ly|goo\.gl|tinyurl\.com|rebrand\.ly|t\.co|ow\.ly|shorturl\.at|cutt\.ly)/|[?&](ref|aff|affiliate|affid|aff_id)=' 'readme.txt' "${OWN_PHP[@]}" "${JS[@]}"
+report error review-prompt "Review prompt asks for 5 stars or trades something for a review (Guideline 9)" '(?i)((rate|review|rating)[^\n"\x27]{0,40}(\b5[- ]?stars?|five[- ]stars?|★★★★★)|(\b5[- ]?stars?|five[- ]stars?|★★★★★)[^\n"\x27]{0,40}(review|rate us|rating)|(review|rate us)[^\n"\x27]{0,40}(to unlock|for a discount|for a coupon|free licen[cs]e|get pro free))' 'readme.txt' "${OWN_PHP[@]}" "${JS[@]}" 'languages/*.pot'
+report warning readme-claims "Claim wp.org asks plugins not to make (official, #1, best, guaranteed)" '(?i)(\bofficial\s+(plugin|wordpress|integration|addon|add-on)\b|#1\b|\bnumber\s+one\b|\bthe\s+best\s+[\w\s-]{0,30}plugin\b|\bguarantee[ds]?\b|\b100%\s+(safe|secure|compliant))' 'readme.txt'
 
 if ! rule_off locked-text; then
 	section "Readme and translations never call a free feature locked"

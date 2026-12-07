@@ -88,6 +88,15 @@ report error pro-controls-index "Pro-lock CSS (import bpl-tools ProControls per 
 section "Activation must not change other plugins"
 report error deactivate "deactivate_plugins() call" 'deactivate_plugins[[:space:]]*\(' '*.php'
 
+section "Installs and shell commands (Guideline 8 and the review team's common issues)"
+report error plugin-install "Installs or activates plugins from the browser (Guideline 8; users install from WordPress.org)" \
+	'/wp/v2/plugins[^;]{0,80}method:[[:space:]]*["'"'"']POST|wp\.updates\.(installPlugin|installTheme|activatePlugin)' '*.js'
+report error plugin-install "Downloads or installs plugins, themes or add-ons itself (Guideline 8)" \
+	'(^|[^_[:alnum:]>:$])(Plugin_Upgrader|Theme_Upgrader|Plugin_Installer_Skin|download_url[[:space:]]*\()' '*.php'
+report error shell "Runs shell commands" '(^|[^_[:alnum:]>:$])(shell_exec|passthru|proc_open|popen|pcntl_exec)[[:space:]]*\(' '*.php'
+report error wp-load "Loads WordPress from a plugin file (use AJAX, REST or admin-post.php)" \
+	'(require|include)(_once)?[^;]*wp-(load|config|blog-header)\.php' '*.php'
+
 section "File locations (use plugin_dir_url/plugins_url/plugin_dir_path)"
 report error hardcoded-dir "Hardcoded directory constant" '\b(WP_CONTENT_DIR|WP_CONTENT_URL|WP_PLUGIN_DIR|WP_PLUGIN_URL|WPMU_PLUGIN_DIR)\b' '*.php'
 report warning hardcoded-dir "content_url() builds plugin URLs from wp-content" 'content_url[[:space:]]*\(' '*.php'
@@ -224,11 +233,22 @@ for key in 'Requires at least' 'Requires PHP'; do
 		annotate error "$MAIN" 1 "$key differs: readme $r, header $h [headers]"
 	fi
 done
-for key in 'License' 'Text Domain'; do
+for key in 'Plugin Name' 'Description' 'Author' 'License' 'License URI' 'Text Domain'; do
 	[ -n "$(field "$MAIN" "$key")" ] || annotate error "$MAIN" 1 "Plugin header has no $key [headers]"
 done
 td=$(field "$MAIN" 'Text Domain')
 [ -z "$td" ] || [ "$td" = "$TEXT_DOMAIN" ] || annotate error "$MAIN" 1 "Text Domain header ($td) differs from the slug's text domain ($TEXT_DOMAIN) [headers]"
+# Guideline 3: the release on WordPress.org is the latest public one. Needs the repo's tags (fetch-depth 0).
+REPO="${REPO_DIR:-$(dirname "$CONF")/..}"
+if ! rule_off stable-release && git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1; then
+	if [ -n "$(git -C "$REPO" tag -l 'v[0-9]*' | head -1)" ]; then
+		git -C "$REPO" rev-parse -q --verify "refs/tags/v$stable" >/dev/null || annotate warning "$README" 1 "Stable tag $stable has no git tag v$stable yet: tag the release so its source is public [stable-release]"
+		newest=$(git -C "$REPO" tag -l 'v[0-9]*' | sed 's/^v//' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1)
+		if [ -n "$newest" ] && [ "$newest" != "$stable" ] && [ "$(printf '%s\n%s\n' "$stable" "$newest" | sort -V | tail -1)" = "$newest" ]; then
+			annotate warning "$README" 1 "Tag v$newest is newer than Stable tag $stable: WordPress.org must carry the latest release [stable-release]"
+		fi
+	fi
+fi
 if ! rule_off source-tag; then
 	grep -qF "v$version" "$README" || annotate error "$README" 1 "Readme must name this release's git tag v$version (the public source of the compiled files) [source-tag]"
 fi
@@ -256,8 +276,8 @@ done < <(find "$DIR" -name block.json -not -path '*/node_modules/*')
 
 section "Hidden and junk files (shipping src/ and build config is fine: it is the readable source)"
 while IFS= read -r f; do
-	annotate error "$f" 1 "Hidden, log or archive file in the release [dev-files]"
-done < <(find "$DIR" \( -name '.*' -o -name 'node_modules' -o -name '*.log' -o -name '*.zip' -o -name '*.tar.gz' -o -name 'Thumbs.db' -o -name '*.bak' -o -name '*.sql' \) -not -path "$DIR" | head -20)
+	annotate error "$f" 1 "Hidden, log, archive or development file in the release [dev-files]"
+done < <(find "$DIR" \( -name '.*' -o -name 'node_modules' -o -name '*.log' -o -name '*.zip' -o -name '*.tar.gz' -o -name 'Thumbs.db' -o -name '*.bak' -o -name '*.sql' -o -name 'composer.phar' -o -name 'phpunit.xml*' -o -path '*/vendor/bin' \) -not -path "$DIR" | head -20)
 
 if [ -n "$LINKS" ] && ! rule_off readme-links; then
 	section "Readme links (wp.org reports links that return 404)"
@@ -281,13 +301,18 @@ fi
 if command -v python3 >/dev/null; then
 	section "Outside hosts, bundled libraries, minified files, missing files, readme extras, CSS (guidelines.py)"
 	skip=""
-	for r in undocumented-host self-updater libraries library-licence library-version library-readme core-library minified missing-files readme-extra hide-notices cdn; do
+	for r in undocumented-host self-updater libraries library-licence library-version library-readme core-library minified missing-files readme-extra hide-notices cdn script-translations header-name \
+		trademark competitor-tag blocks block-json block-namespace block-directory online tested-up-to contributors composer-dev svn-assets upgrade-menu-style; do
 		rule_off "$r" && skip="$skip,$r"
 	done
 	offline=""; [ -n "${WPORG_OFFLINE:-}" ] && offline=--offline
 	while IFS='|' read -r level rule file line msg; do
 		[ -n "$level" ] && annotate "$level" "$DIR/$file" "$line" "$msg [$rule]"
-	done < <(python3 -I "$CI_ROOT/bin/guidelines.py" --build "$DIR" --repo "${REPO_DIR:-$(dirname "$CONF")/..}" --slug "$SLUG" --main "$MAIN_FILE" --hosts "$(dirname "$CONF")/wporg-hosts.txt" --skip "${skip#,}" $offline)
+	done < <(WPORG_TRADEMARKS="$(IFS='|'; echo "${TRADEMARKS[*]+"${TRADEMARKS[*]}"}")" \
+		WPORG_INTEGRATIONS="$(IFS='|'; echo "${INTEGRATIONS[*]+"${INTEGRATIONS[*]}"}")" \
+		WPORG_PREFIXES="${PREFIXES[*]+"${PREFIXES[*]}"}" WPORG_BLOCK_NAMESPACES="${BLOCK_NAMESPACES[*]+"${BLOCK_NAMESPACES[*]}"}" \
+		WPORG_BLOCK_DIRECTORY="$BLOCK_DIRECTORY" \
+		python3 -I "$CI_ROOT/bin/guidelines.py" --build "$DIR" --text-domain "$TEXT_DOMAIN" --repo "${REPO_DIR:-$(dirname "$CONF")/..}" --slug "$SLUG" --main "$MAIN_FILE" --hosts "$(dirname "$CONF")/wporg-hosts.txt" --skip "${skip#,}" $offline)
 fi
 
 load_extra

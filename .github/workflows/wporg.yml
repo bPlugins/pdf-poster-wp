@@ -3,20 +3,24 @@ name: WordPress.org compliance
 # The checks live in .github/wporg-ci (copied from bpl-wporg-ci with its bin/install.sh; copy again to update).
 # Plugin settings: .github/wporg-ci.conf. Plugin rules and regression guards: .github/wporg-extra.sh.
 #
-# Every push checks the new code only: the source rules and lint on the lines the push added or edited.
-# A pull request (or a manual run) checks the whole plugin:
+# A push to a feature branch checks the new code only: the source rules and lint on the lines it added or edited.
+# A full run checks the whole plugin: a pull request, a push to the default branch, a release tag (v*),
+# a manual run, and every Monday (a new WordPress version, library releases or dead links show up without a commit):
 #   source         source-check.sh on every file (guards, handlers, REST, option keys, trialware, remote files...)
 #   lint           php -l on the lowest and latest PHP, PHPCompatibilityWP, WordPress standards and ESLint (PR_LINT)
 #   build          the plugin's own build command, unzipped as wp.org sees it
 #   rules          wporg-check.sh + phpcs-check.sh on the build (hosts, libraries, readme, escaping, security sniffs)
 #   plugin check   WordPress Plugin Check, every check at every severity
-#   clean install  fresh WordPress (Playground) with WP_DEBUG on the lowest supported PHP and 8.3
+#   clean install  fresh WordPress (Playground) with WP_DEBUG on the lowest supported PHP, 8.3 and 8.4
 
 on:
   push:
     branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'               # Mondays 03:17 UTC, on the default branch
 
 permissions:
   contents: read
@@ -27,7 +31,7 @@ concurrency:
 
 env:
   NODE_VERSION: '20'
-  INSTALL_COMMAND: if [ -f package-lock.json ]; then npm ci; else npm install; fi   # run in the plugin folder before the build
+  INSTALL_COMMAND: npm ci --legacy-peer-deps   # react-dom 19 is a dependency, @wordpress/scripts 27 asks for react-dom 18 as a peer
   BUILD_COMMAND: npm run build         # must leave the release zip at ZIP_FILE
   ZIP_FILE: zip/pdf-poster.zip         # relative to the plugin folder; default <slug>.zip
   BPL_TOOLS_REF: d50071e4b306ee2ae7deacc85674fed62599daea  # 40-char commit of bPlugins/bpl-tools, only when src/ imports ../bpl-tools
@@ -46,12 +50,17 @@ jobs:
       php-matrix: ${{ steps.read.outputs.php-matrix }}
       lint-matrix: ${{ steps.read.outputs.lint-matrix }}
       zip: ${{ steps.read.outputs.zip }}
+      full: ${{ steps.read.outputs.full }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - id: read
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           test -f .github/wporg-ci.conf || { echo "::error::.github/wporg-ci.conf is missing"; exit 1; }
           . .github/wporg-ci.conf
@@ -63,15 +72,20 @@ jobs:
           [ -n "$php" ] || php=7.4
           # Playground runs PHP 7.4 and later.
           low=$(printf '%s\n7.4\n' "$php" | sort -V | tail -1)
-          if [ "$low" = "8.3" ]; then matrix='["8.3"]'; else matrix="[\"$low\",\"8.3\"]"; fi
+          # Clean install on the lowest supported PHP, 8.3 and 8.4 (the checklist: no notices on PHP 7.4 to 8.4).
+          matrix=$(printf '%s\n8.3\n8.4\n' "$low" | sort -uV | awk '$1 >= "'"$low"'"' | sed 's/.*/"&"/' | paste -sd, - | sed 's/^/[/; s/$/]/')
+          # Full run: everything but a push to a feature branch.
+          full=true
+          if [ "$EVENT" = push ] && [ "$REF" != "refs/heads/$DEFAULT_BRANCH" ] && [[ "$REF" != refs/tags/v* ]]; then full=false; fi
           {
             echo "slug=$SLUG"
             echo "php-min=$php"
             echo "php-matrix=$matrix"
-            echo "lint-matrix=[\"$php\",\"8.4\"]"
+            if [ "$php" = "8.4" ]; then echo "lint-matrix=[\"8.4\"]"; else echo "lint-matrix=[\"$php\",\"8.4\"]"; fi
             echo "zip=${ZIP_FILE:-$SLUG.zip}"
+            echo "full=$full"
           } >> "$GITHUB_OUTPUT"
-          echo "slug $SLUG, Requires PHP $php, clean install on $matrix"
+          echo "slug $SLUG, Requires PHP $php, clean install on $matrix, full run: $full"
 
   source:
     name: Source rules (wp.org + security)
@@ -91,14 +105,14 @@ jobs:
           coverage: none
           tools: none
 
-      - name: source-check.sh (changed lines on a push, everything on a pull request)
+      - name: source-check.sh (changed lines on a feature-branch push, everything on a full run)
         env:
-          EVENT: ${{ github.event_name }}
+          FULL: ${{ needs.meta.outputs.full }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ "$EVENT" = push ]; then
+          if [ "$FULL" != true ]; then
             base=$(bash "$KIT/bin/base.sh" .)
             if [ -n "$base" ]; then
               bash "$KIT/bin/source-check.sh" --changed "$base" .
@@ -132,18 +146,18 @@ jobs:
           coverage: none
           tools: cs2pr
 
-      # Push: the lines the push added or edited. Pull request or manual run: everything (PHPCS per PR_LINT).
+      # Feature-branch push: the lines the push added or edited. Full run: everything (PHPCS per PR_LINT).
       - name: What to check
         id: scope
         env:
-          EVENT: ${{ github.event_name }}
+          FULL: ${{ needs.meta.outputs.full }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           base=$(bash "$KIT/bin/base.sh" .)
           pr_base=""
-          if [ "$EVENT" = push ]; then pr_base="$base"; elif [ "$PR_LINT" = changed ]; then pr_base="$base"; base=""; else base=""; fi
+          if [ "$FULL" != true ]; then pr_base="$base"; elif [ "$PR_LINT" = changed ]; then pr_base="$base"; base=""; else base=""; fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "phpcs-base=${pr_base}" >> "$GITHUB_OUTPUT"
           echo "checking: ${base:+changed lines since $base}${base:-everything}"
@@ -153,22 +167,23 @@ jobs:
           BASE: ${{ steps.scope.outputs.base }}
         run: bash "$KIT/bin/lint.sh" ${BASE:+--base "$BASE"} php-lint .
 
-      # The rest runs once, on the lowest PHP.
+      # The rest runs once, on PHP 8.4: the WordPress standards need PHP 7.2+, and PHPCompatibilityWP
+      # tests against the header's Requires PHP (testVersion), whatever PHP runs it.
       - name: PHPCS and WordPress standards
-        if: matrix.php == needs.meta.outputs.php-min
+        if: matrix.php == '8.4'
         run: |
           composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
           composer global require --no-interaction --no-progress squizlabs/php_codesniffer:^3.13 wp-coding-standards/wpcs:^3.4 phpcompatibility/phpcompatibility-wp:^2.1
           composer global config bin-dir --absolute 2>/dev/null >> "$GITHUB_PATH"
 
       - name: PHPCompatibilityWP (nothing newer than Requires PHP)
-        if: always() && matrix.php == needs.meta.outputs.php-min
+        if: always() && matrix.php == '8.4'
         env:
           BASE: ${{ steps.scope.outputs.base }}
         run: bash "$KIT/bin/lint.sh" ${BASE:+--base "$BASE"} phpcompat .
 
       - name: WordPress coding standards
-        if: always() && matrix.php == needs.meta.outputs.php-min
+        if: always() && matrix.php == '8.4'
         env:
           BASE: ${{ steps.scope.outputs.phpcs-base }}
         run: bash "$KIT/bin/lint.sh" ${BASE:+--base "$BASE"} phpcs .
@@ -176,6 +191,8 @@ jobs:
   build:
     name: Build release zip and JS lint
     needs: meta
+    outputs:
+      built: ${{ steps.unzip.outputs.built }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -222,28 +239,29 @@ jobs:
         working-directory: ${{ needs.meta.outputs.slug }}
         run: eval "$INSTALL_COMMAND"
 
-      - name: ESLint and Stylelint (changed lines on a push, PR_LINT on a pull request)
+      - name: ESLint and Stylelint (changed lines on a feature-branch push, PR_LINT on a full run)
         working-directory: ${{ needs.meta.outputs.slug }}
         env:
-          EVENT: ${{ github.event_name }}
+          FULL: ${{ needs.meta.outputs.full }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           base=$(bash "$KIT/bin/base.sh" .)
-          [ "$EVENT" != push ] && [ "$PR_LINT" != changed ] && base=""
+          [ "$FULL" = true ] && [ "$PR_LINT" != changed ] && base=""
           s=0
           bash "$KIT/bin/lint.sh" ${base:+--base "$base"} eslint . || s=1
           bash "$KIT/bin/lint.sh" ${base:+--base "$base"} stylelint . || s=1
           exit $s
 
       - name: Build
-        if: always() && github.event_name != 'push'
+        if: always() && needs.meta.outputs.full == 'true'
         working-directory: ${{ needs.meta.outputs.slug }}
         run: eval "$BUILD_COMMAND"
 
       - name: Unzip into dist/${{ needs.meta.outputs.slug }}
-        if: always() && github.event_name != 'push'
+        id: unzip
+        if: always() && needs.meta.outputs.full == 'true'
         env:
           SLUG: ${{ needs.meta.outputs.slug }}
           ZIP: ${{ needs.meta.outputs.zip }}
@@ -256,19 +274,26 @@ jobs:
           if grep -qv "^$SLUG/" files.txt; then unzip -q "$zip" -d "dist/$SLUG"; else unzip -q "$zip" -d dist; fi
           test -d "dist/$SLUG" || { echo "::error::The zip does not unpack into a $SLUG folder"; exit 1; }
           # Shipping src/ and build config is fine (readable source); repo metadata and dependencies are not.
-          if grep -E '(^|/)(node_modules|\.git|\.github)/|\.DS_Store$' files.txt; then echo "::error::node_modules, .git, .github or .DS_Store in the zip"; exit 1; fi
+          # The build is usable from here: the rule jobs check it even when the zip also holds junk.
+          echo "built=1" >> "$GITHUB_OUTPUT"
+          if grep -E '(^|/)(node_modules|\.git|\.github)/|\.DS_Store$' files.txt; then echo "::error::node_modules, .git, .github or .DS_Store in the zip"; echo "junk=1" >> "$GITHUB_OUTPUT"; fi
           echo "$(wc -l < files.txt) files, $(du -h "$zip" | cut -f1)"
 
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name != 'push'
+        if: always() && needs.meta.outputs.full == 'true'
         with:
           name: wporg-build
           path: dist
           retention-days: 3
 
+      - name: Fail on junk in the zip (after the upload, so the rule jobs still run)
+        if: always() && steps.unzip.outputs.junk == '1'
+        run: exit 1
+
   rules:
     name: wp.org rules and escaping
-    if: github.event_name != 'push'
+    # Runs whenever the build produced a release, even if the build job failed on lint or junk files.
+    if: always() && needs.meta.outputs.full == 'true' && needs.build.outputs.built == '1'
     needs: [meta, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -309,7 +334,8 @@ jobs:
 
   plugin-check:
     name: Plugin Check
-    if: github.event_name != 'push'
+    # Runs whenever the build produced a release, even if the build job failed on lint or junk files.
+    if: always() && needs.meta.outputs.full == 'true' && needs.build.outputs.built == '1'
     needs: [meta, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -330,7 +356,8 @@ jobs:
 
   clean-install:
     name: Clean install (PHP ${{ matrix.php }})
-    if: github.event_name != 'push'
+    # Runs whenever the build produced a release, even if the build job failed on lint or junk files.
+    if: always() && needs.meta.outputs.full == 'true' && needs.build.outputs.built == '1'
     needs: [meta, build]
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -28,6 +28,11 @@ config_defaults() {
 	ADMIN_SCREENS=()           # extra wp-admin paths the clean install opens
 	PREFIXES=()                # unique prefixes for global functions, classes, constants, hooks and options (PHPCS)
 	LINT_CSS=false             # Stylelint on changed style files
+	TRADEMARKS=()              # more brand names a plugin name, slug, tag or block namespace may not start with
+	INTEGRATIONS=()            # brands the plugin really integrates with: their names are allowed as tags
+	BLOCK_NAMESPACES=()        # block namespaces besides the slug and PREFIXES (e.g. an author namespace)
+	BLOCK_DIRECTORY=false      # true for a Block Directory plugin: one block, no admin pages or notices
+	CONSENT_EXEMPT_HOSTS=()    # "host|reason": outside hosts allowed on activation or unrelated screens
 	EXTRA_FILE=""
 }
 

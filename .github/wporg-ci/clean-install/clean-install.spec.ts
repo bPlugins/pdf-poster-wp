@@ -13,6 +13,10 @@ const MAIN = process.env.WPORG_MAIN || `${SLUG}.php`;
 const PLUGIN = `${SLUG}/${MAIN}`;
 const FRONT_SELECTOR = process.env.WPORG_FRONT_SELECTOR || '';
 const EXTRA_SCREENS = (process.env.WPORG_SCREENS || '').split('\n').filter(Boolean);
+// Hosts the config allows before any opt-in (CONSENT_EXEMPT_HOSTS), each with a reason there.
+const CONSENT_EXEMPT = (process.env.WPORG_CONSENT_EXEMPT || '').split('\n').map((h) => h.trim()).filter(Boolean);
+// Steps where the user has not opened anything of the plugin's yet: activation and unrelated screens.
+const beforeConsent = (where: string) => where === 'activate' || where.startsWith('unrelated') || where.startsWith('notices');
 
 // WordPress core itself loads avatars and emoji from these; nothing else may be contacted.
 const CORE_HOSTS = ['secure.gravatar.com', 's.w.org'];
@@ -38,6 +42,11 @@ const watch = (context: BrowserContext, base: string, problems: Problem[], where
         if (/^(data|blob|about):/.test(url) || url.startsWith(origin)) return;
         const host = new URL(url).hostname;
         if (host === 'localhost' || host === '127.0.0.1' || CORE_HOSTS.includes(host)) return;
+        // Guideline 7: nothing is sent on activation, or on screens the plugin has nothing to do with, before an opt-in.
+        if (beforeConsent(where()) && !CONSENT_EXEMPT.includes(host)) {
+            problems.push({ where: where(), what: `request before any opt-in (Guideline 7): ${url.slice(0, 160)}` });
+            return;
+        }
         if (allowed.includes(host) || SERVICE_HOSTS.includes(host)) {
             serviceRequests.push({ where: where(), url });
             if (allowed.includes(host)) return;
@@ -68,6 +77,17 @@ const phpOutput = async (page: Page) => {
     return (text.match(/(Fatal error|Parse error|Warning|Notice|Deprecated): .{0,160}/g) || []).slice(0, 3);
 };
 
+// Admin notices: the plugin's own ones are those that weren't there before activation.
+const NOTICE_SCREENS = ['/wp-admin/index.php', '/wp-admin/edit.php', '/wp-admin/plugins.php'];
+const NOTICE = '#wpbody-content .notice, #wpbody-content div.updated, #wpbody-content div.error, #wpbody-content .update-nag, #wpbody-content .fs-notice';
+const DISMISS = '.notice-dismiss, .fs-close, [data-dismiss], button[class*="dismiss"], a[class*="dismiss"], a[href*="dismiss"]';
+const readNotices = (page: Page) =>
+    page.locator(NOTICE).evaluateAll((list, dismiss) =>
+        list.filter((n) => (n as HTMLElement).offsetParent !== null).map((n) => ({
+            text: (n.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+            dismissible: n.classList.contains('is-dismissible') || !!n.querySelector(dismiss),
+        })), DISMISS).catch(() => [] as { text: string; dismissible: boolean }[]);
+
 const menuLinks = (page: Page) =>
     page.locator('#adminmenu a[href]').evaluateAll((links) =>
         Array.from(new Set(links.map((a) => (a as HTMLAnchorElement).href))));
@@ -87,6 +107,13 @@ test('clean install: silent activation, no remote requests, no PHP notices', asy
     });
     await page.goto('/wp-admin/', { waitUntil: 'load' });
     await expect(page.locator('#adminmenu'), 'logged in to wp-admin').toBeVisible();
+
+    // What core shows on these screens before the plugin is active.
+    const baseline: Record<string, string[]> = {};
+    for (const path of NOTICE_SCREENS) {
+        await page.goto(path, { waitUntil: 'load' });
+        baseline[path] = (await readNotices(page)).map((n) => n.text);
+    }
 
     step = 'activate';
     await page.goto('/wp-admin/plugins.php', { waitUntil: 'load' });
@@ -134,6 +161,30 @@ test('clean install: silent activation, no remote requests, no PHP notices', asy
         await page.goto(path, { waitUntil: 'load' });
         await page.waitForTimeout(1_000);
     }
+
+    // Guideline 11: a notice the plugin shows on every admin page can be dismissed, and stays dismissed.
+    const noticeProblems: string[] = [];
+    for (const path of NOTICE_SCREENS) {
+        step = `notices ${path}`;
+        await page.goto(path, { waitUntil: 'load' });
+        await page.waitForTimeout(1_000);
+        const added = (await readNotices(page)).filter((n) => n.text && !baseline[path].includes(n.text) && !/^Plugin activated/i.test(n.text));
+        for (const notice of added) {
+            if (!notice.dismissible) {
+                noticeProblems.push(`${path}: notice can't be dismissed: "${notice.text}"`);
+                continue;
+            }
+            const box = page.locator(NOTICE).filter({ hasText: notice.text.slice(0, 40) }).first();
+            await box.locator(DISMISS).first().click().catch(() => {});
+            await page.waitForTimeout(1_500);
+            await page.reload({ waitUntil: 'load' });
+            await page.waitForTimeout(1_000);
+            if ((await readNotices(page)).some((n) => n.text === notice.text)) {
+                noticeProblems.push(`${path}: notice comes back after it was dismissed: "${notice.text}"`);
+            }
+        }
+    }
+    expect.soft(noticeProblems, 'admin notices on Dashboard, Posts and Plugins (dismissible, and they stay dismissed)').toEqual([]);
 
     step = 'front end';
     const guest = await browser.newContext();

@@ -10,8 +10,16 @@ minified      every minified or built file has human-readable source (4)
 missing-files files the PHP requires or enqueues are in the zip (16; an activation fatal on review)
 readme-extra  Tags, Tested up to, Contributors, a changelog entry for this version, Terms and Privacy links (12, 15)
 css           CSS that hides other plugins' notices (11) or loads remote files (8)
+core-bundle   a copy of React, ReactDOM or jQuery compiled into a plugin bundle (13)
+script-translations  every script the PHP enqueues that uses wp-i18n has wp_set_script_translations() (i18n)
+header-name   Plugin Name header matches the readme === Name ===; Plugin URI and Author URI differ (readme and headers)
+trademark     the plugin name and slug don't start with another brand; tags don't name one (12, 17)
+blocks        block.json is valid, namespaced with the plugin, titled apart from core blocks; Block Directory rules (Part 2)
+online        Tested up to is the current WordPress; every contributor has a WordPress.org profile (readme)
+composer-dev  vendor/ holds production packages only (zip contents)
+svn-assets    banners, icons and screenshots belong in SVN /assets/, not in the zip (SVN)
 """
-import argparse, json, os, re, sys, urllib.request
+import argparse, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 CODE_EXT = ('.php', '.js', '.mjs', '.css', '.html', '.json', '.svg', '.txt')
 SKIP_DIRS = {'node_modules', '.git', 'freemius'}   # the Freemius SDK is reviewed by wp.org as it is
@@ -64,6 +72,7 @@ LIBS = [
     (r'tiny-slider', None, 'tiny-slider is no longer maintained'),
     (r'prettyphoto', None, 'prettyPhoto is unmaintained and has known XSS issues'),
     (r'colorbox', None, 'Colorbox is no longer maintained'),
+    (r'font ?awesome pro|fontawesome-pro', None, 'Font Awesome Pro is not GPL-compatible (commercial licence); bundle Font Awesome Free or use Dashicons'),
     (r'font ?awesome', '@fortawesome/fontawesome-free', None),
     (r'sweetalert2', 'sweetalert2', None),
     (r'swiper', 'swiper', None), (r'chart\.js', 'chart.js', None), (r'\bplyr\b', 'plyr', None),
@@ -160,8 +169,11 @@ def vtuple(v):
 def check_libraries(build, files, readme, offline):
     third = (section(readme, 'Third[- ]Party Libraries') + section(readme, 'Credits')).lower()
     reported = set()
+    unknown = set()
     for rel in files:
         base = os.path.basename(rel).lower()
+        if re.search(r'(^|/)(fontawesome-pro|font-awesome-pro|fa-pro)(/|[.-])', rel.lower()):
+            report('error', 'library-licence', rel, 1, 'Font Awesome Pro is not GPL-compatible (commercial licence); bundle Font Awesome Free or use Dashicons')
         # The plugin's own source and webpack entries share names with libraries (a Masonry component).
         own = rel.startswith(('src/', 'build/')) or '/src/' in rel
         for pat, handle in CORE_LIBS.items():
@@ -202,6 +214,18 @@ def check_libraries(build, files, readme, offline):
                 if third and not re.search(pat, third):
                     report('warning', 'library-readme', rel, 1, f'{m.group(1).strip()} {version} is bundled but not listed under == Third-Party Libraries ==')
                 break
+            else:
+                # A library the list doesn't know: look its name up on npm and warn on a newer major version.
+                if own or offline or len(unknown) >= 30:
+                    continue
+                pkg = re.sub(r'[^a-z0-9.-]+', '-', name).strip('-.')
+                if not pkg or len(pkg) < 3 or (pkg, version) in reported or pkg in unknown:
+                    continue
+                unknown.add(pkg)
+                reported.add((pkg, version))
+                latest = npm_latest(pkg)
+                if latest and vtuple(latest)[0] > vtuple(version)[0]:
+                    report('warning', 'library-version', rel, 1, f'{m.group(1).strip()} {version} looks out of date (npm "{pkg}" is at {latest}); update it or confirm it is a different library')
 
 
 def is_minified(text):
@@ -322,6 +346,241 @@ def check_css(build, files):
             report('error', 'cdn', rel, text.count('\n', 0, m.start()) + 1, f'CSS loads a remote file: {m.group(0)[:120]}')
 
 
+# Markers only a full copy of the library carries (its error decoder or banner), never a reference to the core handle.
+CORE_BUNDLE_MARKERS = [
+    (re.compile(r'react\.dev/errors/|reactjs\.org/docs/error-decoder\.html'), 'React or ReactDOM', "'react' / 'react-dom' (wp-element)"),
+    (re.compile(r'/\*!\s*jQuery v\d|jquery\.org/license\s*\*/'), 'jQuery', "'jquery'"),
+]
+
+
+def check_core_bundle(build, files):
+    for rel in files:
+        if not rel.endswith(('.js', '.mjs')):
+            continue
+        text = read(os.path.join(build, rel))
+        for marker, name, handle in CORE_BUNDLE_MARKERS:
+            m = marker.search(text)
+            if m:
+                report('error', 'core-library', rel, text.count('\n', 0, m.start()) + 1,
+                       f'Bundles its own copy of {name}; WordPress ships it: mark it external (@wordpress/scripts does) and depend on {handle}')
+
+
+def check_script_translations(build, files):
+    php = {f: read(os.path.join(build, f)) for f in files if f.endswith('.php')}
+    every = '\n'.join(php.values())
+    enqueue = re.compile(r"wp_(?:enqueue|register)_script\(\s*['\"]([\w.-]+)['\"]\s*,\s*[^;]*?['\"]/?([\w./-]+?)\.js['\"]")
+    seen = set()
+    for rel, text in php.items():
+        for m in enqueue.finditer(text):
+            handle, path = m.group(1), m.group(2)
+            if handle in seen:
+                continue
+            seen.add(handle)
+            js = next((f for f in files if f.endswith(path + '.js')), None)
+            if not js:
+                continue
+            asset = read(os.path.join(build, js[:-3] + '.asset.php'))
+            uses_i18n = "'wp-i18n'" in asset or '"wp-i18n"' in asset or (not asset and re.search(r'\bwp\.i18n\b', read(os.path.join(build, js))))
+            if not uses_i18n:
+                continue
+            if not re.search(r"wp_set_script_translations\(\s*['\"]" + re.escape(handle) + r"['\"]", every):
+                report('error', 'script-translations', rel, text.count('\n', 0, m.start()) + 1,
+                       f"Script '{handle}' ({js}) uses wp-i18n but has no wp_set_script_translations( '{handle}', ... ): its strings are never translated")
+
+
+def check_header_name(build, readme, main_file):
+    header = read(os.path.join(build, main_file))
+    def head(name):
+        m = re.search(r'^[\s*#@]*' + name + r':\s*(.+?)\s*(\*/)?$', header, re.M | re.I)
+        return m.group(1).strip() if m else ''
+    title = re.search(r'^===\s*(.+?)\s*===', readme, re.M)
+    name = head('Plugin Name')
+    if title and name and title.group(1).strip().lower() != name.lower():
+        report('error', 'header-name', 'readme.txt', 1, f'Readme name "{title.group(1).strip()}" differs from the Plugin Name header "{name}"')
+    puri, auri = head('Plugin URI').rstrip('/'), head('Author URI').rstrip('/')
+    if puri and auri and puri.lower() == auri.lower():
+        report('warning', 'header-name', main_file, 1, f'Plugin URI and Author URI are the same ({puri}); wp.org asks for the plugin\'s own page and the author\'s page')
+
+
+
+BRANDS = ['WordPress', 'WooCommerce', 'Woo', 'Elementor', 'Gutenberg', 'Google', 'WhatsApp', 'Facebook', 'Instagram',
+          'YouTube', 'Twitter', 'TikTok', 'Pinterest', 'LinkedIn', 'Telegram', 'Slack', 'Zoom', 'Vimeo', 'Spotify',
+          'Dropbox', 'Amazon', 'Apple', 'Microsoft', 'OpenAI', 'ChatGPT', 'PayPal', 'Stripe', 'Mailchimp', 'Divi',
+          'Yoast', 'Jetpack', 'WPForms', 'Contact Form 7', 'ACF', 'Advanced Custom Fields', 'Gravity Forms', 'WPML',
+          'Beaver Builder', 'Oxygen', 'Bricks', 'Gmail', 'Outlook', 'Shopify', 'Canva', 'Figma', 'Discord']
+
+
+def brands():
+    extra = [b.strip() for b in os.environ.get('WPORG_TRADEMARKS', '').split('|') if b.strip()]
+    return BRANDS + extra
+
+
+def plugin_name(build, main_file):
+    m = re.search(r'^[\s*#@]*Plugin Name:\s*(.+?)\s*(\*/)?$', read(os.path.join(build, main_file)), re.M | re.I)
+    return m.group(1).strip() if m else ''
+
+
+def starts_with_brand(text):
+    t = re.sub(r'[-_]+', ' ', text).strip().lower()
+    for b in brands():
+        if re.match(re.escape(b.lower()) + r'(\b|$)', t):
+            return b
+    return None
+
+
+def check_trademark(build, readme, main_file, slug):
+    title = re.search(r'^===\s*(.+?)\s*===', readme, re.M)
+    names = [('Plugin Name header', plugin_name(build, main_file), main_file),
+             ('readme name', title.group(1).strip() if title else '', 'readme.txt'),
+             ('slug', slug, main_file)]
+    for label, value, where in names:
+        if not value:
+            continue
+        b = starts_with_brand(value)
+        if b:
+            report('error', 'trademark', where, 1, f'The {label} "{value}" starts with the trademark {b}; use the "X for {b}" form (Guideline 17)')
+        elif label != 'slug' and re.search(r'\bwordpress\b', value, re.I):
+            report('warning', 'trademark', where, 1, f'The {label} "{value}" uses "WordPress": nothing may imply the plugin is official or endorsed (Guideline 17)')
+    # Tags that name another brand (Guideline 12), unless the plugin integrates with it.
+    m = re.search(r'^\s*Tags\s*:\s*(.+)$', readme, re.M | re.I)
+    if not m:
+        return
+    allowed = [x.strip().lower() for x in os.environ.get('WPORG_INTEGRATIONS', '').split('|') if x.strip()]
+    name_l = (plugin_name(build, main_file) + ' ' + (title.group(1) if title else '')).lower()
+    for tag in [t.strip() for t in m.group(1).split(',') if t.strip()]:
+        tl = tag.lower()
+        for b in brands():
+            bl = b.lower()
+            if bl == 'wordpress' or not re.search(r'(^|\b)' + re.escape(bl) + r'(\b|$)', tl):
+                continue
+            if bl in allowed or tl in allowed or re.search(r'\b' + re.escape(bl) + r'\b', name_l):
+                continue
+            report('warning', 'competitor-tag', 'readme.txt', 1, f'Tag "{tag}" names {b}: allowed only for an integration with it (add it to INTEGRATIONS in .github/wporg-ci.conf), never as a keyword (Guideline 12)')
+            break
+
+
+CORE_TITLES = {'paragraph', 'heading', 'image', 'gallery', 'list', 'quote', 'audio', 'video', 'file', 'button', 'buttons',
+               'columns', 'column', 'group', 'cover', 'embed', 'table', 'search', 'navigation', 'separator', 'spacer',
+               'code', 'html', 'custom html', 'shortcode', 'media & text', 'pullquote', 'details', 'calendar', 'archives',
+               'categories', 'latest posts', 'latest comments', 'social icons', 'site logo', 'site title', 'query loop',
+               'post title', 'post content', 'image block', 'video block', 'audio block', 'gallery block'}
+
+
+def check_blocks(build, files, slug, text_domain):
+    prefixes = [x.strip().lower() for x in os.environ.get('WPORG_PREFIXES', '').split() if x.strip()]
+    extra = [x.strip().lower() for x in os.environ.get('WPORG_BLOCK_NAMESPACES', '').split() if x.strip()]
+    allowed = {slug, slug.replace('-', ''), *prefixes, *extra}
+    directory = os.environ.get('WPORG_BLOCK_DIRECTORY', 'false') == 'true'
+    top = []
+    for rel in files:
+        if os.path.basename(rel) != 'block.json':
+            continue
+        try:
+            data = json.loads(read(os.path.join(build, rel)))
+        except ValueError as e:
+            report('error', 'block-json', rel, 1, f'block.json is not valid JSON: {e}')
+            continue
+        name = data.get('name', '')
+        if not re.fullmatch(r'[a-z][a-z0-9-]*/[a-z][a-z0-9-]*', name or ''):
+            report('error', 'block-json', rel, 1, f'block.json "name" must be namespace/block-name in lowercase, found "{name}"')
+            continue
+        ns = name.split('/')[0]
+        if ns in ('core', 'wordpress', 'wp') or starts_with_brand(ns):
+            report('error', 'block-namespace', rel, 1, f'Block "{name}": the namespace "{ns}" belongs to WordPress or another brand; use the plugin slug or the author')
+        elif ns not in allowed and not any(ns.startswith(a) for a in allowed if len(a) >= 4) and not (len(ns) >= 3 and (slug.startswith(ns) or slug.replace('-', '').startswith(ns))):
+            report('warning', 'block-namespace', rel, 1, f'Block "{name}": namespace "{ns}" is neither the slug "{slug}" nor a prefix; add it to BLOCK_NAMESPACES if it is the author namespace')
+        title = (data.get('title') or '').strip()
+        if not title:
+            report('error', 'block-json', rel, 1, f'Block "{name}" has no "title"')
+        elif title.lower() in CORE_TITLES:
+            report('warning', 'block-json', rel, 1, f'Block title "{title}" can be confused with the core block; say what it does ("PDF Viewer", "Countdown Timer")')
+        if data.get('textdomain') != text_domain:
+            report('error', 'block-json', rel, 1, f'Block "{name}": "textdomain" is "{data.get("textdomain", "")}", needs "{text_domain}" (its title and description are not translated otherwise)')
+        if not (data.get('editorScript') or data.get('script')):
+            report('warning', 'block-json', rel, 1, f'Block "{name}" has no "editorScript" or "script" in block.json (register its editor script from block.json)')
+        if not data.get('parent') and not data.get('ancestor'):
+            top.append(rel)
+        if directory and not (data.get('style') or data.get('editorStyle')):
+            report('error', 'block-directory', rel, 1, f'Block Directory: block "{name}" needs "style" or "editorStyle" in block.json')
+    if directory and len(top) > 1:
+        report('error', 'block-directory', top[1], 1, f'Block Directory plugins ship one top-level block; found {len(top)}: {", ".join(top[:4])}')
+
+
+def fetch(url, timeout=15):
+    req = urllib.request.Request(url, headers={'User-Agent': 'bpl-wporg-ci'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, b''
+    except Exception:
+        return None, b''
+
+
+def check_online(readme, offline):
+    if offline:
+        return
+    m = re.search(r'^\s*Tested up to\s*:\s*(\S+)', readme, re.M | re.I)
+    if m:
+        tested = m.group(1).strip()
+        if re.fullmatch(r'\d+\.\d+\.\d+', tested):
+            report('warning', 'tested-up-to', 'readme.txt', 1, f'Tested up to "{tested}": give major.minor only ({".".join(tested.split(".")[:2])})')
+        code, body = fetch('https://api.wordpress.org/core/version-check/1.7/')
+        try:
+            latest = json.loads(body)['offers'][0]['version'] if code == 200 else ''
+        except (ValueError, KeyError, IndexError):
+            latest = ''
+        if not latest:
+            report('warning', 'tested-up-to', 'readme.txt', 1, 'Could not reach api.wordpress.org to compare Tested up to with the current WordPress')
+        elif vtuple(tested)[:2] < vtuple(latest)[:2]:
+            report('error', 'tested-up-to', 'readme.txt', 1, f'Tested up to {tested} is older than the current WordPress {".".join(latest.split(".")[:2])}: test the plugin and raise it')
+    m = re.search(r'^\s*Contributors\s*:\s*(.+)$', readme, re.M | re.I)
+    for user in [u.strip() for u in (m.group(1).split(',') if m else []) if u.strip()]:
+        code, _ = fetch(f'https://profiles.wordpress.org/{urllib.parse.quote(user)}/')
+        if code == 404:
+            report('error', 'contributors', 'readme.txt', 1, f'Contributor "{user}" has no WordPress.org profile (profiles.wordpress.org/{user}/ returns 404); list only real WordPress.org usernames')
+        elif code != 200:
+            report('warning', 'contributors', 'readme.txt', 1, f'Could not check the WordPress.org profile of "{user}" (HTTP {code})')
+
+
+def check_composer_dev(build, files):
+    for rel in files:
+        if not rel.endswith('vendor/composer/installed.json'):
+            continue
+        try:
+            data = json.loads(read(os.path.join(build, rel)))
+        except ValueError:
+            continue
+        dev = data.get('dev-package-names', []) if isinstance(data, dict) else []
+        if dev:
+            report('error', 'composer-dev', rel, 1, f'vendor/ holds development packages ({", ".join(dev[:4])}): build with composer install --no-dev')
+
+
+def check_svn_assets(build, files):
+    pat = re.compile(r'(^|/)(banner-(772x250|1544x500)(-rtl)?\.(png|jpe?g)|icon-(128x128|256x256)\.(png|jpe?g|gif)|icon\.svg|screenshot-\d+\.(png|jpe?g|gif|webp))$', re.I)
+    hits = [f for f in files if pat.search(f)]
+    if hits:
+        # An image the plugin's own code uses (a menu icon) is not a listing asset.
+        code = '\n'.join(read(os.path.join(build, f)) for f in files if f.endswith(('.php', '.js', '.css', '.json')))
+        hits = [f for f in hits if os.path.basename(f) not in code]
+    if hits:
+        report('warning', 'svn-assets', hits[0], 1, f'{len(hits)} WordPress.org listing image(s) in the zip ({", ".join(hits[:3])}); they belong in the SVN /assets/ folder, not in the plugin')
+
+
+def check_upgrade_menu(build, files):
+    red = r'(red|orange|#f00\b|#ff0000|#d63638|#dc3232|#e2401c|#ff[0-9a-f]{4}\b|#e[0-9a-f]{5}\b|rgb\(\s*2[0-5]\d\s*,\s*\d{1,2}\s*,)'
+    rule = re.compile(r'([^{}]*(adminmenu|wp-submenu|toplevel_page|menu-top)[^{}]*(upgrade|pricing|go-?pro|premium|-pro\b|fs-submenu-item)[^{}]*)\{([^{}]*)\}', re.I)
+    for rel in files:
+        if not rel.endswith('.css'):
+            continue
+        text = read(os.path.join(build, rel))
+        for m in rule.finditer(text):
+            if re.search(r'(^|;|\s)(color|background(-color)?)\s*:\s*[^;]*' + red, m.group(4), re.I):
+                report('warning', 'upgrade-menu-style', rel, text.count('\n', 0, m.start()) + 1,
+                       'An Upgrade or Pro admin menu item is coloured red or orange, like an error (Guideline 11)')
+                break
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', required=True)
@@ -331,9 +590,12 @@ def main():
     ap.add_argument('--hosts', default='')
     ap.add_argument('--offline', action='store_true')
     ap.add_argument('--skip', default='')
+    ap.add_argument('--text-domain', default='')
     a = ap.parse_args()
     skip = set(filter(None, a.skip.split(',')))
     files = sorted(walk(a.build))
+    # Every shipped file, including the Freemius SDK, node_modules and dot folders that walk() leaves out.
+    files_all = sorted(os.path.relpath(os.path.join(d, f), a.build) for d, _, fs in os.walk(a.build) for f in fs)
     readme = readme_text(a.build)
     main_file = a.main or f'{a.slug}.php'
     steps = [
@@ -343,6 +605,15 @@ def main():
         ('missing-files', lambda: check_missing_files(a.build, files)),
         ('readme-extra', lambda: check_readme_extra(a.build, readme, main_file)),
         ('css', lambda: check_css(a.build, files)),
+        ('core-library', lambda: check_core_bundle(a.build, files)),
+        ('script-translations', lambda: check_script_translations(a.build, files)),
+        ('header-name', lambda: check_header_name(a.build, readme, main_file)),
+        ('trademark', lambda: check_trademark(a.build, readme, main_file, a.slug)),
+        ('blocks', lambda: check_blocks(a.build, files_all, a.slug, a.text_domain or a.slug)),
+        ('online', lambda: check_online(readme, a.offline)),
+        ('composer-dev', lambda: check_composer_dev(a.build, files_all)),
+        ('svn-assets', lambda: check_svn_assets(a.build, files_all)),
+        ('upgrade-menu-style', lambda: check_upgrade_menu(a.build, files)),
     ]
     for name, fn in steps:
         if name not in skip:

@@ -5,7 +5,8 @@
 #
 # Activates the plugin from wp-admin, opens every admin screen it adds, the block editor and a
 # front-end page, and fails on PHP notices (shown or logged), activation output, missing plugin
-# files, JS errors, iframes in wp-admin, or requests to hosts the readme does not disclose.
+# files, JS errors, iframes in wp-admin, requests to hosts the readme does not disclose, any outside
+# request before an opt-in, or admin notices that can't be dismissed or come back.
 # Needs `npm ci` in this repo and a Playwright Chromium (npx playwright install chromium).
 
 set -euo pipefail
@@ -73,7 +74,9 @@ echo "running on $(grep '^php=' "$OUT/seed.txt")"
 
 screens=""
 for s in ${ADMIN_SCREENS[@]+"${ADMIN_SCREENS[@]}"}; do screens="$screens$s"$'\n'; done
+exempt=""
+for h in ${CONSENT_EXEMPT_HOSTS[@]+"${CONSENT_EXEMPT_HOSTS[@]}"}; do exempt="$exempt${h%%|*}"$'\n'; done
 
 WPORG_URL="http://127.0.0.1:$PORT" WPORG_OUT="$OUT" WPORG_PLUGIN_DIR="$PLUGIN_DIR" \
-	WPORG_SLUG="$SLUG" WPORG_MAIN="$MAIN_FILE" WPORG_FRONT_SELECTOR="$FRONT_SELECTOR" WPORG_SCREENS="$screens" \
+	WPORG_SLUG="$SLUG" WPORG_MAIN="$MAIN_FILE" WPORG_FRONT_SELECTOR="$FRONT_SELECTOR" WPORG_SCREENS="$screens" WPORG_CONSENT_EXEMPT="$exempt" \
 	"$BIN/playwright" test -c "$CI_ROOT/clean-install/playwright.config.ts"
