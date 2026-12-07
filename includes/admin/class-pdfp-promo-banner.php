@@ -438,6 +438,10 @@ if ( ! class_exists( __NAMESPACE__ . '\PDFP_PromoBanner' ) ) {
 
         public function ajax_dismiss(): void {
             check_ajax_referer( 'pdfp_dismiss_promo', 'nonce' );
+            // Anyone the banner is shown to may hide it for themselves, and only for themselves.
+            if ( ! current_user_can( 'read' ) ) {
+                wp_send_json_error( null, 403 );
+            }
             update_user_meta( get_current_user_id(), self::DISMISSED_KEY, 1 );
             wp_send_json_success();
         }

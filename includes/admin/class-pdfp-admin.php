@@ -69,10 +69,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			?>
 			<div id='pdfpAdminDashboard' data-info='<?php echo esc_attr(wp_json_encode([
 														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false,
 														'adminUrl' => rtrim(admin_url(), '/'),
-														'licenseActiveNonce' => wp_create_nonce('bPlLicenseActivation')
 													])); ?>'></div>
 			<?php
 		}	
@@ -82,20 +79,8 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			?>
 			<div id='pdfpAnalyticsPage' data-info='<?php echo esc_attr(wp_json_encode([
 														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false,
 														'adminUrl' => rtrim(admin_url(), '/'),
 													])); ?>'></div>
-			<?php
-		}
-
-		public function upgradePage() { 
-			?>
-			<div id='pdfpAdminUpgrade' data-info='<?php echo esc_attr(wp_json_encode([
-														'version' => PDFPRO_VER,
-														'isPremium' => false,
-														'hasPro' => false
-													])); ?>'>Coming soon...</div>
 			<?php
 		}
 

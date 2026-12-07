@@ -1,19 +1,17 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 import Welcome from '../../../../bpl-tools/Admin/Welcome';
-import Demos from '../../../../bpl-tools/Admin/Demos';
 import Pricing from '../../../../bpl-tools/Admin/Pricing';
 import FeatureCompare from '../../../../bpl-tools/Admin/FeatureCompare';
-import Activation from '../../../../bpl-tools/Admin/Activation';
 import OurPlugins from '../../../../bpl-tools/Admin/OurPlugins';
 
 import Analytics from './Analytics';
 
 import Layout from './Layout';
-import { demoInfo, pricingInfo, welcomeInfo } from '../utils/data';
+import { pricingInfo, welcomeInfo } from '../utils/data';
 
 const App = (props) => {
-    const { isPremium, hasPro, adminUrl } = props;
+    const { adminUrl } = props;
 
     return <Router>
         <Routes>
@@ -22,15 +20,11 @@ const App = (props) => {
 
                 <Route path='welcome' element={<Welcome {...props} {...welcomeInfo(adminUrl)} />} />
 
-                <Route path='demos' element={<Demos demoInfo={demoInfo} {...props} />} />
-
                 <Route path='analytics' element={<Analytics {...props} />} />
 
-                {!isPremium && <Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />}
+                <Route path='pricing' element={<Pricing pricingInfo={pricingInfo} options={{}} {...props} />} />
 
-                {!isPremium && <Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...props} />} />}
-
-                {hasPro && <Route path='activation' element={<Activation {...props} />} />}
+                <Route path='feature-comparison' element={<FeatureCompare plans={['free', 'pro']} {...props} />} />
 
                 <Route path='our-plugins' element={<OurPlugins {...props} />} />
 

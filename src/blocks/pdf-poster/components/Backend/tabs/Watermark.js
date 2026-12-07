@@ -11,13 +11,7 @@ const THEME_LABELS = {
   confidential: __("Confidential", "pdf-poster"),
   draft: __("Draft Stamp", "pdf-poster"),
   wash: __("Sample Wash", "pdf-poster"),
-  "brand-corner": __("Brand Corner", "pdf-poster"),
-  "logo-wash": __("Logo Wash", "pdf-poster"),
-  "logo-caption": __("Logo + Caption", "pdf-poster"),
-  custom: __("Custom", "pdf-poster"),
 };
-
-const FREE_THEMES = ["confidential", "draft", "wash"];
 
 const COVERAGE = [
   { label: __("Single mark", "pdf-poster"), value: "off" },
@@ -47,23 +41,10 @@ const PLACEHOLDERS = [
 
 const DEFAULTS = {
   enabled: false,
-  markType: "text",
   theme: "confidential",
   text: "CONFIDENTIAL",
-  image: "",
-  imageStyle: "grayscale",
-  color: "#808080",
-  coverage: "normal",
-  position: "center",
-  strength: "subtle",
-  size: "medium",
-  angle: "diagonal",
   apply: ["screen"],
   pages: "all",
-  audience: "everyone",
-  antileak: false,
-  stamp: false,
-  lock: false,
 };
 
 const labelOf = (list, value, fallback = "") => {
@@ -135,20 +116,18 @@ const Preview = ({ wm }) => {
 };
 
 const FAN = [
-  [-16, -30, 0.90], [-10, -18, 0.94], [-4, -6, 0.97],
-  [3, 6, 1.00], [9, 18, 0.97], [15, 30, 0.94],
+  [-10, -18, 0.94], [0, 0, 1.00], [10, 18, 0.94],
 ];
 
 const INTRO_CHIPS = [
-  __("Text, a logo, or both", "pdf-poster"),
-  __("Tiled or one corner mark", "pdf-poster"),
+  __("Your own wording", "pdf-poster"),
+  __("Tiled or one bold stamp", "pdf-poster"),
   __("Pick the pages", "pdf-poster"),
-  __("Pick who sees it", "pdf-poster"),
 ];
 
 /** The panel's opening card, shown only while the watermark is off. */
 const Intro = ({ pluginDir, onEnable }) => {
-  const keys = Object.keys(THEMES).filter((k) => k !== "custom");
+  const keys = Object.keys(THEMES);
   return (
     <div className="pdfp-wm-intro">
       {pluginDir ? (
@@ -197,11 +176,11 @@ const Watermark = ({ attributes, setAttributes }) => {
   const isCrossOrigin = viewer === "adobe";
   const marksWholeViewer = isCrossOrigin;
 
-  const themeKeys = FREE_THEMES.filter((k) => THEMES[k]);
+  const themeKeys = Object.keys(THEMES);
 
   const effectiveTheme = themeKeys.includes(wm.theme) ? wm.theme : themeKeys[0];
 
-  const previewWm = { ...wm, theme: effectiveTheme, markType: "text" };
+  const previewWm = { ...wm, theme: effectiveTheme };
 
   const insertPlaceholder = (token) => {
     if (!token) return;
@@ -349,7 +328,7 @@ const Watermark = ({ attributes, setAttributes }) => {
             )}
 
             <Notice status='premium' isIcon={true}>
-              {__('Unlock a logo watermark (your logo on its own, or beside your wording), the Brand Corner, Logo Wash and Logo + Caption themes, a Custom theme where you set the colour, coverage, position, strength, size and angle yourself, audience rules for who sees the mark, and per-visitor anti-leak stamping with tamper restore—available exclusively in Premium.', 'pdf-poster')}
+              {__('PDF Poster Pro adds logo watermarks, more themes, a custom theme, audience rules and per-visitor anti-leak stamping.', 'pdf-poster')}
             </Notice>
           </>
         )}

@@ -32,6 +32,15 @@ async function signInEditor(fileUrl) {
   if (typeof apiFetch !== "function") return "";
   try {
     const response = await apiFetch({ path: `/pdfp/v1/remote-sign?url=${encodeURIComponent(fileUrl)}` });
+    if (response?.blocked) {
+      const notices = window.wp?.data?.dispatch?.("core/notices");
+      const message = `PDF Poster: ${response.host || "this website"} isn't on the list of sites PDF Poster may load PDFs from, so this PDF may not open. Ask an Administrator to add it in PDF Poster › Settings › Performance.`;
+      if (notices?.createWarningNotice) {
+        notices.createWarningNotice(message, { id: `pdfp-remote-blocked-${response.host || ""}`, isDismissible: true });
+      } else {
+        console.warn(message);
+      }
+    }
     return response?.url || "";
   } catch (e) {
     return "";

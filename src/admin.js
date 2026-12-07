@@ -11,39 +11,6 @@ import "./admin.scss";
       }
     });
 
-    /** Offer only the themes this build can actually draw. */
-    function pdfpSyncWatermarkThemes() {
-      var map = (window.fpdfAdmin && fpdfAdmin.watermarkThemeTypes) || null;
-      if (!map) return;
-
-      var free = (window.fpdfAdmin && fpdfAdmin.watermarkFreeThemes) || null;
-
-      var type = free ? "text" : ($('input[data-depend-id="watermark_type"]:checked').val() || "text");
-      var $first = null;
-      var stillValid = false;
-
-      $('input[data-depend-id="watermark_theme"]').each(function () {
-        var $input = $(this);
-        var $item = $input.closest(".csf--image");
-        var key = $input.val();
-        var types = map[key];
-        var ok = !types || $.inArray(type, types) !== -1;
-        var locked = free && $.inArray(key, free) === -1;
-
-        $item.toggle(!!(ok && !locked));
-
-        if (ok && !locked) {
-          if (!$first) $first = $item;
-          if ($input.is(":checked")) stillValid = true;
-        }
-      });
-
-      if (!stillValid && $first) $first.trigger("click");
-    }
-
-    $(document).on("change", 'input[data-depend-id="watermark_type"]', pdfpSyncWatermarkThemes);
-    pdfpSyncWatermarkThemes();
-
     $(".fpdf_import_notice").on("click", function () {
       setCookie("fpdf_import_notice", "1", 17280000);
     });

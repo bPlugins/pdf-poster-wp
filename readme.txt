@@ -119,74 +119,19 @@ A view is recorded once the viewer has genuinely been on screen — not on every
 
 ### PDF Poster Pro Features — What Upgrading Adds
 
-[PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) keeps everything above and adds:
+[PDF Poster Pro](https://bplugins.com/products/pdf-poster/pricing) is a separate plugin. It keeps everything above and adds:
 
-#### Two More PDF Viewers
+- **Two more viewers** — the Adobe PDF Embed API viewer and a Continuous Scroll viewer.
+- **More reading controls** — Reader Mode, thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar.
+- **Button labels and placement** — rename the buttons, open full screen in a new tab, and move the action bar.
+- **Logo watermarks** — logo themes, a custom theme, audience rules and per-visitor anti-leak stamps.
+- **Cover design** — cover styling, Open-button styling and site-wide cover defaults.
+- **Content protection** — right-click, copy and text-selection blocking.
+- **Analytics reports** — 7, 30 and 90 day reports, per-document trends, sortable columns and CSV export.
+- **Import and reuse** — Google Drive and Dropbox import, a block preset library and the 99 Pro templates.
+- **Priority support** from the developers.
 
-- **Adobe PDF viewer** — Rendering by the Adobe PDF Embed API, with Adobe's own embed and view modes, including its lightbox.
-- **Continuous Scroll viewer** — Every page in one uninterrupted scroll, built for long reports.
-
-#### Advanced Reading Controls
-
-- **Reader Mode** — The document and nothing else: no toolbar, no frame, no distractions.
-- **Thumbnail sidebar** — Show the page thumbnails panel, and choose whether it opens by default.
-- **Initial page and default zoom** — Open on page 12 at 125% if that is where the reader should start.
-- **Horizontal scrollbar** — Make horizontal scrolling the default for wide documents.
-- **Hide the right toolbar** — Trim the viewer chrome further.
-
-#### Button Labels and Placement
-
-- **Rename the download button** — Your label, your language.
-- **Rename the full-screen button** — Same, for the full-screen toggle.
-- **Open full screen in a new tab** — Send the full-screen view to its own tab.
-- **Move the action bar** — Put print, download and full screen above or below the viewer.
-
-#### Logo Watermarking and Anti-Leak
-
-- **Logo, or logo with text** — Stamp your logo over every page, on its own or beside your wording.
-- **Three more themes** — Brand Corner, Logo Wash and Logo + Caption, each with its own angle, tiling and weight.
-- **Custom theme** — Set coverage, position, strength, size and angle yourself: from a single corner mark to a dense tile that cannot be cropped out of a screenshot.
-- **Choose who sees it** — Everyone, everyone except administrators (so you can proof the clean original), or logged-out visitors only.
-- **Anti-leak options** — A per-visitor stamp that identifies whoever opened a leaked screenshot, plus tamper restore that puts the mark back if a visitor deletes it with browser dev tools.
-
-Watermarking is a deterrent, not DRM — an on-screen mark can be removed with browser dev tools, and no browser can prevent a screenshot.
-
-#### Cover Design
-
-- **Design every cover your way** — Background colour or none at all, box height, whole-page or fill-the-box fit, cover width, rounded corners and shadow.
-- **Style the Open button** — Place it below the cover, over it, or hide it, and set its colours, hover colours, font size, radius and padding.
-- **Site-wide or one at a time** — Set one default design for the whole site, then give any block or poster its own look.
-- **More cover options** — Choose which page becomes the cover, the image size, and smaller WebP covers.
-
-#### PDF Content Protection
-
-- **Disable right-click and copying** — Block the context menu and copy shortcuts on your documents.
-- **Disable text selection** — Stop text being dragged out of the viewer.
-- **Suppress blocked-action alerts** — Enforce protection quietly, without warning pop-ups.
-
-#### Full PDF Analytics History
-
-Every version records every day in your own database. Free shows today; Pro reads back the full history your site has already built — nothing to import.
-
-- **All-time totals and history** — Total views and downloads for any document, over any period.
-- **7, 30 and 90 day reports** — Views and downloads over time as a chart, with the change against the previous period.
-- **Download rate, busiest day and top documents** — What people actually read, ranked.
-- **Per-document reports** — Open any single document's own trend and totals straight from the editor, as a link you can bookmark or share.
-- **Sortable Views and Downloads columns** — On the PDF Posters list, so your most-read documents sort to the top.
-- **CSV export** — Take any range into a spreadsheet.
-
-#### Import, Reuse and Support
-
-- **Google Drive picker and Dropbox import** — Pull a PDF straight from cloud storage instead of uploading it twice.
-- **Preset library for blocks** — Save a block's whole configuration and reuse it across your site.
-- **Always load the latest version** — Replace the file and every embed updates, with no re-linking.
-- **All 212 templates** — Import the 99 Pro templates too, including Adobe, Scroll, logo watermark and content protection designs.
-- **Priority one-on-one support** — Straight to the developers.
-
-**Coming soon in Pro**: in-viewer Ads.
-
-[**Try PDF Poster Pro**](https://bplugins.com/products/pdf-poster/pricing) — unlock every premium feature today.
-
+[**See PDF Poster Pro**](https://bplugins.com/products/pdf-poster/pricing)
 
 ### How to Use PDF Poster – Step-by-Step Guide
 
@@ -226,9 +171,17 @@ https://youtube.com/watch?v=419cCdIRf3g
 
 = External services =
 
-**PDF Templates (templates.bplugins.com).** The template list ships with the plugin. A template's sample PDF and images are hosted on the PDF Poster template site, run by bPlugins, and load from there when you preview a template, and on your pages if you keep the sample PDF. No personal data, account or site details are sent. Turn the feature off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`.
+PDF Poster connects to the services below only in the situations described. Nothing is sent in the background, and no service gets your site's content.
 
-**PDFs on other websites.** When an embedded PDF lives on another website that blocks cross-site loading, your site downloads it and serves a copy from `wp-content/uploads/pdfp-remote/`. Only the PDF's address is requested, from the server that hosts it. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
+* **PDF Poster template site (templates.bplugins.com), by bPlugins.** When you open the Templates popup, template thumbnails load in your browser from this site. Previewing or importing a template makes your server download that template's sample PDF and images. If a sample PDF can't be copied to your site, visitors load it from this site. Your browser's or server's IP address and the requested file name reach bPlugins. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **bPlugins product API (api.bplugins.com).** Opening the Pricing, Deal or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
+* **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
+* **Google Docs Viewer (docs.google.com).** If a PDF from another website can't be opened in the built-in viewer, or you chose the browser's own viewer and the visitor uses Microsoft Edge, the PDF is shown through Google Docs Viewer. The visitor's browser sends the PDF's address and their IP address to Google. [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
+* **jsDelivr CDN (cdn.jsdelivr.net).** On PDF Poster's settings and edit screens in wp-admin, the settings framework loads Font Awesome icons, and the Custom CSS fields load the CodeMirror editor, from jsDelivr. Your browser's IP address reaches jsDelivr. [Terms](https://www.jsdelivr.com/terms), [Privacy](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
+* **WordPress.org (ps.w.org, api.wordpress.org).** The PDF Poster dashboard shows the plugin's logo and banner from ps.w.org, and the Our Plugins page lists bPlugins' plugins from api.wordpress.org. Your browser's IP address reaches WordPress.org. [Privacy](https://wordpress.org/about/privacy/).
+* **YouTube (youtube.com).** Tutorial videos on the PDF Poster dashboard and the Quick Embedder page load from YouTube when you play them. [Terms](https://www.youtube.com/t/terms), [Privacy](https://policies.google.com/privacy).
+* **Adobe (acrobatservices.adobe.com).** A Pro template preview links to Adobe's site, where you can get a free Adobe PDF Embed API key. Nothing is sent unless you click it. [Terms](https://www.adobe.com/legal/terms.html), [Privacy](https://www.adobe.com/privacy.html).
 
 == Installation ==
 
@@ -495,9 +448,6 @@ Please report security bugs found in the source code of the PDF Poster plugin th
 = 2.2.1 - 28 Jan, 2025 =
 * Fixed: your site doesn’t include support for the "pdfp/pdfposter" block. 
 * Update: WordPress SDK
-
-= 2.2.0 - 06 Oct, 2024 =
-* Fixed: Overlapping content
 
 = 2.2.0 - 06 Oct, 2024 =
 * Fixed: Overlapping content

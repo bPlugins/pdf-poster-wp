@@ -37,10 +37,16 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
     if ($post->post_status === 'trash') {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: This PDF Poster is in the trash.</p>' : '';
     }
+
+    $access = Utils::pdfp_poster_access($post);
+    if (!$access) {
+      return '';
+    }
+    $notice = 'owner' === $access ? Utils::pdfp_poster_hidden_notice($post) : '';
     
     Assets::enqueue_viewer_assets();
 
-    return render_block($this->resolve_block($id, $post));
+    return $notice . render_block($this->resolve_block($id, $post));
   }
 
   
@@ -79,12 +85,18 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_Shortcodes' ) ) {
       return current_user_can('manage_options') ? '<p style="color:red">PDF Poster: This PDF Poster is in the trash.</p>' : '';
     }
 
+    $access = Utils::pdfp_poster_access($post);
+    if (!$access) {
+      return '';
+    }
+    $notice = 'owner' === $access ? Utils::pdfp_poster_hidden_notice($post) : '';
+
     Assets::enqueue_viewer_assets();
 
     $block = $this->resolve_block($id, $post);
     $block['attrs']['onlyPDF'] = true;
 
-    return render_block($block);
+    return $notice . render_block($block);
   }
 
   public function pdf_embed($atts) {

@@ -21,7 +21,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		public function register() {
 			add_action('template_redirect', array($this, 'maybe_render_preview'));
 			add_filter('pdfp_block_cover', array($this, 'template_cover'), 20, 2);
-			add_filter('render_block_data', array($this, 'local_watermark'));
 			add_filter('render_block_data', array($this, 'drop_sample_popup_image'));
 			add_filter('csf__fpdf_save', array($this, 'clear_sample_popup_image'));
 
@@ -38,10 +37,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		public static function enabled() {
 			return (bool) apply_filters('pdfp_templates_enabled', true) && PDFP_SettingsTransfer::can_create() && file_exists(PDFPRO_PATH . self::BUNDLE);
-		}
-
-		private static function is_premium() {
-			return function_exists('pdfp_fs') && pdfp_fs()->can_use_premium_code();
 		}
 
 		/** The PDF Poster screens the popup is offered on: the list, Add New, Edit and every PDF Poster submenu page. */
@@ -82,7 +77,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			wp_localize_script('pdfp-templates', 'pdfpTemplates', array(
 				'ajaxUrl' => admin_url('admin-ajax.php'),
 				'nonce' => wp_create_nonce(self::NONCE),
-				'isPremium' => self::is_premium(),
 				'adobeReady' => self::adobe_ready(),
 				'newUrl' => admin_url('post-new.php?post_type=' . self::POST_TYPE . '&pdfp_scratch=1'),
 				'openOnNew' => '1' !== get_user_meta(get_current_user_id(), self::SKIP_ON_NEW_META, true),
@@ -103,7 +97,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'newTab' => __('(opens in a new tab)', 'pdf-poster'),
 					'pro' => __('Pro', 'pdf-poster'),
 					'free' => __('Free', 'pdf-poster'),
-					'unlock' => __('Get Pro', 'pdf-poster'),
+					'unlock' => __('Upgrade to Pro', 'pdf-poster'),
 					'noResults' => __('No templates match your search.', 'pdf-poster'),
 					'results' => __('%d templates found', 'pdf-poster'),
 					'importFailed' => __('This template could not be imported. Please try again.', 'pdf-poster'),
@@ -126,8 +120,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'mobile' => __('Mobile', 'pdf-poster'),
 					'closePreview' => __('Close preview', 'pdf-poster'),
 					'proNote' => __('A Pro template. See it live on our website, then upgrade to import it.', 'pdf-poster'),
-					'proDemo' => __('See the live demo', 'pdf-poster'),
-					'proPricing' => __('See pricing', 'pdf-poster'),
+					'proDemo' => __('Live Demo', 'pdf-poster'),
 				),
 			));
 		}
@@ -202,14 +195,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				return $bundle;
 			}
 
-			$built_host = rtrim((string) ($data['host'] ?? ''), '/');
-			$host = rtrim((string) apply_filters('pdfp_templates_host', $built_host), '/');
-			if ('' !== $built_host && $host !== $built_host) {
-				$data = json_decode(str_replace($built_host, $host, $raw), true);
-			}
-
 			$bundle = array(
-				'host' => '' !== $host ? $host : $built_host,
+				'host' => rtrim((string) ($data['host'] ?? ''), '/'),
 				'categories' => array_values(array_filter((array) ($data['categories'] ?? array()), 'is_string')),
 				'templates' => (array) $data['templates'],
 			);
@@ -293,24 +280,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		/**
-		 * Imported templates keep their links to the template site (nothing goes into the Media Library).
-		 * The watermark logo is read with fetch(), which the template site's missing CORS header blocks,
-		 * so the viewer gets a cached copy from uploads/pdfp-remote instead.
-		 */
-		public function local_watermark($block) {
-			if ('pdfp/pdfposter' !== ($block['blockName'] ?? '') || empty($block['attrs']['watermark']['image'])) {
-				return $block;
-			}
-			$image = $block['attrs']['watermark']['image'];
-			$url = is_array($image) ? (string) ($image['url'] ?? '') : (string) $image;
-			$local = self::is_template_file($url) ? self::preview_image($url) : '';
-			if ('' !== $local) {
-				$block['attrs']['watermark']['image'] = is_array($image) ? array_merge($image, array('url' => $local)) : $local;
-			}
-			return $block;
-		}
-
-		/**
 		 * Popup templates use their sample PDF's cover as the popup image. Saved as a fixed image it stays
 		 * after the PDF is replaced, so it is left empty instead: an empty popup image shows the PDF's own cover
 		 * (Settings → "Use cover as popup image"), which follows whatever PDF the poster has.
@@ -384,7 +353,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return $data;
 		}
 
-		/** Copy a template-site logo locally for the preview watermark. */
+		/** Copy a template-site image (a cover) into uploads, for the preview. */
 		private static function preview_image($url) {
 			if (!self::is_template_file($url)) {
 				return '';
@@ -491,8 +460,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		/** The preview of a Pro template on the free plugin: its cover, a live demo and pricing. */
-		private static function pro_card(array $design, $title, $demo_url = '') {
-			$cover = self::preview_image((string) ($design['cover'] ?? ''));
+		private static function pro_card($thumb, $title, $demo_url = '') {
+			$cover = self::preview_image($thumb);
 			ob_start();
 			?>
 			<div class="pdfp-template-adobe pdfp-template-pro">
@@ -504,8 +473,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					<p class="pdfp-template-adobe__title"><?php esc_html_e('This design is part of PDF Poster Pro', 'pdf-poster'); ?></p>
 					<p><?php esc_html_e('See it working on our website first. Upgrade to Pro to import it here, along with every other Pro template.', 'pdf-poster'); ?></p>
 					<p class="pdfp-template-adobe__actions">
-						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url('' !== $demo_url ? $demo_url : self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See the live demo', 'pdf-poster'); ?></a>
-						<a class="pdfp-template-adobe__link" href="<?php echo esc_url(Utils::pricing_url()); ?>" target="_blank" rel="noopener"><?php esc_html_e('See pricing', 'pdf-poster'); ?></a>
+						<a class="pdfp-template-adobe__btn" href="<?php echo esc_url('' !== $demo_url ? $demo_url : self::demo_url()); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Live Demo', 'pdf-poster'); ?></a>
+						<a class="pdfp-template-adobe__link" href="<?php echo esc_url(Utils::pricing_url()); ?>" target="_blank" rel="noopener"><?php esc_html_e('Upgrade to Pro', 'pdf-poster'); ?></a>
 					</p>
 				</div>
 			</div>
@@ -552,9 +521,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			if (!$template || !is_array($template['design'] ?? null)) {
 				wp_send_json_error(array('message' => __('That template is no longer available.', 'pdf-poster')), 404);
 			}
-			if ('pro' === ($template['plan'] ?? '') && !self::is_premium()) {
-				wp_send_json_error(array('message' => __('This template needs PDF Poster Pro.', 'pdf-poster'), 'pro' => true), 403);
-			}
 
 			$design = $template['design'];
 			$transfer = new PDFP_SettingsTransfer();
@@ -583,13 +549,14 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			// phpcs:enable
 
 			$template = self::find($id);
-			if (!wp_verify_nonce($nonce, self::PREVIEW_NONCE) || !self::enabled() || !$template || !is_array($template['design'] ?? null)) {
+			$is_pro = $template && 'pro' === ($template['plan'] ?? '');
+			if (!wp_verify_nonce($nonce, self::PREVIEW_NONCE) || !self::enabled() || !$template || (!$is_pro && !is_array($template['design'] ?? null))) {
 				status_header(403);
 				nocache_headers();
 				wp_die(esc_html__('This preview is not available. Reload the page and try again.', 'pdf-poster'), '', array('response' => 403));
 			}
 
-			$design = $template['design'];
+			$design = is_array($template['design'] ?? null) ? $template['design'] : array();
 			$settings = (array) ($design['settings'] ?? array());
 			if (!empty($design['source'])) {
 				$settings['source'] = (string) $design['source'];
@@ -606,16 +573,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 						$settings[$key] = array('height' => $fit, 'unit' => 'px');
 					}
 				}
-			}
-			if (!empty($settings['watermark_image'])) {
-				$wm = $settings['watermark_image'];
-				$local = self::preview_image(is_array($wm) ? (string) ($wm['url'] ?? '') : (string) $wm);
-				if ('' !== $local) {
-					$settings['watermark_image'] = $local;
-				}
-			}
-			if (!empty($settings['watermark_audience'])) {
-				$settings['watermark_audience'] = 'everyone';
 			}
 
 			$meta = function ($key, $default = null, $is_boolean = false) use ($settings) {
@@ -635,9 +592,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			$block['attrs']['trackingEnabled'] = false;
 
 			Assets::enqueue_viewer_assets();
-			$is_locked = 'pro' === ($template['plan'] ?? '') && !self::is_premium();
-			if ($is_locked) {
-				$html = self::pro_card($design, (string) ($template['title'] ?? ''), self::demo_url($template));
+			if ($is_pro) {
+				$html = self::pro_card((string) ($template['thumb'] ?? ''), (string) ($template['title'] ?? ''), self::demo_url($template));
 			} elseif ('adobe' === ($settings['viewer'] ?? '') && !self::adobe_ready()) {
 				$html = self::adobe_key_card($design, (string) ($template['title'] ?? ''));
 			} else {

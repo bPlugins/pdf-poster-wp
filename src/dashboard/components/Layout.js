@@ -6,21 +6,16 @@ const navigation = [
     { name: 'Welcome', href: '/welcome' },
     { name: 'Demos', href: '/demos', external: 'https://pdfposter.com/demos/#ppd-gallery' },
     { name: 'Pricing', href: '/pricing' },
-    { name: 'Feature Comparison', href: '/feature-comparison' },
-    { name: 'Activation', href: '/activation' }
+    { name: 'Feature Comparison', href: '/feature-comparison' }
 ];
 
 const Layout = (props) => {
-    const { isPremium, hasPro } = props;
-
     const location = useLocation();
 
     return <div className='bPlDashboard'>
         <Header {...props}>
             <nav className='bPlDashboardNav'>
                 {navigation
-                    ?.filter(item => item.href !== '/activation' || hasPro)
-                    ?.filter(item => !isPremium || !['/purchase', '/pricing', '/feature-comparison'].includes(item.href))
                     ?.map((item, index) => item.external ? <a
                         key={index}
                         href={item.external}

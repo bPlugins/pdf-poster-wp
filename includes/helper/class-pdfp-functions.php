@@ -326,26 +326,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $attrs['coverButtonText'] = (string) $meta('cover_btn_text', '');
             $attrs['coverPdfId'] = (int) $meta('source_id', 0, false);
 
-            $wm_image = $meta('watermark_image', []);
             $attrs['watermark'] = self::pdfp_watermark_resolve([
-                'enabled'    => $meta('watermark_enable', false, true),
-                'markType'   => $meta('watermark_type', 'text', false),
-                'theme'      => $meta('watermark_theme', 'confidential', false),
-                'text'       => $meta('watermark_text', 'CONFIDENTIAL', false),
-                'image'      => is_array($wm_image) ? ($wm_image['url'] ?? '') : $wm_image,
-                'imageStyle' => $meta('watermark_image_style', 'grayscale', false),
-                'color'      => $meta('watermark_color', '#808080', false),
-                'coverage'   => $meta('watermark_coverage', 'normal', false),
-                'position'   => $meta('watermark_position', 'center', false),
-                'strength'   => $meta('watermark_strength', 'subtle', false),
-                'size'       => $meta('watermark_size', 'medium', false),
-                'angle'      => $meta('watermark_angle', 'diagonal', false),
-                'apply'      => (array) $meta('watermark_apply', ['screen'], false),
-                'pages'      => $meta('watermark_pages', 'all', false),
-                'audience'   => $meta('watermark_audience', 'everyone', false),
-                'antileak'   => $meta('watermark_antileak', false, true),
-                'stamp'      => $meta('watermark_stamp', false, true),
-                'lock'       => $meta('watermark_lock', false, true),
+                'enabled' => $meta('watermark_enable', false, true),
+                'theme'   => $meta('watermark_theme', 'confidential', false),
+                'text'    => $meta('watermark_text', 'CONFIDENTIAL', false),
+                'apply'   => (array) $meta('watermark_apply', ['screen'], false),
+                'pages'   => $meta('watermark_pages', 'all', false),
             ], $id);
 
             $attrs['socialShare'] = [
@@ -440,6 +426,60 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             }
 
             return $has;
+        }
+
+        /**
+         * Who may see a PDF Poster post when it is embedded somewhere.
+         *
+         * 'public' = anyone: published, and no password still owed;
+         * 'owner'  = hidden from visitors, but the current user can edit it (or read it, when private);
+         * false    = the current user may not see it.
+         */
+        public static function pdfp_poster_access($post)
+        {
+            $post = get_post($post);
+            if (!$post || 'pdfposter' !== $post->post_type || 'trash' === $post->post_status) {
+                return false;
+            }
+
+            if ('publish' === $post->post_status && !post_password_required($post)) {
+                return 'public';
+            }
+
+            if (current_user_can('edit_post', $post->ID)) {
+                return 'owner';
+            }
+
+            if ('private' === $post->post_status && current_user_can('read_post', $post->ID) && !post_password_required($post)) {
+                return 'owner';
+            }
+
+            return false;
+        }
+
+        /** The note an editor sees above a poster that visitors can't see. */
+        public static function pdfp_poster_hidden_notice($post)
+        {
+            $post = get_post($post);
+            if (!$post) {
+                return '';
+            }
+
+            if ('' !== $post->post_password && in_array($post->post_status, array('publish', 'private'), true)) {
+                $why = __('password-protected', 'pdf-poster');
+            } else {
+                $status = get_post_status_object($post->post_status);
+                $why = $status ? strtolower($status->label) : $post->post_status;
+            }
+
+            return sprintf(
+                '<p class="pdfp-hidden-notice" style="color:#b32d2e">%s</p>',
+                esc_html(sprintf(
+                    /* translators: %s: the poster's state, such as draft, private or password-protected. */
+                    __('PDF Poster: visitors can\'t see this PDF because it is %s. Only logged-in users with access to it see it here.', 'pdf-poster'),
+                    $why
+                ))
+            );
         }
 
         /** Render the empty state for an embed with no document. */
@@ -1178,6 +1218,12 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return (bool) preg_match('/^(p:[1-9][0-9]{0,18}|u:[0-9a-f]{40})$/', (string) $key);
         }
 
+        /** Signature printed beside a document key, so the tracker only accepts keys this site rendered. */
+        public static function pdfp_doc_sig($key)
+        {
+            return substr(hash_hmac('sha256', 'pdfp_track|' . (string) $key, wp_salt('nonce')), 0, 20);
+        }
+
         /** Post id carried by a `p:` key, or 0 for a url-keyed document. */
         public static function pdfp_doc_post_id($key)
         {
@@ -1311,12 +1357,15 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return sha1($salt . '|' . $ip . '|' . $ua);
         }
 
-
-        /** Watermark themes the free build may render. */
-        public static function pdfp_watermark_free_themes()
+        /** The visitor's IP alone, hashed: what flood limits count by, since a User-Agent is free to change. */
+        public static function pdfp_ip_hash()
         {
-            return apply_filters('pdfp_watermark_free_themes', array('confidential', 'draft', 'wash'));
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+            $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+
+            return substr(hash_hmac('sha256', $ip, wp_salt('nonce')), 0, 32);
         }
+
 
         /** Watermark & Branding The panel stores TOKENS ('subtle', 'dense', 'diagonal'), never numbers. */
         public static function pdfp_watermark_themes()
@@ -1324,53 +1373,22 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $themes = array(
                 'confidential' => array(
                     'label' => __('Confidential', 'pdf-poster'),
-                    'types' => array('text'),
-                    'markType' => 'text',  'coverage' => 'normal', 'angle' => 'diagonal',
+                    'coverage' => 'normal', 'angle' => 'diagonal',
                     'strength' => 'subtle', 'size' => 'medium', 'color' => '#808080',
                     'weight' => 700, 'tracking' => 2, 'position' => 'center',
                 ),
                 'draft' => array(
                     'label' => __('Draft Stamp', 'pdf-poster'),
-                    'types' => array('text'),
-                    'markType' => 'text',  'coverage' => 'off', 'angle' => 'diagonal',
+                    'coverage' => 'off', 'angle' => 'diagonal',
                     'strength' => 'strong', 'size' => 'large', 'color' => '#AF4A3D',
                     'weight' => 700, 'tracking' => 3, 'position' => 'center',
                     'outline' => true,
                 ),
                 'wash' => array(
                     'label' => __('Sample Wash', 'pdf-poster'),
-                    'types' => array('text'),
-                    'markType' => 'text',  'coverage' => 'dense', 'angle' => 'diagonal',
+                    'coverage' => 'dense', 'angle' => 'diagonal',
                     'strength' => 'faint', 'size' => 'small', 'color' => '#808080',
                     'weight' => 700, 'tracking' => 1, 'position' => 'center',
-                ),
-                'brand-corner' => array(
-                    'label' => __('Brand Corner', 'pdf-poster'),
-                    'types' => array('image'),
-                    'markType' => 'image', 'coverage' => 'off', 'angle' => 'flat',
-                    'strength' => 'solid', 'size' => 'small', 'imageStyle' => 'original',
-                    'position' => 'bottom right',
-                ),
-                'logo-wash' => array(
-                    'label' => __('Logo Wash', 'pdf-poster'),
-                    'types' => array('image'),
-                    'markType' => 'image', 'coverage' => 'normal', 'angle' => 'diagonal',
-                    'strength' => 'faint', 'size' => 'medium', 'imageStyle' => 'grayscale',
-                    'position' => 'center',
-                ),
-                'logo-caption' => array(
-                    'label' => __('Logo + Caption', 'pdf-poster'),
-                    'types' => array('both'),
-                    'markType' => 'both',  'coverage' => 'off', 'angle' => 'diagonal',
-                    'strength' => 'subtle', 'size' => 'large', 'imageStyle' => 'original',
-                    'color' => '#808080', 'weight' => 600, 'tracking' => 2, 'position' => 'center',
-                ),
-                'custom' => array(
-                    'label' => __('Custom', 'pdf-poster'),
-                    'types' => array('text', 'image', 'both'),
-                    'coverage' => 'normal', 'angle' => 'diagonal', 'strength' => 'subtle',
-                    'size' => 'medium', 'color' => '#808080', 'imageStyle' => 'grayscale',
-                    'weight' => 700, 'tracking' => 2, 'position' => 'center',
                 ),
             );
 
@@ -1405,14 +1423,10 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 'confidential'  => __('Confidential', 'pdf-poster'),
                 'draft'         => __('Draft Stamp', 'pdf-poster'),
                 'wash'          => __('Sample Wash', 'pdf-poster'),
-                'brand-corner'  => __('Brand Corner', 'pdf-poster'),
-                'logo-wash'     => __('Logo Wash', 'pdf-poster'),
-                'logo-caption'  => __('Logo + Caption', 'pdf-poster'),
             );
 
             $fan = array(
-                array(-16, -30, 0.90), array(-10, -18, 0.94), array(-4, -6, 0.97),
-                array(3, 6, 1.00), array(9, 18, 0.97), array(15, 30, 0.94),
+                array(-10, -18, 0.94), array(0, 0, 1.00), array(10, 18, 0.94),
             );
 
             $cards = '';
@@ -1426,10 +1440,9 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             }
 
             $chips = array(
-                __('Text, a logo, or both', 'pdf-poster'),
-                __('Tiled or one corner mark', 'pdf-poster'),
+                __('Your own wording', 'pdf-poster'),
+                __('Tiled or one bold stamp', 'pdf-poster'),
                 __('Pick the pages', 'pdf-poster'),
-                __('Pick who sees it', 'pdf-poster'),
             );
             $chiphtml = '';
             foreach ($chips as $chip) {
@@ -1448,7 +1461,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 . esc_html__('looks, ready to go', 'pdf-poster') . '</p>'
                 . '<h4>' . esc_html__('Stamp every page — the file is never touched.', 'pdf-poster') . '</h4>'
                 . '<p class="pdfp-wm-intro__sub">'
-                . esc_html__('The mark is drawn over the document as it is displayed, so the PDF on your server stays exactly as you uploaded it. Pick one of these and you are done, or take the Custom theme and set the colour, angle, size and tiling yourself.', 'pdf-poster')
+                . esc_html__('The mark is drawn over the document as it is displayed, so the PDF on your server stays exactly as you uploaded it. Pick one of these and you are done.', 'pdf-poster')
                 . '</p>'
                 . '<ul class="pdfp-wm-intro__chips">' . $chiphtml . '</ul>'
                 . $go
@@ -1472,13 +1485,9 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         public static function pdfp_watermark_thumbs()
         {
             $base = PDFPRO_PLUGIN_DIR . 'assets/admin/img/watermark/';
-            $free = self::pdfp_watermark_free_themes();
             $out = array();
 
             foreach (array_keys(self::pdfp_watermark_themes()) as $key) {
-                if (!in_array($key, $free, true)) {
-                    continue;
-                }
                 $out[$key] = $base . $key . '.svg';
             }
 
@@ -1505,86 +1514,32 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return array('{user_name}', '{user_email}', '{user_ip}', '{page}', '{pages}');
         }
 
-        /** Should this visitor see a mark at all? */
-        public static function pdfp_watermark_audience_allows($audience)
-        {
-            $logged_in = is_user_logged_in();
-
-            if ('guests' === $audience) {
-                return !$logged_in;
-            }
-
-            if ('except-admin' === $audience) {
-                $roles = apply_filters('pdfp_watermark_exempt_roles', array('administrator'), get_the_ID());
-
-                if ($logged_in) {
-                    $user = wp_get_current_user();
-
-                    foreach ((array) $roles as $role) {
-                        if (in_array($role, (array) $user->roles, true)) {
-                            return false;
-                        }
-                    }
-                }
-            }
-
-            return true;
-        }
-
         /** Turn stored meta into the config the front end consumes. */
         public static function pdfp_watermark_resolve($config, $post_id = 0)
         {
             $config = wp_parse_args((array) $config, array(
-                'enabled'    => false,
-                'markType'   => 'text',
-                'theme'      => 'confidential',
-                'text'       => 'CONFIDENTIAL',
-                'image'      => '',
-                'imageStyle' => '',
-                'color'      => '',
-                'coverage'   => '',
-                'position'   => '',
-                'strength'   => '',
-                'size'       => '',
-                'angle'      => '',
-                'apply'      => array('screen'),
-                'pages'      => 'all',
-                'audience'   => 'everyone',
-                'antileak'   => false,
-                'stamp'      => false,
-                'lock'       => false,
-                'dynamic'    => false,
+                'enabled' => false,
+                'theme'   => 'confidential',
+                'text'    => 'CONFIDENTIAL',
+                'apply'   => array('screen'),
+                'pages'   => 'all',
             ));
 
             if (empty($config['enabled'])) {
                 return array('enabled' => false);
             }
 
-            $allowed = array(
-                'markType'   => array('text', 'image', 'both'),
-                'imageStyle' => array('original', 'grayscale', 'white', 'black'),
-                'coverage'   => array('off', 'sparse', 'normal', 'dense'),
-                'strength'   => array('faint', 'subtle', 'medium', 'strong', 'solid'),
-                'size'       => array('small', 'medium', 'large', 'fit'),
-                'angle'      => array('diagonal', 'steep', 'flat', 'upright'),
-                'pages'      => array('all', 'first', 'except-first'),
-                'audience'   => array('everyone', 'except-admin', 'guests'),
-                'position'   => array(
-                    'top left', 'top center', 'top right',
-                    'center left', 'center', 'center right',
-                    'bottom left', 'bottom center', 'bottom right',
-                ),
-            );
-            $fallback = array(
-                'markType' => 'text', 'imageStyle' => 'grayscale', 'coverage' => 'normal',
-                'strength' => 'subtle', 'size' => 'medium', 'angle' => 'diagonal',
-                'pages' => 'all', 'audience' => 'everyone', 'position' => 'center',
+            // Only the keys below reach the front end; settings saved by other builds are dropped.
+            $config = array(
+                'enabled' => true,
+                'theme'   => (string) $config['theme'],
+                'text'    => (string) $config['text'],
+                'apply'   => $config['apply'],
+                'pages'   => (string) $config['pages'],
             );
 
-            foreach ($allowed as $key => $valid) {
-                if (!in_array($config[$key], $valid, true)) {
-                    $config[$key] = $fallback[$key];
-                }
+            if (!in_array($config['pages'], array('all', 'first', 'except-first'), true)) {
+                $config['pages'] = 'all';
             }
 
             $config['apply'] = array_values(array_intersect(
@@ -1596,45 +1551,13 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 $config['apply'] = array('screen');
             }
 
-            if (empty($config['antileak'])) {
-                $config['stamp'] = false;
-                $config['lock']  = false;
-            }
-
-            $themes = self::pdfp_watermark_themes();
-
-            if (!isset($themes[$config['theme']])) {
+            if (!isset(self::pdfp_watermark_themes()[$config['theme']])) {
                 $config['theme'] = 'confidential';
-            }
-
-            {
-                $config['markType'] = 'text';
-                $config['image']    = '';
-                $config['audience'] = 'everyone';
-
-                if (!in_array($config['theme'], self::pdfp_watermark_free_themes(), true)) {
-                    $config['theme'] = 'confidential';
-                }
-            }
-
-            $theme = $themes[$config['theme']];
-
-            if (!in_array($config['markType'], (array) $theme['types'], true)) {
-                foreach ($themes as $key => $candidate) {
-                    if (in_array($config['markType'], (array) $candidate['types'], true)) {
-                        $config['theme'] = $key;
-                        break;
-                    }
-                }
-            }
-
-            if (!self::pdfp_watermark_audience_allows($config['audience'])) {
-                return array('enabled' => false);
             }
 
             $config['text'] = strtr((string) $config['text'], self::pdfp_watermark_static_tokens($post_id));
 
-            $needs_visitor = (bool) $config['stamp'];
+            $needs_visitor = false;
 
             foreach (self::pdfp_watermark_dynamic_tokens() as $token) {
                 if (false !== strpos($config['text'], $token)) {

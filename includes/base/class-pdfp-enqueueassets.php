@@ -50,7 +50,10 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
             'canEdit' => current_user_can('edit_posts'),
             'trackUrl' => rest_url('pdfp/v1/track'),
             'track' => Utils::pdfp_tracking_enabled(),
-            'visitorUrl' => add_query_arg('action', \PDFPro\Rest\PDFP_Visitor::ACTION, admin_url('admin-ajax.php')),
+            'visitorUrl' => add_query_arg(array(
+                'action' => \PDFPro\Rest\PDFP_Visitor::ACTION,
+                'nonce' => wp_create_nonce(\PDFPro\Rest\PDFP_Visitor::NONCE),
+            ), admin_url('admin-ajax.php')),
             'lazyLoad' => Utils::pdfp_lazy_loading_enabled(),
             'i18n' => [
                 'loadingPdf' => __('Loading PDF...', 'pdf-poster'),
@@ -119,10 +122,6 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
             'isPipe' => false,
             'hasFlipbookEngine' => Utils::pdfp_has_flipbook_engine()
         );
-
-        $fpdfAdmin['watermarkThemeTypes'] = wp_list_pluck(Utils::pdfp_watermark_themes(), 'types');
-
-        $fpdfAdmin['watermarkFreeThemes'] = array_values(Utils::pdfp_watermark_free_themes());
 
         wp_localize_script('pdfp-admin', 'fpdfAdmin', $fpdfAdmin);
     }
