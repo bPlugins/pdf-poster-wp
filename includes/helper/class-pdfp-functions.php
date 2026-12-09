@@ -185,11 +185,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return (is_string($decoded) && $decoded !== $relative) ? $decoded : null;
         }
 
-        /** scrambel data removed (premium only) */
-        public static function scramble__premium_only($do = 'encode', $data = '') {
-            return $data;
-        }
-
         /** Detect Browser */
         public static function getBrowser() {
             $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
@@ -350,25 +345,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             ];
         }
 
-        public function isUnsupportedDevice() {
-            $userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
-
-            $isIPad = stripos($userAgent, 'iPad') !== false;
-
-            $isIPhone6 = stripos($userAgent, 'iPhone') !== false &&
-                isset($_SERVER['HTTP_USER_AGENT']) &&
-                preg_match('/iPhone OS [0-10]\/', $userAgent) &&
-                stripos($userAgent, '375x667') !== false;
-
-            if ($isIPad) {
-                return true;
-            } elseif ($isIPhone6) {
-                return true;
-            } else {
-                return false;
-            }
-        }
-
         public static function pdfp_pro_title($title, $badge = 'PRO') {
 
             if ($badge == 'New') {
@@ -409,12 +385,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
 
             return false;
         }
-
-        /** Standalone PRO badge for a single locked option inside an otherwise usable field. */
-        public static function pdfp_pro_badge($label = 'PRO') {
-            return '<span class="pdfp-pro-badge">' . esc_html($label) . '</span>';
-        }
-
 
 
         /** Is the dFlip flipbook engine available in this build? */
@@ -482,12 +452,100 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
+        /**
+         * A CSS length the viewer accepts: a number and a unit ("840px", "100%", "70.5vh").
+         * Values saved by older versions keep working: a bare number ("600") is read as
+         * pixels, and "auto" or a calc()/min()/max()/clamp() made only of numbers, units
+         * and + - * / stays. Anything else (a ";", quotes, url(), …) gives $default.
+         */
+        public static function pdfp_css_size($value, $default = '')
+        {
+            if (is_int($value) || is_float($value)) {
+                $value = (string) $value;
+            }
+            $value = is_string($value) ? strtolower(trim($value)) : '';
+            $unit = '(px|%|vh|vw|em|rem|vmin|vmax|svh|lvh|dvh|ch|ex|pt|pc|cm|mm|in)';
+
+            if (preg_match('/^\d+(\.\d+)?' . $unit . '$/D', $value) || 'auto' === $value) {
+                return $value;
+            }
+            if (preg_match('/^\d+(\.\d+)?$/D', $value)) {
+                return $value . 'px';
+            }
+            if (preg_match('/^(calc|min|max|clamp)\([0-9a-z.%+\-*\/, ()]+\)$/D', $value) && substr_count($value, '(') === substr_count($value, ')')) {
+                return $value;
+            }
+            return $default;
+        }
+
+        /**
+         * pdfp_css_size() for a width or height that may be one value or a responsive
+         * set (desktop / tablet / mobile). Unknown keys are dropped.
+         */
+        public static function pdfp_css_sizes($value, $default)
+        {
+            if (!is_array($value)) {
+                return self::pdfp_css_size($value, is_array($default) ? ($default['desktop'] ?? '') : $default);
+            }
+
+            $clean = array();
+            foreach (array('desktop', 'tablet', 'mobile') as $device) {
+                if (array_key_exists($device, $value)) {
+                    $fallback = is_array($default) ? ($default[$device] ?? '') : $default;
+                    $clean[$device] = self::pdfp_css_size($value[$device], $fallback);
+                }
+            }
+            return $clean;
+        }
+
+        /** Text alignment for the viewer: left, center or right; anything else gives $default. */
+        public static function pdfp_text_align($value, $default = 'left')
+        {
+            return in_array($value, array('left', 'center', 'right'), true) ? $value : $default;
+        }
+
+        /**
+         * Load CSS through WordPress's inline-style API on a handle of its own.
+         *
+         * Returns '' when the style is queued: into the head, or the footer once the page
+         * has started. An AJAX or REST render (Elementor's editor) prints no head or footer,
+         * so there it returns core's own printed style tag to go out with the markup.
+         */
+        public static function pdfp_inline_style($handle, $css, $deps = array())
+        {
+            $css = trim(wp_strip_all_tags((string) $css));
+            if ('' === $css) {
+                return '';
+            }
+
+            if (!wp_style_is($handle, 'registered')) {
+                // $deps: print after these, so the CSS still wins over them as when it sat beside the markup.
+                wp_register_style($handle, false, array_values(array_filter((array) $deps, function ($dep) {
+                    return wp_style_is($dep, 'registered');
+                })), PDFPRO_VER);
+                wp_add_inline_style($handle, $css);
+            }
+
+            if (wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || did_action('wp_print_footer_scripts')) {
+                // Only this style: its dependencies are the page's to load.
+                $styles = wp_styles();
+                if (in_array($handle, $styles->done, true)) {
+                    return '';
+                }
+                ob_start();
+                $styles->do_item($handle);
+                $styles->done[] = $handle;
+                return (string) ob_get_clean();
+            }
+
+            wp_enqueue_style($handle);
+            return '';
+        }
+
         /** Render the empty state for an embed with no document. */
         public static function pdfp_empty_state($context = 'block', $args = array())
         {
-            static $styled = false;
-
-            $width = isset($args['width']) && is_string($args['width']) && $args['width'] !== '' ? $args['width'] : '100%';
+            $width = self::pdfp_css_size($args['width'] ?? '', '100%');
             $theme = isset($args['theme']) && in_array($args['theme'], array('light', 'dark', 'auto'), true) ? $args['theme'] : 'light';
             $poster_id = isset($args['poster_id']) ? absint($args['poster_id']) : 0;
             $align = isset($args['align']) && is_string($args['align']) && $args['align'] !== '' ? $args['align'] : 'none';
@@ -518,11 +576,8 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 }
             }
 
-            $out = '';
-            if (!$styled) {
-                $styled = true;
-                $out .= '<style id="pdfp-empty-state-css">'
-                    . '.pdfp_empty_wrap{box-sizing:border-box}'
+            $out = self::pdfp_inline_style('pdfp-empty-state',
+                '.pdfp_empty_wrap{box-sizing:border-box}'
                     . '.pdfp_empty_state{box-sizing:border-box;max-width:100%;min-width:min(100%,340px);margin:0 auto;min-height:240px;display:flex;align-items:center;justify-content:center;padding:36px 24px;text-align:center;border:1.5px dashed #cbd2dc;border-radius:12px;background:linear-gradient(180deg,#fafbfc 0%,#f2f4f7 100%);color:#475467;font-family:inherit;line-height:1.5}'
                     . '.pdfp_empty_state *{box-sizing:border-box}'
                     . '.pdfp_empty_inner{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:10px}'
@@ -549,8 +604,7 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                     . '.pdfp_empty_state.pdfp_empty_auto .pdfp_empty_text{color:#9a9ea8}'
                     . '.pdfp_empty_state.pdfp_empty_auto .pdfp_empty_hint{background:#2e3036;border-color:#44474f;color:#c4c7cf}}'
                     . '@media (max-width:480px){.pdfp_empty_state{min-height:200px;padding:28px 16px}}'
-                    . '</style>';
-            }
+            );
 
             $icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
                 . '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>'
@@ -585,24 +639,52 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
         }
 
 
+        /**
+         * User-agent for the plugin's own server requests (template images, remote PDFs).
+         * Core's default is "WordPress/x.y; https://your-site", which tells every host the site's
+         * address. This keeps the WordPress token, so hosts that allow WordPress requests still do,
+         * and leaves the address out.
+         */
+        public static function http_user_agent() {
+            return 'WordPress/' . get_bloginfo('version') . '; PDF Poster/' . PDFPRO_VER;
+        }
+
+        /**
+         * WordPress's direct filesystem class, for the plugin's own files in uploads (remote PDF cache,
+         * template images, cover copies). Direct on purpose: these writes also happen in front-end REST
+         * requests, where WP_Filesystem() could ask for FTP credentials nobody can give, and uploads is a
+         * folder PHP itself must be able to write to for media uploads to work at all.
+         *
+         * @return \WP_Filesystem_Direct
+         */
+        public static function filesystem() {
+            static $fs = null;
+
+            if (null === $fs) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+                require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+                require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+
+                // The same defaults WP_Filesystem() sets; the direct class uses them for new files and folders.
+                if (!defined('FS_CHMOD_DIR')) {
+                    define('FS_CHMOD_DIR', (fileperms(ABSPATH) & 0777 | 0755));
+                }
+                if (!defined('FS_CHMOD_FILE')) {
+                    define('FS_CHMOD_FILE', (fileperms(ABSPATH . 'index.php') & 0777 | 0644));
+                }
+
+                $fs = new \WP_Filesystem_Direct(null);
+            }
+
+            return $fs;
+        }
+
         /** Where every "go Pro" link in the admin points. */
         public static function pricing_url() {
             return admin_url('edit.php?post_type=pdfposter&page=pdf-poster#/pricing');
         }
 
-        public static function upgrade_section() {
-            return array(
-                'type' => 'content',
-                'content' => '<div class="pdfp-metabox-upgrade-section">' . esc_html__('The Ultimate PDF Embedder Plugin for WordPress, Loved by Over 20,000+ Users.', 'pdf-poster') . ' <a class="button button-bplugins" href="' . esc_url(self::pricing_url()) . '">' . esc_html__('Upgrade to PRO', 'pdf-poster') . '</a></div>'
-            );
-        }
-
-        /** The small lock used on every gated row, inline so it needs no asset and inherits the row colour. */
-        public static function lock_icon() {
-            return '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="1.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
-        }
-
-        /** The card that lists the settings a section keeps shut on the free build. */
+        /** The card that lists what PDF Poster Pro adds to a section. */
         public static function pro_feature_list($features) {
             $features = array_filter((array) $features);
             $total = count($features);
@@ -613,28 +695,27 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
 
             $html = '<div class="pdfp-ledger pdfp-ledger--wide">
                 <div class="pdfp-ledger__rule">
-                    <span>' . esc_html__('Pro version', 'pdf-poster') . '</span>
-                    <span>' . esc_html__('Locked', 'pdf-poster') . '</span>
+                    <span>' . esc_html__('In PDF Poster Pro', 'pdf-poster') . '</span>
                 </div>
 
                 <div class="pdfp-ledger__pad">
                     <h4 class="pdfp-ledger__title">' . sprintf(
-                        /* translators: %d: number of settings in this section available only in the Pro version. */
-                        esc_html(_n('%d setting the free build keeps shut.', '%d settings the free build keeps shut.', $total, 'pdf-poster')),
+                        /* translators: %d: number of settings PDF Poster Pro adds to this section. */
+                        esc_html(_n('PDF Poster Pro adds %d setting here.', 'PDF Poster Pro adds %d settings here.', $total, 'pdf-poster')),
                         absint($total)
                     ) . '</h4>
 
                     <ul class="pdfp-ledger__rows">';
 
             foreach ($features as $feature) {
-                $html .= '<li>' . self::lock_icon() . esc_html($feature) . '</li>';
+                $html .= '<li>' . esc_html($feature) . '</li>';
             }
 
             $html .= '</ul>
 
                     <div class="pdfp-ledger__actions">
                         <a class="pdfp-ledger__cta" href="' . esc_url(self::pricing_url()) . '">'
-                            . esc_html__('See Pro pricing', 'pdf-poster') .
+                            . esc_html__('See what PDF Poster Pro adds', 'pdf-poster') .
                         '</a>
                         <p class="pdfp-ledger__foot">' . esc_html__('14-day refund policy', 'pdf-poster') . '</p>
                     </div>
@@ -677,42 +758,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $settings[$key] ?? $default;
         }
 
-
-        /** All-time totals for one document, straight from the rollup table. */
-        public static function pdfp_doc_totals($doc_key)
-        {
-            global $wpdb;
-
-            $empty = array('views' => 0, 'downloads' => 0, 'prints' => 0, 'last_day' => null);
-
-            if (!self::pdfp_is_doc_key($doc_key)) {
-                return $empty;
-            }
-
-            $table = self::pdfp_stats_table();
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $row = $wpdb->get_row(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT SUM(views) AS views, SUM(downloads) AS downloads, SUM(prints) AS prints, MAX(day) AS last_day, MAX(last_seen) AS last_seen FROM {$table} WHERE doc_id = %s",
-                    $doc_key
-                ),
-                ARRAY_A
-            );
-
-            if (!$row) {
-                return $empty;
-            }
-
-            return array(
-                'views' => (int) $row['views'],
-                'downloads' => (int) $row['downloads'],
-                'prints' => (int) $row['prints'],
-                'last_day' => $row['last_day'] ?: null,
-                'last_seen' => $row['last_seen'] ?: null,
-            );
-        }
 
         /** TODAY's counters for one document. */
         public static function pdfp_doc_today($doc_key)
@@ -825,205 +870,63 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             );
         }
 
-        /** How much history is already recorded, and therefore how much a licence reads back. */
-        public static function pdfp_recorded_history($doc_key = '')
+        /**
+         * Settings > Analytics > Keep Earlier Days for PDF Poster Pro.
+         * Off: the free plugin keeps today's rows only and clears earlier days each night.
+         * On: earlier days stay in this site's database, so PDF Poster Pro can show them later.
+         * Sites that already had history when this setting arrived are switched on by
+         * pdfp_migrate_keep_history(), so updating never deletes anything.
+         */
+        public static function pdfp_keep_history()
+        {
+            return self::pdfp_preset('pdfp_keep_history', '0') === '1';
+        }
+
+        /** One-time: a site that already has earlier days keeps them (the setting starts On). */
+        public static function pdfp_migrate_keep_history()
         {
             global $wpdb;
 
-            static $cache = array();
-
-            $table = self::pdfp_stats_table();
-            $doc = self::pdfp_is_doc_key($doc_key) ? $doc_key : '';
-            $today = current_time('Y-m-d');
-
-            if (isset($cache[$doc])) {
-                return $cache[$doc];
-            }
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $row = $wpdb->get_row(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT COUNT(DISTINCT day) AS days, COUNT(*) AS rows_count
-                     FROM {$table} WHERE day < %s" . ($doc ? " AND doc_id = %s" : ""),
-                    $doc ? array($today, $doc) : array($today)
-                ),
-                ARRAY_A
-            );
-
-            $cache[$doc] = array(
-                'days' => isset($row['days']) ? (int) $row['days'] : 0,
-                'rows' => isset($row['rows_count']) ? (int) $row['rows_count'] : 0,
-                'firstDay' => self::pdfp_first_day($doc),
-            );
-
-            return $cache[$doc];
-        }
-
-        /** The locked-history block for the classic editor's side box. */
-        public static function pdfp_locked_history_html($doc_key) {
-            $days = (int) self::pdfp_recorded_history($doc_key)['days'];
-
-            $lock = '<svg class="pdfp-insights-lockglyph" viewBox="0 0 9 11" aria-hidden="true" focusable="false">'
-                . '<path d="M2 4.5V3.2a2.5 2.5 0 0 1 5 0v1.3" fill="none" stroke="currentColor" stroke-width="1.2" />'
-                . '<rect x="1" y="4.5" width="7" height="5.5" fill="currentColor" />'
-                . '</svg>';
-
-            $html = '<a class="pdfp-insights-locked-history" href="' . esc_url(self::pricing_url()) . '">';
-
-            $html .= '<span class="pdfp-insights-lockline">' . $lock . esc_html(
-                $days > 0
-                    ? sprintf(
-                        /* translators: %s: number of days of history already recorded */
-                        _n('%s day recorded', '%s days recorded', $days, 'pdf-poster'),
-                        number_format_i18n($days)
-                    )
-                    : __('Recording now', 'pdf-poster')
-            ) . '<em>' . esc_html__('example', 'pdf-poster') . '</em></span>';
-
-            $html .= '<svg class="pdfp-insights-veil" viewBox="0 0 260 44" role="presentation">'
-                . '<polyline fill="none" stroke="#146ef5" stroke-width="2" stroke-linejoin="round"'
-                . ' stroke-linecap="round" points="4,33 25,26 46,30 67,19 88,24 109,13 130,21 151,11'
-                . ' 172,17 193,9 214,15 235,7 256,13" />'
-                . '</svg>';
-
-            $html .= '<p class="pdfp-insights-note">' . esc_html(
-                $days > 0
-                    ? sprintf(
-                        /* translators: %s: number of days of history already recorded */
-                        _n(
-                            'Your last %s day is recorded in your own database. Pro reads it back as totals, a 14-day trend, your best-performing documents and a report you can export.',
-                            'Your last %s days are recorded in your own database. Pro reads them back as totals, a 14-day trend, your best-performing documents and a report you can export.',
-                            $days,
-                            'pdf-poster'
-                        ),
-                        number_format_i18n($days)
-                    )
-                    : __('Yesterday and earlier are being recorded in your own database. Pro reads them back as totals, trends and a report.', 'pdf-poster')
-            ) . '</p>';
-
-            return $html . '</a>';
-        }
-
-        /** Daily view counts for one document, most recent last, zero-filled. */
-        public static function pdfp_doc_series($doc_key, $days = 14) {
-            global $wpdb;
-
-            $days = max(1, min(90, (int) $days));
-
-            if (!self::pdfp_is_doc_key($doc_key)) {
-                return array_fill(0, $days, 0);
+            $settings = get_option('fpdf_option');
+            if (is_array($settings) && array_key_exists('pdfp_keep_history', $settings)) {
+                return;
             }
 
             $table = self::pdfp_stats_table();
-            $to = current_time('Y-m-d');
-            $from = gmdate('Y-m-d', strtotime($to . ' -' . ($days - 1) . ' day'));
-
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $rows = $wpdb->get_results(
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT day, SUM(views) AS views FROM {$table}
-                     WHERE doc_id = %s AND day BETWEEN %s AND %s GROUP BY day",
-                    $doc_key,
-                    $from,
-                    $to
-                ),
-                ARRAY_A
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+                return;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $has_history = (bool) $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $wpdb->prepare("SELECT 1 FROM {$table} WHERE day < %s LIMIT 1", current_time('Y-m-d'))
             );
 
-            $by_day = array();
-            foreach ((array) $rows as $row) {
-                $by_day[$row['day']] = (int) $row['views'];
+            if ($has_history) {
+                $settings = is_array($settings) ? $settings : array();
+                $settings['pdfp_keep_history'] = '1';
+                update_option('fpdf_option', $settings);
+            } elseif (is_array($settings)) {
+                $settings['pdfp_keep_history'] = '0';
+                update_option('fpdf_option', $settings);
             }
-
-            $out = array();
-            for ($i = 0; $i < $days; $i++) {
-                $day = gmdate('Y-m-d', strtotime($from . ' +' . $i . ' day'));
-                $out[] = isset($by_day[$day]) ? $by_day[$day] : 0;
-            }
-
-            return $out;
         }
 
-        /** The 14-day trend graphic: sparkline plus its percentage change. */
-        public static function pdfp_insights_trend_html($doc_key, $days = 14)
+        /** What PDF Poster Pro adds to analytics, for the classic editor's side box. */
+        public static function pdfp_pro_history_note_html()
         {
-            $series = self::pdfp_doc_series($doc_key, $days);
-            $count = count($series);
+            $settings_url = admin_url('edit.php?post_type=pdfposter&page=fpdf-settings#tab=analytics');
 
-            if ($count < 2) {
-                return '';
-            }
+            $text = self::pdfp_keep_history()
+                ? __('Earlier days are kept in your own database (Settings › Analytics). PDF Poster Pro adds history reports: 7, 30 and 90 day charts, top documents and CSV export.', 'pdf-poster')
+                : __('PDF Poster Pro adds history from the day you install it: 7, 30 and 90 day charts, top documents and CSV export. To keep earlier days for it, turn on "Keep Earlier Days for PDF Poster Pro" in Settings › Analytics.', 'pdf-poster');
 
-            $empty = array_sum($series) <= 0;
-            $stroke = $empty ? '#cbd5e1' : '#146ef5';
-
-            $width = 260;
-            $height = 44;
-            $pad = 4;
-            $peak = max($series);
-            $peak = $peak > 0 ? $peak : 1;
-            $step = ($width - $pad * 2) / ($count - 1);
-            $plot = $height - $pad * 3;
-
-            $points = array();
-            $last_x = $pad;
-            $last_y = $pad;
-
-            foreach ($series as $i => $value) {
-                $x = $pad + ($i * $step);
-                $y = $pad + ($plot * (1 - ($value / $peak)));
-                $points[] = round($x, 1) . ',' . round($y, 1);
-                $last_x = $x;
-                $last_y = $y;
-            }
-
-            $half = (int) floor($count / 2);
-            $recent = array_sum(array_slice($series, $half));
-            $earlier = array_sum(array_slice($series, 0, $half));
-            $trend = $earlier > 0 ? (int) round((($recent - $earlier) / $earlier) * 100) : null;
-
-            $html = '<svg class="pdfp-insights-spark" viewBox="0 0 ' . $width . ' ' . $height . '"'
-                . ' role="img" aria-label="' . esc_attr(sprintf(
-                    $empty
-                        /* translators: %d: number of days */
-                        ? __('No views in the last %d days', 'pdf-poster')
-                        /* translators: %d: number of days */
-                        : __('View trend over the last %d days', 'pdf-poster'),
-                    $days
-                )) . '">'
-                . '<polyline fill="none" stroke="' . esc_attr($stroke) . '" stroke-width="2" stroke-linejoin="round"'
-                . ' stroke-linecap="round" points="' . esc_attr(implode(' ', $points)) . '" />';
-
-            if (!$empty) {
-                $html .= '<circle cx="' . esc_attr(round($last_x, 1)) . '" cy="' . esc_attr(round($last_y, 1)) . '"'
-                    . ' r="3.2" fill="' . esc_attr($stroke) . '" stroke="#fff" stroke-width="2" />';
-            }
-
-            $html .= '</svg>';
-
-            $html .= '<div class="pdfp-insights-trend">'
-                . '<span>' . esc_html(sprintf(
-                    /* translators: %d: number of days */
-                    __('Last %d days', 'pdf-poster'),
-                    $days
-                )) . '</span>';
-
-            if ($empty) {
-                $html .= '<span class="pdfp-insights-flat">' . esc_html__('no views yet', 'pdf-poster') . '</span>';
-            } elseif ($trend === null) {
-                $html .= '<span class="pdfp-insights-flat">' . esc_html__('no baseline', 'pdf-poster') . '</span>';
-            } else {
-                $class = $trend >= 0 ? 'pdfp-insights-up' : 'pdfp-insights-down';
-                $html .= '<span class="' . esc_attr($class) . '">'
-                    . esc_html(($trend > 0 ? '+' : '') . $trend . '%') . '</span>';
-            }
-
-            return $html . '</div>';
+            return '<p class="pdfp-insights-note">' . esc_html($text) . ' <a href="' . esc_url($settings_url) . '">'
+                . esc_html__('Analytics settings', 'pdf-poster') . '</a></p>';
         }
 
-        /** Views and Downloads as two tiles, plus the trend graphic underneath. */
+        /** Today's Views and Downloads as two tiles, for the classic editor's side box. */
         public static function pdfp_render_insights_panel($post_id)
         {
             $post_id = (int) $post_id;
@@ -1034,67 +937,42 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
 
             $doc = 'p:' . $post_id;
 
-            if (!self::pdfp_analytics_available()) {
-                $counting = self::pdfp_tracking_enabled();
-                $today = $counting ? self::pdfp_doc_today($doc) : array('views' => 0, 'downloads' => 0);
-
-                echo '<div class="pdfp-insights pdfp-insights-compact">';
-                echo '<div class="pdfp-insights-grid">';
-
-                $tiles = array(
-                    __('Views today', 'pdf-poster') => $today['views'],
-                    __('Downloads today', 'pdf-poster') => $today['downloads'],
-                );
-
-                foreach ($tiles as $label => $value) {
-                    $figure = $counting
-                        ? '<span class="pdfp-insight-value">'
-                            . esc_html(number_format_i18n((int) $value)) . '</span>'
-                        : '<span class="pdfp-insight-value pdfp-insight-locked" aria-hidden="true">&mdash;</span>'
-                            . '<span class="screen-reader-text">'
-                            . esc_html__('Counting is switched off', 'pdf-poster') . '</span>';
-
-                    printf(
-                        '<div class="pdfp-insight"><span class="pdfp-insight-label">%s</span>%s</div>',
-                        esc_html($label),
-                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped just above.
-                        $figure
-                    );
-                }
-
-                echo '</div>';
-
-                printf(
-                    '<p class="pdfp-insights-note">%s</p>',
-                    esc_html(self::pdfp_counting_since_text($doc))
-                );
-
-                // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- built and escaped in pdfp_locked_history_html()
-                echo self::pdfp_locked_history_html($doc);
-
-                echo '</div>';
-                return;
-            }
-
-            $totals = self::pdfp_doc_totals($doc);
+            $counting = self::pdfp_tracking_enabled();
+            $today = $counting ? self::pdfp_doc_today($doc) : array('views' => 0, 'downloads' => 0);
 
             echo '<div class="pdfp-insights pdfp-insights-compact">';
-
             echo '<div class="pdfp-insights-grid">';
-            printf(
-                '<div class="pdfp-insight"><span class="pdfp-insight-label">%s</span><span class="pdfp-insight-value">%s</span></div>',
-                esc_html__('Views', 'pdf-poster'),
-                esc_html(number_format_i18n($totals['views']))
+
+            $tiles = array(
+                __('Views today', 'pdf-poster') => $today['views'],
+                __('Downloads today', 'pdf-poster') => $today['downloads'],
             );
-            printf(
-                '<div class="pdfp-insight"><span class="pdfp-insight-label">%s</span><span class="pdfp-insight-value">%s</span></div>',
-                esc_html__('Downloads', 'pdf-poster'),
-                esc_html(number_format_i18n($totals['downloads']))
-            );
+
+            foreach ($tiles as $label => $value) {
+                $figure = $counting
+                    ? '<span class="pdfp-insight-value">'
+                        . esc_html(number_format_i18n((int) $value)) . '</span>'
+                    : '<span class="pdfp-insight-value pdfp-insight-locked" aria-hidden="true">&mdash;</span>'
+                        . '<span class="screen-reader-text">'
+                        . esc_html__('Counting is switched off', 'pdf-poster') . '</span>';
+
+                printf(
+                    '<div class="pdfp-insight"><span class="pdfp-insight-label">%s</span>%s</div>',
+                    esc_html($label),
+                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped just above.
+                    $figure
+                );
+            }
+
             echo '</div>';
 
-            // phpcs:ignore WordPress.Security.EscapingOutput.OutputNotEscaped -- built and escaped in pdfp_insights_trend_html()
-            echo self::pdfp_insights_trend_html($doc);
+            printf(
+                '<p class="pdfp-insights-note">%s</p>',
+                esc_html(self::pdfp_counting_since_text($doc))
+            );
+
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in pdfp_pro_history_note_html()
+            echo self::pdfp_pro_history_note_html();
 
             echo '</div>';
         }
@@ -1231,12 +1109,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 return (int) substr($key, 2);
             }
             return 0;
-        }
-
-        /** Can this build read the HISTORY back? */
-        public static function pdfp_analytics_available()
-        {
-            return false;
         }
 
         /** Are the site's own editors kept out of the numbers? */

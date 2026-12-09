@@ -38,7 +38,7 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
     }
 
     public function prepareAjax() {
-        check_ajax_referer('wp_ajax', 'nonce');
+        check_ajax_referer('pdfp_ajax', 'nonce');
 
         if ( isset( $_GET['nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $this->params      = array_map( 'sanitize_text_field', wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -58,7 +58,7 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
         'Block'     => 'PDFPro\Model\PDFP_Block',
     ];
 
-    const METHODS = ['get', 'getBlock', 'totals', 'today', 'documents', 'summary', 'export'];
+    const METHODS = ['get', 'getBlock', 'totals', 'today', 'documents'];
 
     public function proceedRequest()
     {
@@ -66,7 +66,7 @@ if ( ! class_exists( 'PDFPro\Model\PDFP_AjaxCall' ) ) {
         $nonce  = $this->isset( $data, 'nonce' );
 
         // Who is asking comes first: nothing below runs for anyone else.
-        if (!current_user_can('edit_others_pages') || !wp_verify_nonce($nonce, 'wp_ajax')) {
+        if (!current_user_can('edit_others_pages') || !wp_verify_nonce($nonce, 'pdfp_ajax')) {
             return $this->invalid();
         }
 

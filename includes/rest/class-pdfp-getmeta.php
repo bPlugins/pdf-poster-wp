@@ -53,6 +53,7 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_GetMeta' ) ) {
             return new \WP_REST_Response([]);
         }
 
+        // Legacy, unprefixed meta key kept for existing posters (see PDFP_PDFPoster).
         $isGutenberg = get_post_meta($id, 'isGutenberg', true);
 
         if ($isGutenberg) {

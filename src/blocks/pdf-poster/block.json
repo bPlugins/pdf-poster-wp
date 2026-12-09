@@ -21,12 +21,14 @@
     "file:./index.css",
     "file:./style-index.css"
   ],
-  "style": ["file:./view.css", "file:./style-view.css"],
+  "style": [
+    "file:./view.css",
+    "pdfp-public"
+  ],
   "render": "file:./render.php",
   "viewScript": [
     "file:./view.js",
-    "pdfp-public",
-    "adobe-viewer"
+    "pdfp-public"
   ],
   "textdomain": "pdf-poster",
   "attributes": {

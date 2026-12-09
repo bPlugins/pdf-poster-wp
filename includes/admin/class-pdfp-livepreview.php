@@ -44,8 +44,8 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
 
             $css = 'assets/admin/css/live-preview.css';
             $js  = 'assets/admin/js/live-preview.js';
-            wp_enqueue_style('pdfp-live-preview', PDFPRO_PLUGIN_DIR . $css, [], PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
-            wp_enqueue_script('pdfp-live-preview', PDFPRO_PLUGIN_DIR . $js, ['jquery'], PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+            wp_enqueue_style('pdfp-live-preview', PDFPRO_PLUGIN_DIR . $css, [], PDFPRO_VER);
+            wp_enqueue_script('pdfp-live-preview', PDFPRO_PLUGIN_DIR . $js, ['jquery'], PDFPRO_VER, true);
             wp_localize_script('pdfp-live-preview', 'pdfpLivePreview', [
                 'i18n'   => [
                     'updating' => __('Updating…', 'pdf-poster'),
@@ -212,6 +212,17 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
 
             remove_filter('get_post_metadata', $shim, 10);
 
+            // The document's own layout, through WordPress's inline-style API.
+            wp_register_style('pdfp-live-preview-document', false, array(), PDFPRO_VER);
+            wp_add_inline_style('pdfp-live-preview-document', '
+                html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+                html { margin-top: 0 !important; }
+                body.pdfp-preview-document { overflow-x: hidden; }
+                .pdfp-preview-canvas { box-sizing: border-box; padding: 24px; max-width: 100%; }
+                .pdfp-preview-empty { font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                    color: #50575e; text-align: center; padding: 80px 24px; border: 1px dashed #c3c4c7; border-radius: 8px; }
+            ');
+            wp_enqueue_style('pdfp-live-preview-document');
             self::suppress_admin_bar();
 
             nocache_headers();
@@ -224,14 +235,6 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <?php wp_head(); ?>
-    <style>
-        html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-        html { margin-top: 0 !important; }
-        body.pdfp-preview-document { overflow-x: hidden; }
-        .pdfp-preview-canvas { box-sizing: border-box; padding: 24px; max-width: 100%; }
-        .pdfp-preview-empty { font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: #50575e; text-align: center; padding: 80px 24px; border: 1px dashed #c3c4c7; border-radius: 8px; }
-    </style>
 </head>
 <body class="pdfp-preview-document">
     <div class="pdfp-preview-canvas">
@@ -328,16 +331,19 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             nocache_headers();
             status_header(403);
             header('Content-Type: text/html; charset=' . get_option('blog_charset'));
+            // A bare page with no wp_head(): print just this one style, through core.
+            wp_register_style('pdfp-preview-notice', false, array(), PDFPRO_VER);
+            wp_add_inline_style('pdfp-preview-notice', '
+                body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                       color: #50575e; background: #fff; display: flex; align-items: center; justify-content: center;
+                       min-height: 100vh; padding: 24px; box-sizing: border-box; text-align: center; }
+            ');
             ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="robots" content="noindex,nofollow">
-    <style>
-        body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-               color: #50575e; background: #fff; display: flex; align-items: center; justify-content: center;
-               min-height: 100vh; padding: 24px; box-sizing: border-box; text-align: center; }
-    </style>
+    <?php wp_print_styles(array('pdfp-preview-notice')); ?>
 </head>
 <body class="pdfp-preview-document"><p><?php echo esc_html($message); ?></p></body>
 </html>

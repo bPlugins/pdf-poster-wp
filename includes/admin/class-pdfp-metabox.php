@@ -10,6 +10,10 @@ if (!defined('ABSPATH')) {
 
 if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 	class PDFP_MetaBox {
+		/*
+		 * Legacy, unprefixed meta key kept on purpose: every saved PDF Poster document stores its
+		 * settings in the '_fpdf' post meta. Renaming it would wipe the settings of existing posters.
+		 */
 		private $metabox_prefix = '_fpdf';
 		private $option = null;
 

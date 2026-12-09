@@ -10,6 +10,8 @@
     });
   }
   function fmt(str, n) { return String(str || "").replace("%d", n); }
+  /** Counted text in the right plural form, sent from PHP (t.stylesN / t.resultsN); the old string as a fallback. */
+  function plural(key, n) { var m = t[key + "N"]; return (m && m[n]) || fmt(t[key], n); }
 
   var wrap, dialog, body, view, status, q, cats, freeOnly, lastFocus, pv, pvFocus;
   var HOME = "@home";
@@ -218,10 +220,10 @@
     view.innerHTML = types.length
       ? '<div class="pdfp-tpl__grid">' + types.map(function (x) {
           return '<button type="button" class="pdfp-tpl__card" data-act="type" data-type="' + esc(x.ty.type) + '">' +
-            '<span class="pdfp-tpl__shot">' + (x.ty.thumb ? '<img src="' + esc(x.ty.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+            '<span class="pdfp-tpl__shot">' + (x.ty.thumb ? '<img src="' + esc(x.ty.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
               '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
             '<span class="pdfp-tpl__cardname">' + esc(x.ty.name) + "</span>" +
-            '<span class="pdfp-tpl__cardmeta">' + esc(x.ty.category) + " · " + esc(fmt(t.styles, x.n)) + "</span>" +
+            '<span class="pdfp-tpl__cardmeta">' + esc(x.ty.category) + " · " + esc(plural("styles", x.n)) + "</span>" +
           "</button>";
         }).join("") + "</div>"
       : '<div class="pdfp-tpl__empty"><p>' + esc(t.noResults) + "</p></div>";
@@ -242,7 +244,7 @@
 
   function tplCard(tpl) {
     return '<button type="button" class="pdfp-tpl__card pdfp-tpl__card--tpl" data-act="open" data-id="' + esc(tpl.id) + '">' +
-      '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+      '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
         '<span class="pdfp-tpl__hitbadge">' + planBadge(tpl) + "</span>" +
         '<span class="pdfp-tpl__stylechip">' + styleIcon(tpl) + esc(tpl.styleName) + "</span>" +
         '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
@@ -267,12 +269,12 @@
 
   function renderSearch(words) {
     var hits = state.templates.filter(function (tpl) { return matchesFilters(tpl) && matchesQuery(tpl, words); });
-    say(hits.length ? fmt(t.results, hits.length) : "");
+    say(hits.length ? plural("results", hits.length) : "");
     view.innerHTML = hits.length
       ? '<div class="pdfp-tpl__grid pdfp-tpl__hits">' + hits.map(function (tpl) {
           return '<div class="pdfp-tpl__hit">' +
             '<button type="button" class="pdfp-tpl__hitopen" data-act="open" data-id="' + esc(tpl.id) + '" aria-label="' + esc(t.preview + ": " + tpl.title) + '">' +
-              '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
+              '<span class="pdfp-tpl__shot">' + (tpl.thumb ? '<img src="' + esc(tpl.thumb) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onload="this.classList.add(\'is-in\')" onerror="this.parentNode.classList.add(\'is-noimg\')">' : "") +
                 '<span class="pdfp-tpl__hitbadge">' + planBadge(tpl) + "</span>" +
                 '<span class="pdfp-tpl__hover" aria-hidden="true">' + esc(t.preview) + "</span></span>" +
               '<span class="pdfp-tpl__hithead">' + styleIcon(tpl) +
@@ -352,7 +354,7 @@
       "</div>" +
       '<div class="pdfp-tpv__main">' +
         '<aside class="pdfp-tpv__side">' +
-          '<p class="pdfp-tpv__label">' + esc(fmt(t.styles, items.length)) + "</p>" +
+          '<p class="pdfp-tpv__label">' + esc(plural("styles", items.length)) + "</p>" +
           '<div class="pdfp-tpl__styles" role="listbox" aria-label="' + esc(t.stylesLabel) + '">' +
             items.map(function (tpl) {
               return '<button type="button" class="pdfp-tpl__style" role="option" aria-selected="false" data-act="style" data-id="' + esc(tpl.id) + '">' +

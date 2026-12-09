@@ -24,9 +24,9 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
     /** inti action */
     public function init() {
         if (file_exists(PDFPRO_PATH . 'assets/dflip/js/dflip.min.js')) {
-            wp_register_script('dflip-script', PDFPRO_PLUGIN_DIR . 'assets/dflip/js/dflip.min.js', array('jquery'), PDFPRO_VER, true);
-            wp_add_inline_script('dflip-script', 'window.dFlipLocation = "' . PDFPRO_PLUGIN_DIR . 'assets/dflip/";', 'before');
-            wp_register_style('dflip-style', PDFPRO_PLUGIN_DIR . 'assets/dflip/css/dflip.min.css', array(), PDFPRO_VER);
+            wp_register_script('pdfp-dflip', PDFPRO_PLUGIN_DIR . 'assets/dflip/js/dflip.min.js', array('jquery'), PDFPRO_VER, true);
+            wp_add_inline_script('pdfp-dflip', 'window.dFlipLocation = "' . PDFPRO_PLUGIN_DIR . 'assets/dflip/";', 'before');
+            wp_register_style('pdfp-dflip-style', PDFPRO_PLUGIN_DIR . 'assets/dflip/css/dflip.min.css', array(), PDFPRO_VER);
         }
 
         self::register_public_assets();
@@ -78,18 +78,45 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
         wp_enqueue_script('pdfp-pdfposter-view-script');
     }
 
-    /** Enqueue public assets */
+    /**
+     * Front end: register the viewer handles everywhere, load them only where a viewer is.
+     * The block loads pdfp-public through block.json; the shortcodes, Elementor and WPBakery
+     * call enqueue_viewer_assets() when they render. A post that already holds a viewer gets
+     * the stylesheet here, in the head, so it does not arrive late in the footer.
+     */
     public function publicAssets() {
         self::register_public_assets();
 
-        wp_enqueue_style('pdfp-public');
+        if (self::singular_has_viewer()) {
+            wp_enqueue_style('pdfp-public');
+        }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $is_elementor_preview = isset($_GET['elementor-preview']) || (isset($_REQUEST['action']) && $_REQUEST['action'] === 'elementor_ajax') || did_action('elementor/frontend/after_enqueue_scripts') || did_action('elementor/preview/enqueue_scripts');
+        $is_elementor_preview = isset($_GET['elementor-preview']) || (isset($_REQUEST['action']) && 'elementor_ajax' === sanitize_key(wp_unslash($_REQUEST['action']))) || did_action('elementor/frontend/after_enqueue_scripts') || did_action('elementor/preview/enqueue_scripts');
 
         if ($is_elementor_preview) {
             self::enqueue_viewer_assets();
         }
+    }
+
+    /** Does the post being viewed contain a PDF Poster block or shortcode? */
+    private static function singular_has_viewer() {
+        if (!is_singular()) {
+            return false;
+        }
+        $post = get_queried_object();
+        if (!$post instanceof \WP_Post || '' === $post->post_content) {
+            return false;
+        }
+        if (has_block('pdfp/pdfposter', $post) || has_block('pdfp/selector', $post)) {
+            return true;
+        }
+        foreach (array('pdf', 'raw_pdf', 'pdf_embed') as $tag) {
+            if (has_shortcode($post->post_content, $tag)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function script_loader_tag($tag, $handle, $src) {
@@ -116,32 +143,32 @@ if ( ! class_exists( 'PDFPro\Base\PDFP_EnqueueAssets' ) ) {
         // The flipbook engine is only needed where a poster is edited (its live preview).
         $screen = get_current_screen();
         if ($screen && 'post' === $screen->base && Utils::pdfp_has_flipbook_engine()) {
-            wp_enqueue_script('dflip-script');
-            wp_enqueue_style('dflip-style');
+            wp_enqueue_script('pdfp-dflip');
+            wp_enqueue_style('pdfp-dflip-style');
         }
 
         wp_enqueue_script('pdfp-admin', PDFPRO_PLUGIN_DIR . 'build/admin.js', array('jquery'), PDFPRO_VER, true);
         wp_enqueue_style('pdfp-admin', PDFPRO_PLUGIN_DIR . 'build/admin.css', array(), PDFPRO_VER);
 
-        $fpdfAdmin = array(
+        $pdfpAdmin = array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'isPipe' => false,
             'hasFlipbookEngine' => Utils::pdfp_has_flipbook_engine()
         );
 
-        wp_localize_script('pdfp-admin', 'fpdfAdmin', $fpdfAdmin);
+        wp_localize_script('pdfp-admin', 'pdfpAdmin', $pdfpAdmin);
     }
 
     /** Block editor (any post type the block can be added to): the flipbook preview needs the engine. */
     public function blockEditorAssets() {
         if (Utils::pdfp_has_flipbook_engine()) {
-            wp_enqueue_script('dflip-script');
+            wp_enqueue_script('pdfp-dflip');
         }
     }
 
     public function blockAssets() {
         if (is_admin() && Utils::pdfp_has_flipbook_engine()) {
-            wp_enqueue_style('dflip-style');
+            wp_enqueue_style('pdfp-dflip-style');
         }
     }
 

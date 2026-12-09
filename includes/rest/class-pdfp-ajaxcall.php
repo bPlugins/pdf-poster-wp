@@ -60,7 +60,7 @@ if ( ! class_exists( 'PDFPro\Rest\PDFP_AjaxCall' ) ) {
 
             $model = new $class_name();
 
-            $allowed_methods = ['get', 'getBlock', 'totals', 'today', 'documents', 'summary', 'export'];
+            $allowed_methods = ['get', 'getBlock', 'totals', 'today', 'documents'];
 
             if (
                 in_array($requestMethod, $allowed_methods, true) &&

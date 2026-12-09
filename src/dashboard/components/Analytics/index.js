@@ -1,15 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import apiFetch from '@wordpress/api-fetch';
 
-import LockedHistory from './LockedHistory';
+import ProHistory from './ProHistory';
 import './style.scss';
-
-const RANGES = [
-    { days: 1, label: 'Today' },
-    { days: 7, label: '7 days' },
-    { days: 30, label: '30 days' },
-    { days: 90, label: '90 days' },
-];
 
 const fmt = (v) => Number(v || 0).toLocaleString();
 
@@ -155,14 +148,6 @@ const emptyFor = (window_, excludeEditors) =>
         excludeEditors ? ' — your own visits are not counted while you are logged in as an editor' : ''
     }.`;
 
-/** The padlock on a range the free build cannot read. */
-const RangeLock = () => (
-    <svg className='pdfpChipLock' viewBox='0 0 9 11' aria-hidden='true' focusable='false'>
-        <path d='M2 4.5V3.2a2.5 2.5 0 0 1 5 0v1.3' fill='none' stroke='currentColor' strokeWidth='1.2' />
-        <rect x='1' y='4.5' width='7' height='5.5' fill='currentColor' />
-    </svg>
-);
-
 const FACTS = [
     {
         key: 'view',
@@ -229,21 +214,6 @@ const docFromUrl = () => {
 const Analytics = ({ adminUrl }) => {
     const [doc, setDoc] = useState(docFromUrl);
     const [docList, setDocList] = useState({ posters: [], embeds: [] });
-
-    const stageRef = useRef(null);
-    const [pulsing, setPulsing] = useState(false);
-
-    const askedForRange = useCallback(() => {
-        stageRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        setPulsing(true);
-    }, []);
-
-    useEffect(() => {
-        if (!pulsing) return undefined;
-
-        const t = window.setTimeout(() => setPulsing(false), 1000);
-        return () => window.clearTimeout(t);
-    }, [pulsing]);
 
     /** Change the filter and keep the URL honest. */
     const selectDoc = useCallback((next) => {
@@ -324,33 +294,6 @@ const Analytics = ({ adminUrl }) => {
                     <div className='pdfpAnalyticsControls'>
                         <DocPicker list={docList} value={doc} onChange={selectDoc} />
 
-                        <div className='pdfpChips' role='group' aria-label='Date range'>
-                            <button type='button' className='pdfpChip on' aria-pressed='true'>
-                                Today
-                            </button>
-                            {RANGES.filter((r) => r.days > 1).map((r) => (
-                                <button
-                                    key={r.days}
-                                    type='button'
-                                    className='pdfpChip locked'
-                                    aria-label={`${r.label} — included in Pro`}
-                                    onClick={askedForRange}
-                                >
-                                    <RangeLock />
-                                    {r.label}
-                                </button>
-                            ))}
-                        </div>
-
-                        <button
-                            type='button'
-                            className='pdfpGhostBtn locked'
-                            aria-label='Export CSV — included in Pro'
-                            onClick={askedForRange}
-                        >
-                            <RangeLock />
-                            Export CSV
-                        </button>
                     </div>
                 </div>
 
@@ -397,11 +340,9 @@ const Analytics = ({ adminUrl }) => {
                     <p className='pdfpTileNote pdfpSinceLine'>{today.data.countingSince}</p>
                 )}
 
-                <LockedHistory
-                    ref={stageRef}
-                    history={today.data?.history}
-                    tracking={today.data?.tracking}
-                    pulsing={pulsing}
+                <ProHistory
+                    keepHistory={!!today.data?.keepHistory}
+                    settingsUrl={today.data?.settingsUrl}
                     pricingUrl={`${adminUrl}/edit.php?post_type=pdfposter&page=pdf-poster#/pricing`}
                 />
 

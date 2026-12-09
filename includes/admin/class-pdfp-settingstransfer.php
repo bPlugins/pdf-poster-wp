@@ -18,19 +18,16 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 		const HIDE_WELCOME_META = 'pdfp_hide_import_welcome';
 
 		/** The public demo gallery, where every demo has a "Export This Design" button. */
-		public static function demos_url()
-		{
-			return (string) apply_filters('pdfp_demos_url', 'http://demo-bplguins.local/demos/');
+		public static function demos_url() {
+			return (string) apply_filters('pdfp_demos_url', 'https://pdfposter.com/demos/#ppd-gallery');
 		}
 
 		/** How many demos the gallery holds, as shown in the welcome popup. */
-		public static function demos_count()
-		{
+		public static function demos_count() {
 			return (int) apply_filters('pdfp_demos_count', 212);
 		}
 
-		public function register()
-		{
+		public function register() {
 			add_action('admin_notices', array($this, 'notice'));
 
 			if (!self::ui_enabled()) {
@@ -208,8 +205,8 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 
 			$css = 'assets/admin/css/settings-transfer.css';
 			$js = 'assets/admin/js/settings-transfer.js';
-			wp_enqueue_style('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
-			wp_enqueue_script('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $js, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+			wp_enqueue_style('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER);
+			wp_enqueue_script('pdfp-settings-transfer', PDFPRO_PLUGIN_DIR . $js, array(), PDFPRO_VER, true);
 			wp_localize_script('pdfp-settings-transfer', 'pdfpSettingsTransfer', array(
 				'ajaxUrl' => admin_url('admin-ajax.php'),
 				'format' => self::FORMAT,
@@ -459,7 +456,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 				wp_send_json_error(array('message' => __('This is not a PDF Poster design file.', 'pdf-poster')));
 			}
 
-			$result = $this->apply($data, $post_id, !empty($_POST['use_pdf']) && '1' === $_POST['use_pdf']);
+			$result = $this->apply($data, $post_id, isset($_POST['use_pdf']) && '1' === sanitize_key(wp_unslash($_POST['use_pdf'])));
 			if (is_wp_error($result)) {
 				wp_send_json_error(array('message' => $result->get_error_message()));
 			}

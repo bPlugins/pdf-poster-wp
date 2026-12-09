@@ -23,13 +23,12 @@
   ],
   "style": [
     "file:./view.css",
-    "file:./style-view.css"
+    "pdfp-public"
   ],
   "render": "file:./render.php",
   "viewScript": [
     "file:./view.js",
-    "pdfp-public",
-    "adobe-viewer"
+    "pdfp-public"
   ],
   "textdomain": "pdf-poster",
   "attributes": {

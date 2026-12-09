@@ -3,8 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 $pdfp_required_files = [
     'includes/helper/functions.php',
-    'includes/admin/class-pdfp-admin.php', 
-    'includes/base/class-pdfp-registerblock.php',
+    'includes/admin/class-pdfp-admin.php',
 ];
 
 foreach ($pdfp_required_files as $pdfp_file) {

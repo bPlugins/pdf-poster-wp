@@ -11,9 +11,14 @@ if (array_key_exists('adobeEmbedder', $pdfp_attributes)) {
 }
 
 if (in_array(($pdfp_attributes['adobeEmbedder'] ?? ''), array('flipbook', 'slider'), true)) {
-    wp_enqueue_script('dflip-script');
-    wp_enqueue_style('dflip-style');
+    wp_enqueue_script('pdfp-dflip');
+    wp_enqueue_style('pdfp-dflip-style');
 }
+
+// Size and alignment reach inline styles and the viewer's data: keep only valid CSS values.
+$pdfp_attributes['height'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp_attributes['height'] ?? '', array('desktop' => '840px', 'tablet' => '700px', 'mobile' => '500px'));
+$pdfp_attributes['width'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp_attributes['width'] ?? '', array('desktop' => '100%', 'tablet' => '100%', 'mobile' => '100%'));
+$pdfp_attributes['alignment'] = \PDFPro\Helper\PDFP_Functions::pdfp_text_align($pdfp_attributes['alignment'] ?? 'left');
 
 $pdfp_id = wp_unique_id('block-');
 $pdfp_align = $pdfp_attributes['align'] ?? '';
@@ -79,9 +84,10 @@ if (\PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled() && ($pdfp_attributes[
     $pdfp_track_origin = (int) get_the_ID();
 }
 
+// The block's own Custom CSS, on a handle named after its content so a repeat prints once.
 $pdfp_block_css = trim((string) ($pdfp_attributes['additional']['CSS'] ?? ''));
 if ('' !== $pdfp_block_css) {
-    echo '<style>' . wp_strip_all_tags($pdfp_block_css) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo \PDFPro\Helper\PDFP_Functions::pdfp_inline_style('pdfp-block-css-' . substr(md5($pdfp_block_css), 0, 10), $pdfp_block_css, array('pdfp-public', 'pdfp-pdfposter-style')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core's own style-tag output, tags stripped.
 }
 
 $pdfp_height = $pdfp_attributes['height'] ?? '400px';
@@ -124,8 +130,7 @@ if ($pdfp_is_dropbox) {
     ?>
     <a data-height="<?php echo esc_attr(is_string($pdfp_height) ? $pdfp_height : ($pdfp_height['desktop'] ?? '400px')) ?>" 
        data-width="<?php echo esc_attr(is_string($pdfp_width) ? $pdfp_width : ($pdfp_width['desktop'] ?? '100%')) ?>"
-        href="<?php echo esc_url($pdfp_file) ?>" target="_blank" class="dropbox-embed" rel="noopener noreferrer">Open in new
-        tab</a>
+        href="<?php echo esc_url($pdfp_file) ?>" target="_blank" class="dropbox-embed" rel="noopener noreferrer"><?php esc_html_e('Open in new tab', 'pdf-poster'); ?></a>
     <?php
 } else {
     ?>

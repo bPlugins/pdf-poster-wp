@@ -21,7 +21,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 			}
 
 			add_action('admin_menu', array($this, 'menu_icon'), 999);
-			add_action('admin_head', array($this, 'menu_icon_style'));
+			add_action('admin_enqueue_scripts', array($this, 'menu_icon_style'));
 
 			add_filter('admin_body_class', array($this, 'body_class'));
 			add_action('admin_enqueue_scripts', array($this, 'enqueue'), 100);
@@ -62,10 +62,13 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 			if (!self::menu_icon_enabled()) {
 				return;
 			}
-			echo '<style id="pdfp-menu-icon">'
-				. '#adminmenu #menu-posts-' . esc_attr(self::POST_TYPE) . ' .wp-menu-image img{'
+			wp_register_style('pdfp-menu-icon', false, array(), PDFPRO_VER);
+			wp_enqueue_style('pdfp-menu-icon');
+			wp_add_inline_style(
+				'pdfp-menu-icon',
+				'#adminmenu #menu-posts-' . sanitize_html_class(self::POST_TYPE) . ' .wp-menu-image img{'
 				. 'width:20px;height:20px;padding:7px 0 0;opacity:1;box-sizing:content-box}'
-				. '</style>';
+			);
 		}
 
 		/** The plugin icon, decorative (the name always sits beside it). */
@@ -160,12 +163,12 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminSkin')) {
 				'pdfp-admin-skin',
 				PDFPRO_PLUGIN_DIR . $css,
 				array(),
-				PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css)
+				PDFPRO_VER
 			);
 
 			if ('edit' === $this->screen()) {
 				$js = 'assets/admin/js/source-field.js';
-				wp_enqueue_script('pdfp-source-field', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+				wp_enqueue_script('pdfp-source-field', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER, true);
 				wp_localize_script('pdfp-source-field', 'pdfpSource', array(
 					'cloudUrl' => admin_url('edit.php?post_type=' . self::POST_TYPE . '&page=fpdf-settings#tab=cloud-api'),
 					'i18n' => array(

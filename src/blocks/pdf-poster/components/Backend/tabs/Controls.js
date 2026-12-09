@@ -50,7 +50,7 @@ const Controls = ({ attributes, setAttributes }) => {
             )}
 
             <Notice status='premium' isIcon={true}>
-                {__('Unlock Reader Mode, thumbnail navigation with an auto-open sidebar, horizontal scrolling, a custom initial page and zoom level, a hidden right-side toolbar, and Adobe embed modes—available exclusively in Premium.', "pdf-poster")}
+                {__('PDF Poster Pro adds Reader Mode, thumbnail navigation with an auto-open sidebar, horizontal scrolling, a custom initial page and zoom level, a hidden right-side toolbar, and Adobe embed modes.', "pdf-poster")}
             </Notice>
         </PanelBody >
     )

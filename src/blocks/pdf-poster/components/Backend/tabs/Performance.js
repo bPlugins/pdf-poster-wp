@@ -19,7 +19,7 @@ const Performance = ({ attributes, setAttributes }) => {
             )}
 
             <Notice status='premium' isIcon={true}>
-                {__('Automatically load the latest version of a re-uploaded PDF, so visitors never see a cached copy—available exclusively in Premium.', "pdf-poster")}
+                {__('PDF Poster Pro adds automatic loading of the latest version of a re-uploaded PDF, so visitors never see a cached copy.', "pdf-poster")}
             </Notice>
         </PanelBody>
     )

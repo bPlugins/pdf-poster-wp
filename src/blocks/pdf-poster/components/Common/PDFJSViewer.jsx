@@ -1,8 +1,11 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
-const exampleFile = "http://localhost/freemius/wp-content/uploads/2022/02/temp.pdf";
 import "./../../style.scss";
 import isLazyLoadEnabled from "../../../../hooks/utils/lazyLoad";
 import { isGoogleViewerUrl, GOOGLE_VIEWER_SANDBOX } from "../../../../hooks/utils/safeFileUrl";
+
+/** Bundled sample PDF shown until a file is chosen; `pdfp.dir` is localized in the editor and on the front end. */
+const exampleFile = () =>
+  typeof pdfp !== "undefined" && pdfp?.dir ? `${pdfp.dir}assets/images/placeholder.pdf` : "";
 
 /** The URL the viewer will really request. */
 const extractFileParam = (url) => {
@@ -82,7 +85,7 @@ const describeBadResponse = (url, __, canDiagnose, probe) => {
 
 export const LOAD_AHEAD = "300px";
 
-function PDFJSViewer({ __, attributes, source = pdfp?.placeholder || exampleFile, className, isBackend = false, isSelected = false, onGViewError, forceLoad = false, deferUntilOpen = false }) {
+function PDFJSViewer({ __, attributes, source = pdfp?.placeholder || exampleFile(), className, isBackend = false, isSelected = false, onGViewError, forceLoad = false, deferUntilOpen = false }) {
   const { hrScroll, title, socialShare } = attributes;
   const { position } = (socialShare || {});
   const [isLoaded, setIsLoaded] = useState(false);

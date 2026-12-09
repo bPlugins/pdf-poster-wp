@@ -3,15 +3,24 @@ name: WordPress.org compliance
 # The checks live in .github/wporg-ci (copied from bpl-wporg-ci with its bin/install.sh; copy again to update).
 # Plugin settings: .github/wporg-ci.conf. Plugin rules and regression guards: .github/wporg-extra.sh.
 #
+# Git flow (when the repo has a DEVELOP_BRANCH; see "Branches and releases" in the bpl-wporg-ci README):
+#   feature/*, security/*, fix/*  -> develop   pull request: full checks
+#   release/X.Y.Z, hotfix/X.Y.Z   -> main      pull request: full checks + release checks
+#   tag vX.Y.Z on main                         full checks + release checks, then SVN; then merge main into develop
+#
 # A push to a feature branch checks the new code only: the source rules and lint on the lines it added or edited.
-# A full run checks the whole plugin: a pull request, a push to the default branch, a release tag (v*),
-# a manual run, and every Monday (a new WordPress version, library releases or dead links show up without a commit):
+# A full run checks the whole plugin: a pull request, a push to the default branch, a release/* or hotfix/*
+# branch, a release tag (v*), or a manual run (Actions > Run workflow). There is no scheduled run: start one by
+# hand to catch a new WordPress version, library releases or dead links between commits:
 #   source         source-check.sh on every file (guards, handlers, REST, option keys, trialware, remote files...)
 #   lint           php -l on the lowest and latest PHP, PHPCompatibilityWP, WordPress standards and ESLint (PR_LINT)
 #   build          the plugin's own build command, unzipped as wp.org sees it
 #   rules          wporg-check.sh + phpcs-check.sh on the build (hosts, libraries, readme, escaping, security sniffs)
 #   plugin check   WordPress Plugin Check, every check at every severity
 #   clean install  fresh WordPress (Playground) with WP_DEBUG on the lowest supported PHP, 8.3 and 8.4
+#   release        every pull request: git flow (which branch may merge where). A release (a v* tag, a release/*
+#                  or hotfix/* branch, or a changed Version) also: version bumped and the same everywhere, tag
+#                  free and newest, changelog entry, .pot regenerated
 
 on:
   push:
@@ -19,8 +28,6 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '17 3 * * 1'               # Mondays 03:17 UTC, on the default branch
 
 permissions:
   contents: read
@@ -33,11 +40,12 @@ env:
   NODE_VERSION: '20'
   INSTALL_COMMAND: npm ci --legacy-peer-deps   # react-dom 19 is a dependency, @wordpress/scripts 27 asks for react-dom 18 as a peer
   BUILD_COMMAND: npm run build         # must leave the release zip at ZIP_FILE
-  ZIP_FILE: zip/pdf-poster.zip         # relative to the plugin folder; default <slug>.zip
+  ZIP_FILE: pdf-poster.zip             # relative to the plugin folder; default <slug>.zip
   BPL_TOOLS_REF: d50071e4b306ee2ae7deacc85674fed62599daea  # 40-char commit of bPlugins/bpl-tools, only when src/ imports ../bpl-tools
   PLUGIN_CHECK_STRICT: 'true'          # warnings fail Plugin Check too
   CHECK_LINKS: 'true'                  # readme links that return 404 fail
   PR_LINT: all                         # pull requests: lint every line (all), or only the changed lines (changed)
+  DEVELOP_BRANCH: develop              # git flow's integration branch; the flow rules are off when it doesn't exist
   KIT: .github/wporg-ci
 
 jobs:
@@ -51,16 +59,25 @@ jobs:
       lint-matrix: ${{ steps.read.outputs.lint-matrix }}
       zip: ${{ steps.read.outputs.zip }}
       full: ${{ steps.read.outputs.full }}
+      release: ${{ steps.read.outputs.release }}
     steps:
+      # Full history: a release is spotted by comparing the Version with the base branch.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - id: read
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          TARGET: ${{ github.base_ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           test -f .github/wporg-ci.conf || { echo "::error::.github/wporg-ci.conf is missing"; exit 1; }
           . .github/wporg-ci.conf
@@ -77,6 +94,21 @@ jobs:
           # Full run: everything but a push to a feature branch.
           full=true
           if [ "$EVENT" = push ] && [ "$REF" != "refs/heads/$DEFAULT_BRANCH" ] && [[ "$REF" != refs/tags/v* ]]; then full=false; fi
+          # Release: a v* tag, a release/* or hotfix/* branch, or a Version that differs from the base.
+          # A push to a branch compares with where it left the default branch; a push to it, with the commit before.
+          args=()
+          if [ "$EVENT" = pull_request ]; then
+            args=(--base "$PR_BASE" --head-branch "$HEAD_BRANCH" --target "$TARGET")
+          elif [[ "$REF" == refs/tags/v* ]]; then
+            args=(--tag "$REF_NAME")
+          elif [ "$EVENT" = push ] && [ "$REF" = "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "$BEFORE" | grep -qE '^0*$' || args=(--base "$BEFORE")
+          elif [ "$EVENT" = push ]; then
+            args=(--head-branch "$REF_NAME")
+            mb=$(git merge-base HEAD "origin/$DEFAULT_BRANCH" 2>/dev/null) && args+=(--base "$mb")
+          fi
+          release=$(bash "$KIT/bin/release-check.sh" --config .github/wporg-ci.conf --detect ${args[@]+"${args[@]}"} . 2>/dev/null || echo false)
+          [ "$release" = true ] && full=true
           {
             echo "slug=$SLUG"
             echo "php-min=$php"
@@ -84,8 +116,47 @@ jobs:
             if [ "$php" = "8.4" ]; then echo "lint-matrix=[\"8.4\"]"; else echo "lint-matrix=[\"$php\",\"8.4\"]"; fi
             echo "zip=${ZIP_FILE:-$SLUG.zip}"
             echo "full=$full"
+            echo "release=$release"
           } >> "$GITHUB_OUTPUT"
-          echo "slug $SLUG, Requires PHP $php, clean install on $matrix, full run: $full"
+          echo "slug $SLUG, Requires PHP $php, clean install on $matrix, full run: $full, release: $release"
+
+  release:
+    name: Release checks (git flow, version, changelog, tag)
+    # Every pull request (git flow), and every release (version, tag, changelog).
+    if: github.event_name == 'pull_request' || needs.meta.outputs.release == 'true'
+    needs: meta
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: release-check.sh
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          TARGET: ${{ github.base_ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          args=()
+          if [ "$EVENT" = pull_request ]; then
+            args=(--base "$PR_BASE" --head-branch "$HEAD_BRANCH" --target "$TARGET")
+          elif [[ "$REF" == refs/tags/v* ]]; then
+            args=(--tag "$REF_NAME")
+          elif [ "$REF" = "refs/heads/$DEFAULT_BRANCH" ]; then
+            echo "$BEFORE" | grep -qE '^0*$' || args=(--base "$BEFORE")
+          else
+            args=(--head-branch "$REF_NAME")
+            mb=$(git merge-base HEAD "origin/$DEFAULT_BRANCH" 2>/dev/null) && args+=(--base "$mb")
+          fi
+          bash "$KIT/bin/release-check.sh" --config .github/wporg-ci.conf ${args[@]+"${args[@]}"} .
 
   source:
     name: Source rules (wp.org + security)

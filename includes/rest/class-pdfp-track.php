@@ -31,8 +31,48 @@ if (!class_exists('PDFPro\Rest\PDFP_Track')) {
         const MAX_SITE_REQUESTS_PER_MINUTE = 1200; // every visitor together
         const MAX_SEEN_PER_IP = 200;             // dedupe entries kept per IP
 
+        const PRUNE_HOOK = 'pdfp_stats_prune';
+
         public function register() {
             add_action('rest_api_init', array($this, 'register_routes'));
+            add_action('init', array($this, 'schedule_prune'));
+            add_action('admin_init', array(Utils::class, 'pdfp_migrate_keep_history'));
+            add_action(self::PRUNE_HOOK, array($this, 'prune_history'));
+        }
+
+        /**
+         * The free plugin clears earlier days once a day, unless the site keeps them for Pro.
+         * Deactivating this plugin (e.g. when PDF Poster Pro replaces it) clears the event.
+         */
+        public function schedule_prune() {
+            if (!wp_next_scheduled(self::PRUNE_HOOK)) {
+                wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::PRUNE_HOOK);
+            }
+        }
+
+        /**
+         * Delete rows from before today, when Settings > Analytics > Keep Earlier Days is off.
+         * A site that had history before this setting existed starts with it On
+         * (see pdfp_migrate_keep_history()).
+         */
+        public function prune_history() {
+            global $wpdb;
+
+            Utils::pdfp_migrate_keep_history();
+            if (Utils::pdfp_keep_history()) {
+                return;
+            }
+
+            $table = Utils::pdfp_stats_table();
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+                return;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->query(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $wpdb->prepare("DELETE FROM {$table} WHERE day < %s", current_time('Y-m-d'))
+            );
         }
 
         public function register_routes() {

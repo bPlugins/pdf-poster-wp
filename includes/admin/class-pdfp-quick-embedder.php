@@ -13,6 +13,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 	class PDFP_Quick_Embedder {
 
 		const OPTION = 'pdfp_quick_embedder';
+		// Legacy option name kept for existing sites (see PDFP_Settings::$option_prefix).
 		const STORE = 'fpdf_option';
 		const SLUG = 'pdfp-quick-embedder';
 		const PARENT = 'edit.php?post_type=pdfposter';
@@ -52,7 +53,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			add_filter('csf_' . self::STORE . '_save', array($this, 'keep_on_settings_save'));
 
 			add_action('admin_menu', array($this, 'place_menu'), 999);
-			add_action('admin_head', array($this, 'menu_icon_style'));
 			add_action('admin_enqueue_scripts', array($this, 'enqueue'));
 			add_action('admin_footer', array($this, 'render_modal'));
 		}
@@ -78,7 +78,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 				'show_search' => false,
 				'show_reset_all' => false,
 				'show_all_options' => false,
-				'footer_text' => 'Thank you for using PDF Poster',
+				'footer_text' => __('Thank you for using PDF Poster', 'pdf-poster'),
 			));
 
 			// One flat CSF section: generator, the free settings under subheadings, the Pro list.
@@ -150,8 +150,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 				return;
 			}
 
-			$mine[0] = self::menu_label($mine[0]);
-
 			$ordered = array();
 			$placed = false;
 			$last = -1;
@@ -182,19 +180,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			$submenu[self::PARENT] = $ordered;
 		}
 
-		/** Menu label: amber-to-pink gradient text, so the item stands out without an icon or motion. */
-		private static function menu_label($label) {
-			return '<span class="pdfp-qe-label">' . $label . '</span>';
-		}
-
-		public function menu_icon_style() {
-			echo '<style id="pdfp-qe-menu-icon">'
-				. '#adminmenu .pdfp-qe-label{font-weight:600;color:#ffc24d;white-space:nowrap;'
-				. 'background:linear-gradient(90deg,#ffc24d,#ff5d8f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}'
-				. '#adminmenu a:hover .pdfp-qe-label,#adminmenu .current .pdfp-qe-label{background-image:linear-gradient(90deg,#ffd27a,#ff7aa5)}'
-				. '</style>';
-		}
-
 		public function enqueue($hook) {
 			if (self::SCREEN !== $hook) {
 				return;
@@ -205,8 +190,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			$css = 'assets/admin/css/quick-embedder.css';
 			$js = 'assets/admin/js/quick-embedder.js';
 
-			wp_enqueue_style('pdfp-quick-embedder', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $css));
-			wp_enqueue_script('pdfp-quick-embedder', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER . '.' . (int) @filemtime(PDFPRO_PATH . $js), true);
+			wp_enqueue_style('pdfp-quick-embedder', PDFPRO_PLUGIN_DIR . $css, array(), PDFPRO_VER);
+			wp_enqueue_script('pdfp-quick-embedder', PDFPRO_PLUGIN_DIR . $js, array('jquery'), PDFPRO_VER, true);
 			wp_localize_script('pdfp-quick-embedder', 'pdfpQuickEmbed', array(
 				'videoUrl' => esc_url_raw((string) apply_filters('pdfp_quick_embedder_video_url', self::VIDEO_URL)),
 				'i18n' => array(

@@ -2,10 +2,13 @@
 # Files and directories to exclude from the WordPress.org distribution ZIP.
 # These are development-only files and must never be shipped in the plugin release.
 
-# Version control
+# Version control, CI and editor tooling
 .git
 .gitignore
 .gitattributes
+.github/
+.claude/
+.distignore
 
 # Node / JS build tooling
 node_modules/
@@ -20,9 +23,13 @@ bin/
 composer.phar
 composer.json
 composer.lock
+# Composer plugins that only run during composer install (they place Freemius in vendor/freemius)
+/vendor/composer/installers/
+/vendor/oomphinc/
 
 # Source (uncompiled) files — only /build is needed
 src/
+*.map
 
 # Backup / scratch files
 *.bak
@@ -31,8 +38,7 @@ src/
 todo.txt
 readme.md
 
-# Zip output directory
-zip/
+# Release zip (npm run zip writes it to the plugin root)
 pdf-poster.zip
 
 # IDE / OS files
@@ -40,6 +46,15 @@ pdf-poster.zip
 Thumbs.db
 .vscode/
 .idea/
+
+# Unused third-party files, deleted from the repo; listed so a re-copy of the
+# upstream libraries never ships them again.
+#  - PDF.js 3.7 for DearFlip: only loads when pdfVersion is "latest", which the plugin never sets
+#  - PDF.js viewer debugger styles: only loaded by debugger.mjs, which is not shipped
+#  - loading.pdf: referenced nowhere
+/assets/dflip/js/libs/pdfjs/latest/
+/assets/pdfjs-new/web/debugger.css
+/assets/images/loading.pdf
 
 # Brand / video assets (not plugin code)
 brand/

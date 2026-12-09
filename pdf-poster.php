@@ -10,8 +10,8 @@
  * License URI:         https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:         pdf-poster
  * Domain Path:         /languages
- * Requires at least:     5.0.3
- * Requires PHP:          7.1
+ * Requires at least:     6.3
+ * Requires PHP:          7.0
  */
 
 if (!defined('ABSPATH')) { exit; }
@@ -76,12 +76,25 @@ else {
     \PDFPro\PDFP_Init::register_services();
   }
 
-  function pdfp_get_p_option($array, $key = array(), $default = null) {
-    if (is_array($array) && array_key_exists($key, $array)) {
-      return $array[$key];
+  if (!function_exists('pdfp_get_p_option')) {
+    /**
+     * Kept for themes and snippets written against older versions; the plugin no longer uses it.
+     *
+     * @deprecated 2.7.3
+     */
+    function pdfp_get_p_option($array, $key = array(), $default = null) {
+      _deprecated_function(__FUNCTION__, '2.7.3');
+      if (is_array($array) && (is_int($key) || is_string($key)) && array_key_exists($key, $array)) {
+        return $array[$key];
+      }
+      return $default;
     }
-    return $default;
   }
+
+  // The nightly clean-up of earlier analytics days (Settings > Analytics) stops with the plugin.
+  register_deactivation_hook(__FILE__, function () {
+    wp_clear_scheduled_hook('pdfp_stats_prune');
+  });
 
   add_action('media_buttons', 'pdfp_my_media_button', 3);
   function pdfp_my_media_button() {

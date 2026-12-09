@@ -1,10 +1,11 @@
 ## What this changes
 
-<!-- One or two lines: what changed and why. Link the issue, or the wp.org review email it answers. -->
+<!-- One or two lines: what changed and why. Link the issue, or the wp.org review email it answers.
+     Feature, security and fix branches merge into develop. Only release/X.Y.Z and hotfix/X.Y.Z merge into main. -->
 
 ## WordPress.org checks
 
-The "WordPress.org checks" workflow runs on this pull request. A green run means no rule that a script can check found a problem. It does not mean the plugin meets every guideline: a person still has to read the diff for the items below. `G5` means guideline 5 of the [detailed plugin guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/).
+The "WordPress.org compliance" workflow runs on this pull request. A green run means no rule that a script can check found a problem. It does not mean the plugin meets every guideline: a person still has to read the diff for the items below. `G5` means guideline 5 of the [detailed plugin guidelines](https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/).
 
 - [ ] The workflow is green: build, rules, Plugin Check and clean install on every PHP version
 - [ ] Every warning in the run has been read. Each one is fixed, or is a false positive with the reason in a `wporg-ci-ignore` comment
@@ -24,9 +25,13 @@ Tick each item, or write N/A after it when the diff doesn't touch that area.
 - [ ] **Own code (G9):** no code is copied from another plugin unless its licence allows it and the readme credits it.
 - [ ] **Readme (Part 4):** every feature the readme describes is in the zip. Screenshots match their captions and the current UI.
 
-## Release (only when this PR bumps the version)
+## Release (only for release/X.Y.Z and hotfix/X.Y.Z into main)
 
-- [ ] The version matches in the plugin header, the version constant and `Stable tag`. The changelog has an entry for it.
-- [ ] After merging, push the tag `vX.Y.Z` and wait for its run to go green before you touch SVN
+The "Release checks" job checks the version, tag and changelog. Its run summary lists what is missing.
+
+- [ ] The branch is `release/X.Y.Z` (from develop) or `hotfix/X.Y.Z` (from main), and X.Y.Z is the new version
+- [ ] The readme's Source Code section names `vX.Y.Z`, and the `.pot` is regenerated
+- [ ] After merging: tag the merge commit `vX.Y.Z` on main, push the tag, and wait for its run to go green before you touch SVN
 - [ ] SVN (G14, G15): `svn status` is clean, then `svn cp trunk tags/X.Y.Z`. The commit message describes the change ("update" or "fixes" is not enough). The committer's account uses two-factor authentication.
 - [ ] After release, install the plugin from its WordPress.org page on a clean site with `WP_DEBUG` on
+- [ ] Merge main back into develop

@@ -1170,7 +1170,9 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 'social_share_pinterest' => $flag( 'social_share_pinterest' ),
                 'social_share_mailto'    => $flag( 'social_share_mailto' ),
                 'custom_class' => implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', isset( $s['custom_class'] ) ? (string) $s['custom_class'] : '' ) ) ) ),
-                'custom_css'   => isset( $s['custom_css'] ) ? (string) $s['custom_css'] : '',
+                // Checked for unfiltered_html when the page is saved (PDFP_Elementor::filter_custom_css).
+                // Elementor runs KSES over a lower-role user's save, which turns ">" into "&gt;": decode it back.
+                'custom_css'   => isset( $s['custom_css'] ) && is_string( $s['custom_css'] ) ? html_entity_decode( $s['custom_css'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '',
                 'progressive_loading' => $flag( 'progressive_loading' ),
                 'default_browser'     => $flag( 'default_browser' ),
             ];

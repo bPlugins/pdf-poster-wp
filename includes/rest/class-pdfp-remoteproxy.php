@@ -2,6 +2,7 @@
 
 namespace PDFPro\Rest;
 
+use PDFPro\Helper\PDFP_Functions as Utils;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -361,12 +362,13 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                 'stream' => true,
                 'filename' => $tmp,
                 'limit_response_size' => $max_bytes + 1,
+                'user-agent' => Utils::http_user_agent(),
             ));
 
             $reason = $this->inspect($result, $tmp, $max_bytes);
             if ('' !== $reason) {
-                @unlink($tmp);
-                @rmdir($dir);
+                wp_delete_file($tmp);
+                Utils::filesystem()->rmdir($dir);
                 return self::failure($reason);
             }
 
@@ -380,8 +382,10 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
             }
 
             $code = (int) wp_remote_retrieve_response_code($result);
-            $size = (int) @filesize($tmp);
-            $head = (string) @file_get_contents($tmp, false, null, 0, 1024);
+            $readable = is_file($tmp) && is_readable($tmp);
+            $size = $readable ? (int) filesize($tmp) : 0;
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the first 1 KB of a local temp file, to check the PDF signature.
+            $head = $readable ? (string) file_get_contents($tmp, false, null, 0, 1024) : '';
 
             if ($size > $max_bytes) {
                 return 'too_large';
@@ -405,16 +409,17 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         private function store($tmp, $dir, $name) {
             foreach (self::files(trailingslashit($dir) . '*.pdf') as $old) {
                 if (basename($old) !== $name) {
-                    @unlink($old);
+                    wp_delete_file($old);
                 }
             }
 
             $target = trailingslashit($dir) . $name;
-            if (!@rename($tmp, $target)) {
-                @unlink($tmp);
+            $fs = Utils::filesystem();
+            if (!$fs->move($tmp, $target, true)) {
+                wp_delete_file($tmp);
                 return new \WP_Error('pdfp_remote_unavailable', 'Could not store the file.', array('status' => 500, 'reason' => 'unavailable'));
             }
-            @chmod($target, 0644);
+            $fs->chmod($target, 0644);
 
             $this->sweep();
             $this->enforce_cap($dir);
@@ -523,9 +528,9 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
 
         private function purge($url) {
             foreach (self::files(trailingslashit($this->entry_dir($url)) . '*') as $file) {
-                @unlink($file);
+                wp_delete_file($file);
             }
-            @rmdir($this->entry_dir($url));
+            Utils::filesystem()->rmdir($this->entry_dir($url));
         }
 
         /** Drop copies nobody has refreshed in a week -- the embed was removed or changed. */
@@ -534,9 +539,9 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                 $files = self::files($dir . '/*.pdf');
                 if (empty($files) || (time() - filemtime($files[0])) > self::STALE_AFTER) {
                     foreach (self::files($dir . '/*') as $file) {
-                        @unlink($file);
+                        wp_delete_file($file);
                     }
-                    @rmdir($dir);
+                    Utils::filesystem()->rmdir($dir);
                 }
             }
         }
@@ -554,8 +559,8 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                 $size = 0;
                 $mtime = 0;
                 foreach (self::files($dir . '/*.pdf') as $file) {
-                    $size += (int) @filesize($file);
-                    $mtime = max($mtime, (int) @filemtime($file));
+                    $size += (int) filesize($file);
+                    $mtime = max($mtime, (int) filemtime($file));
                 }
                 $total += $size;
                 $entries[] = array('dir' => $dir, 'size' => $size, 'mtime' => $mtime);
@@ -575,9 +580,9 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                     continue;
                 }
                 foreach (self::files($entry['dir'] . '/*') as $file) {
-                    @unlink($file);
+                    wp_delete_file($file);
                 }
-                @rmdir($entry['dir']);
+                Utils::filesystem()->rmdir($entry['dir']);
                 $total -= $entry['size'];
             }
         }
@@ -585,7 +590,7 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         private function protect_root() {
             $index = trailingslashit($this->root_dir()) . 'index.php';
             if (!file_exists($index)) {
-                @file_put_contents($index, "<?php\n// Silence is golden.\n");
+                Utils::filesystem()->put_contents($index, "<?php\n// Silence is golden.\n", FS_CHMOD_FILE);
             }
         }
 

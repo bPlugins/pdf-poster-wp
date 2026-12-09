@@ -22,7 +22,7 @@ import Ads from "./tabs/Ads";
 import Analytics from "./tabs/Analytics";
 import ProtectContent from "./tabs/ProtectContent";
 import Watermark from "./tabs/Watermark";
-import { AdvertiseCard } from "../../../../../../bpl-tools/ProControls";
+import ProCard from "./ProCard";
 
 const Settings = (props) => {
   // eslint-disable-next-line no-unused-vars
@@ -97,7 +97,7 @@ const Settings = (props) => {
         <Analytics {...panelProps} />
         <Ads {...panelProps} />
         <Additional {...panelProps} />
-        <AdvertiseCard planLink={PRICING_URL} />
+        <ProCard planLink={PRICING_URL} />
 
 
       </InspectorControls>

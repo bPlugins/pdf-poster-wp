@@ -20,51 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-document.addEventListener("adobe_dc_view_sdk.ready", function () {
-  const documents = document.querySelectorAll(".pdfp-adobe-viewer");
-  documents.forEach((doc) => {
-    let url = doc?.href || doc?.dataset?.href;
-    const divId = doc?.dataset?.id || doc?.parentElement?.id;
-    const protect = true;
-    const option = JSON.parse(doc?.dataset?.options, "{}");
-    const clientId = PDFP.scramble("decode", pdfp.adobeClientKey);
-    const parentElement = doc.parentElement;
-    window.parentElement = parentElement;
-    window.doc = doc;
-    if (divId && url) {
-      if (protect) {
-        url = PDFP.scramble("decode", doc?.href || doc?.dataset?.href);
-      }
-
-      const protectedOption = {
-        showPrintPDF: false,
-        showDownloadPDF: false,
-        showAnnotationTools: false,
-        embedMode: option.embedMode,
-      };
-
-      if (doc?.tagName === "BUTTON") {
-        doc.addEventListener("click", () => {
-          renderPDF(protect ? protectedOption : option);
-        });
-      } else {
-        renderPDF(protect ? protectedOption : option);
-      }
-
-      function renderPDF(option) {
-        var adobeDCView = new AdobeDC.View({ clientId, divId });
-        adobeDCView.previewFile(
-          {
-            content: { location: { url } },
-            metaData: { fileName: " " },
-          },
-          { ...option, enableLinearization: true }
-        );
-      }
-    }
-  });
-});
-
 class PDFP {
   static setup = async (wrapperr) => {
     const getDetectorData = this.getDetectorData(wrapperr);
@@ -152,41 +107,6 @@ class PDFP {
       frame,
     };
   };
-
-  static scramble(task = "encode", data = "") {
-    const originalKey = "abcdefghijklmnopqrstuvwxyz1234567890";
-    const key = "z1ntg4ihmwj5cr09byx8spl7ak6vo2q3eduf";
-    let resultData = "";
-    if (task == "encode") {
-      if (data != "") {
-        const length = data.length;
-        for (let i = 0; i < length; i++) {
-          const position = originalKey.indexOf(data[i]);
-          if (position !== -1) {
-            resultData += key[position];
-          } else {
-            resultData += data[i];
-          }
-        }
-      }
-    }
-
-    if (task == "decode") {
-      if (data != "") {
-        const length = data.length;
-        for (let i = 0; i < length; i++) {
-          const currentChar = data[i];
-          const position = key.indexOf(currentChar);
-          if (position !== -1) {
-            resultData += originalKey[position];
-          } else {
-            resultData += currentChar;
-          }
-        }
-      }
-    }
-    return resultData;
-  }
 
   static isiOSDevice() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;

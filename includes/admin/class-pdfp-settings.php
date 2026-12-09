@@ -9,6 +9,10 @@ if (! defined('ABSPATH')) exit;
 if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 	class PDFP_Settings {
 
+	/*
+	 * Legacy, unprefixed name kept on purpose: every existing site stores its PDF Poster settings
+	 * under 'fpdf_option'. Renaming it would reset all settings on update, so it stays.
+	 */
 	private $option_prefix = 'fpdf_option';
 	public function register() {
 		add_action('init', array($this, 'init'), 0);
@@ -25,7 +29,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 				'menu_parent' => 'edit.php?post_type=pdfposter',
 				'theme' => 'light',
 				'show_bar_menu' => false,
-				'footer_text' => 'Thank you for using PDF Poster',
+				'footer_text' => __('Thank you for using PDF Poster', 'pdf-poster'),
 			));
 			
 
@@ -115,11 +119,12 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 						. '</p></div></div>',
 				),
 				array(
-					'type' => 'content',
-					'content' => '<div class="pdfp-docs-notice"><div class="pdfp-docs-notice-content"><h4>'
-						. esc_html__('Today, and everything before it', 'pdf-poster') . '</h4><p>'
-						. esc_html__('This plugin shows you today\'s views and downloads. Earlier days are still recorded, in your own database and nowhere else, so upgrading to Pro reads back the history this site has already built -- totals, trends, your best-performing documents and a report you can export. There is nothing to import and no data leaves your server.', 'pdf-poster')
-						. '</p></div></div>',
+					'id' => 'pdfp_keep_history',
+					'type' => 'switcher',
+					'title' => __('Keep Earlier Days for PDF Poster Pro', 'pdf-poster'),
+					'default' => false,
+					'desc' => __('Off: keeps today’s data only and clears past days nightly. On: saves history locally for PDF Poster Pro (nothing is sent externally). Turning this off deletes saved history.', 'pdf-poster'),
+					'dependency' => array('pdfp_tracking_enable', '==', '1'),
 				),
 			)
 		));

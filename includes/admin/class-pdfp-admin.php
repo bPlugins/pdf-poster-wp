@@ -59,7 +59,7 @@ if (!class_exists('PDFPro\Admin\PDFP_AdminLoader')) {
 			add_submenu_page(
 				'edit.php?post_type=pdfposter',
 				__('Demo and Help', 'pdf-poster'),
-				'<span style="color: #f18500;">' . __('Demo and Help', 'pdf-poster') . '</span>',
+				__('Demo and Help', 'pdf-poster'),
 				'edit_others_posts',
 				'pdf-poster',
 				[$this, 'dashboardPage'],

@@ -57,10 +57,10 @@ if (!class_exists('PDFPro\Base\PDFP_CustomCss')) {
                 return $data;
             }
 
+            // No text check on the attribute key: JSON lets it be written escaped (e.g. "CSS"),
+            // which parse_blocks() then decodes to "CSS". Only the parsed attributes can be trusted.
+            // The block name check above is safe: the block delimiter must spell "wp:pdfp/pdfposter" literally.
             $content = wp_unslash($data['post_content']);
-            if (false === strpos($content, '"CSS"')) {
-                return $data;
-            }
 
             // CSS that was already saved on this post stays; only new or changed CSS is removed.
             $allowed = array();

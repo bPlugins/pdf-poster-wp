@@ -45,8 +45,7 @@ export const dashboardInfo = (info) => {
         adminUrl,
         displayOurPlugins: true,
         media: {
-            logo: `https://ps.w.org/${slug}/assets/icon-128x128.png`,
-            banner: `https://ps.w.org/${slug}/assets/banner-772x250.png`,
+            logo: `${pluginUrl}assets/admin/img/pdf-poster-icon.svg`,
             thumbnail: overviewImage,
         },
         pages: {
@@ -264,7 +263,7 @@ export const welcomeInfo = (adminUrl) => ({
                 '<strong>New:</strong> Every embed is counted, not only saved PDF Posters. A block placed directly on a page and `[pdf_embed url="..."]` each get their own figures, and the report links through to the page they sit on.',
                 '<strong>New:</strong> A view is recorded once the viewer has genuinely been on screen — not on every page load — and once per visitor per 30 minutes. Downloads and prints are counted however the reader triggers them.',
                 '<strong>New:</strong> Private by default. No IP address is stored, no cookie is set, and this release keeps daily totals only — in your own database, never sent anywhere.',
-                '<strong>New:</strong> Nothing to import if you upgrade later — every day is recorded from the start, so Pro reads back the history your site has already built.',
+                '<strong>New:</strong> PDF Poster Pro adds analytics history from the day you install it.',
                 '<strong>New:</strong> Popup (lightbox) viewer, a text watermark with three ready-made themes, per-block Class and CSS, a site-wide Custom CSS box and the Preset defaults screen are all free in this release.',
                 '<strong>New:</strong> WPBakery Page Builder — *PDF Poster* and *PDF Embed (by URL)* are now native builder elements, and both draw live in the frontend editor instead of sitting on “Loading Viewer…”. Any builder that previews over AJAX now loads the viewer first time, with no refresh.',
                 '<strong>Update:</strong> The shortcode columns on the PDF Posters list now show the shortcode itself in a click-to-copy chip, instead of a button whose label hid the value it copied.',

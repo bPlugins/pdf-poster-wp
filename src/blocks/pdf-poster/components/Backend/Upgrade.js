@@ -1,4 +1,5 @@
-import { Button, PanelBody, PanelRow, Flex, FlexItem } from "@wordpress/components";
+import { PanelBody, Flex, FlexItem } from "@wordpress/components";
+import { __ } from "@wordpress/i18n";
 import { PRICING_URL } from "../../utils";
 
 const Upgrade = () => {
@@ -6,9 +7,9 @@ const Upgrade = () => {
         <PanelBody>
             <Flex flex>
                 <FlexItem className="pdfp-upgrade-panel">
-                    <h2>Upgrade to Pro</h2>
-                    <p>Upgrade to PDF Poster Pro to unlock all the features of PDF Poster.</p>
-                    <a className="button button-primary" href={PRICING_URL} style={{ background: '#e47b00' }} target="_blank" rel="noopener noreferrer">Upgrade to Pro</a>
+                    <h2>{__("PDF Poster Pro", "pdf-poster")}</h2>
+                    <p>{__("PDF Poster Pro adds more viewers, reading controls, cover design, content protection and analytics history.", "pdf-poster")}</p>
+                    <a className="button button-primary" href={PRICING_URL} style={{ background: '#e47b00' }} target="_blank" rel="noopener noreferrer">{__("See what PDF Poster Pro adds", "pdf-poster")}</a>
                 </FlexItem>
             </Flex>
         </PanelBody>

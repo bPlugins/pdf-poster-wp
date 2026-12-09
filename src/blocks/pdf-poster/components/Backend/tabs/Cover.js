@@ -116,7 +116,7 @@ const Cover = ({ attributes, setAttributes }) => {
             </div>
 
             <Notice status='premium' isIcon={true}>
-                {__('Unlock cover design: style every cover at once or one block at a time — background, box height, image fit, width, corners and shadow, plus the Open button\'s position, colors, hover colors, font size, radius and padding. Choose which page becomes the cover, the image size, and WebP covers—available exclusively in Premium.', 'pdf-poster')}
+                {__('PDF Poster Pro adds cover design: style every cover at once or one block at a time — background, box height, image fit, width, corners and shadow, plus the Open button\'s position, colors, hover colors, font size, radius and padding. Choose which page becomes the cover, the image size, and WebP covers.', 'pdf-poster')}
             </Notice>
         </PanelBody>
     );
