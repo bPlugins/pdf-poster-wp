@@ -20,8 +20,9 @@ babel.config.js
 bin/
 
 # PHP package manager
+# composer.json is shipped on purpose: vendor/ uses Composer's autoloader, and WordPress.org asks for the
+# file so others can review and rebuild it (Common issues: "Using composer but no composer.json file").
 composer.phar
-composer.json
 composer.lock
 # Composer plugins that only run during composer install (they place Freemius in vendor/freemius)
 /vendor/composer/installers/

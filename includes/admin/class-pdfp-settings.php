@@ -137,7 +137,7 @@ if ( ! class_exists( 'PDFPro\Admin\PDFP_Settings' ) ) {
 			'fields' => array(
 				array(
 					'id' => 'custom_css',
-					'type' => 'code_editor',
+					'type' => 'pdfp_code_editor',
 					'title' => __('Custom CSS', 'pdf-poster'),
 					'desc' => __('Add your custom CSS here to override the viewer styles. It is loaded on every page of your site, after the plugin stylesheet.', 'pdf-poster'),
 					'settings' => array('mode' => 'css')

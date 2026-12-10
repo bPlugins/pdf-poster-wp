@@ -175,6 +175,17 @@ export const welcomeInfo = (adminUrl) => ({
     ],
     changelogs: [
         {
+            version: '2.7.3 - 10 Dec 2026',
+            type: 'update',
+            list: [
+                '<strong>Security:</strong> Hardened permission and nonce checks on REST, AJAX and settings saves.',
+                '<strong>Security:</strong> Unpublished PDF Posters are no longer shown to visitors.',
+                '<strong>Security:</strong> View counting is validated and rate-limited.',
+                '<strong>New:</strong> Optional setting (Settings › Analytics, off by default) to keep earlier days\' view data in your own database for the separate PDF Poster Pro plugin; sites that already have this data keep it.',
+                '<strong>Update:</strong> Custom CSS uses the WordPress code editor; no assets load from external CDNs.'
+            ]
+        },
+        {
             version: '2.7.2 - 5 Dec 2026',
             type: 'fixed',
             list: [

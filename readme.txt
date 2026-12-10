@@ -4,7 +4,7 @@ Tags: embed pdf, pdf, pdf embedder, pdf plugin, pdf viewer
 Donate link: https://www.buymeacoffee.com/abuhayat/
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 2.7.2
+Stable tag: 2.7.3
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -179,7 +179,6 @@ PDF Poster connects to the services below only in the situations described. Noth
 * **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
 * **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
 * **Google Docs Viewer (docs.google.com).** If a PDF from another website can't be opened in the built-in viewer, or you chose the browser's own viewer and the visitor uses Microsoft Edge, the PDF is shown through Google Docs Viewer. The visitor's browser sends the PDF's address and their IP address to Google. [Terms](https://policies.google.com/terms), [Privacy](https://policies.google.com/privacy).
-* **jsDelivr CDN (cdn.jsdelivr.net).** On PDF Poster's settings and edit screens in wp-admin, the settings framework loads Font Awesome icons, and the Custom CSS fields load the CodeMirror editor, from jsDelivr. Your browser's IP address reaches jsDelivr. [Terms](https://www.jsdelivr.com/terms), [Privacy](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 * **WordPress.org (ps.w.org, api.wordpress.org).** The Our Plugins page under PDF Poster lists bPlugins' plugins from api.wordpress.org and shows their icons from ps.w.org. Your browser's IP address reaches WordPress.org. [Privacy](https://wordpress.org/about/privacy/).
 * **YouTube (youtube.com).** Tutorial videos on the PDF Poster dashboard and the Quick Embedder page load from YouTube when you play them. [Terms](https://www.youtube.com/t/terms), [Privacy](https://policies.google.com/privacy).
 * **Adobe (acrobatservices.adobe.com).** A Pro template preview links to Adobe's site, where you can get a free Adobe PDF Embed API key. Nothing is sent unless you click it. [Terms](https://www.adobe.com/legal/terms.html), [Privacy](https://www.adobe.com/privacy.html).
@@ -281,18 +280,19 @@ To build it yourself:
 
 == Changelog ==
 
-= 2.7.3 =
-* Security: Draft, pending, scheduled, private and password-protected PDF Posters no longer show to visitors through [pdf], [raw_pdf], the Elementor widget or the selector block. Editors still see them, with a note.
-* Security: View and download counting only accepts published PDF Posters and PDFs this site shows, and is rate-limited per IP address.
-* Security: PDFs from other websites are loaded through your site only from Settings › Performance › Allowed Remote PDF Sites. Sites your posts already use were added automatically.
-* Security: Stricter permission and nonce checks on the plugin's REST and AJAX requests.
-* Security: Only Administrators and Editors can add or change custom CSS on a block or PDF Poster. CSS already saved keeps working.
-* New: Settings › Analytics › Keep Earlier Days for PDF Poster Pro. Off: the free plugin keeps today's figures only. Sites that already have earlier days start with it On, so nothing is deleted when you update.
-* Update: The free watermark offers its three text themes: Confidential, Draft Stamp and Sample Wash.
-* Update: Quick Embedder's "Customize one PDF" lists only the options the free [pdf_embed] shortcode supports.
-* Update: The readme lists every external service the plugin uses, with terms and privacy links.
-* Update: The PDF Poster Selector block is now named pdfp/selector. Existing blocks are converted automatically and keep working.
-* Removed: The Black Friday banner, sale page and Plugins-screen link.
+= 2.7.3 - 10 Dec 2026 =
+* Security: Hardened permission and nonce checks on REST, AJAX and settings saves.
+* Security: Unpublished PDF Posters are no longer shown to visitors.
+* Security: View counting is validated and rate-limited.
+* Security: Remote PDFs load only from allowed sites.
+* Security: Custom CSS is limited to Administrators and Editors.
+* New: Optional setting (Settings › Analytics, off by default) to keep earlier days' view data in your own database for the separate PDF Poster Pro plugin; sites that already have this data keep it.
+* Update: Custom CSS uses the WordPress code editor; no assets load from external CDNs.
+* Update: Selector block renamed to pdfp/selector; existing blocks migrate automatically.
+* Update: Watermark themes and Quick Embedder options refined.
+* Update: Readme documents every external service.
+* Removed: Seasonal promotion and unused import/export code.
+* Dev: Bundled Codestar Framework 2.3.1 Premium (GPLv2) and composer.json.
 
 = 2.7.2 - 5 Dec 2026 =
 * Fix: The popup (lightbox) viewer opens again.
@@ -575,4 +575,4 @@ To build it yourself:
 == Upgrade Notice ==
 
 = 2.7.3 =
-Security update: unpublished PDF Posters stay hidden from visitors, view counting only accepts real documents, remote PDFs load only from allowed sites, and admin requests are checked more strictly. Recommended for everyone.
+Security release: hardened permission checks, hides unpublished PDF Posters and removes external CDN assets. Update recommended.

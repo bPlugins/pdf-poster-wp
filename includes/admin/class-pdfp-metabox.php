@@ -639,7 +639,7 @@ if (!class_exists('PDFPro\Admin\PDFP_MetaBox')) {
 					\PDFPro\Base\PDFP_CustomCss::can_edit_css() ? array(
 						'id' => 'custom_css',
 						'title' => __('Custom CSS', 'pdf-poster'),
-						'type' => 'code_editor',
+						'type' => 'pdfp_code_editor',
 						'settings' => array('mode' => 'css'),
 						'desc' => __('CSS for this poster only. Loaded wherever this poster is embedded, on top of the site-wide Custom CSS in Settings.', 'pdf-poster'),
 						'default' => '',

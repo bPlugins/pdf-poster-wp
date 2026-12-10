@@ -551,11 +551,6 @@
       var trigger = e.target.closest("[data-pdfp-templates]");
       if (!trigger) return;
       e.preventDefault();
-      var welcome = document.getElementById("pdfp-welcome");
-      if (welcome && !welcome.hidden) {
-        var x = welcome.querySelector(".pdfp-welcome__close");
-        if (x) x.click();
-      }
       open(trigger);
     });
 

@@ -39,6 +39,11 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return (bool) apply_filters('pdfp_templates_enabled', true) && PDFP_SettingsTransfer::can_create() && file_exists(PDFPRO_PATH . self::BUNDLE);
 		}
 
+		/** How many templates the bundle holds (free and Pro), for "Browse N templates". */
+		public static function count() {
+			return count(self::bundle()['templates']);
+		}
+
 		/** The PDF Poster screens the popup is offered on: the list, Add New, Edit and every PDF Poster submenu page. */
 		private function on_our_screen() {
 			$screen = function_exists('get_current_screen') ? get_current_screen() : null;
