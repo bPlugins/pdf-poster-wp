@@ -174,7 +174,7 @@ https://youtube.com/watch?v=419cCdIRf3g
 
 PDF Poster connects to the services below only in the situations described. Nothing is sent in the background, and no service gets your site's content.
 
-* **PDF Poster template site (templates.bplugins.com), by bPlugins.** When the Templates popup opens, template thumbnails load in your browser from this site. It opens when you click Templates, and when you click Add New PDF until you tick “Don’t show this when I click Add New PDF” in the popup. Previewing or importing a template makes your server download that template's sample PDF and images. If a sample PDF can't be copied to your site, visitors load it from this site. Your browser's or server's IP address and the requested file name reach bPlugins; the thumbnails and your server's downloads do not send your site's address. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **PDF Poster template site (templates.bplugins.com), by bPlugins.** The template list and its thumbnails ship with the plugin, so opening the Templates popup contacts no one. Only when you preview or import a template does your server download that template's sample PDF and images from this site. If a sample PDF can't be copied to your site, visitors load it from this site. Your server's IP address and the requested file name reach bPlugins; your site's address is not sent. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
 * **bPlugins product API (api.bplugins.com).** Opening the Pricing or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
 * **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
 * **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
@@ -291,8 +291,8 @@ To build it yourself:
 * Update: Selector block renamed to pdfp/selector; existing blocks migrate automatically.
 * Update: Watermark themes and Quick Embedder options refined.
 * Update: Readme documents every external service.
+* Update: Pro-only viewer options (thumbnails, fullscreen in a new tab, auto-open sidebar, actions position) are no longer included in the free plugin.
 * Removed: Seasonal promotion and unused import/export code.
-* Dev: Bundled Codestar Framework 2.3.1 Premium (GPLv2) and composer.json.
 
 = 2.7.2 - 5 Dec 2026 =
 * Fix: The popup (lightbox) viewer opens again.

@@ -45,7 +45,25 @@ else {
   }
   
 
-  if (!function_exists('pdfp_fs')) { 
+  if (!function_exists('pdfp_fs_pricing_url')) {
+    /** The plugin's own Pricing tab, used for every Freemius upgrade and checkout link. */
+    function pdfp_fs_pricing_url() {
+      return admin_url('edit.php?post_type=pdfposter&page=pdf-poster#/pricing');
+    }
+  }
+
+  if (!function_exists('pdfp_fs_upgrade_same_tab')) {
+    /**
+     * Freemius opens every custom-URL submenu item in a new tab. The Upgrade item now leads to this plugin's
+     * own Pricing tab, so open it in the same tab, as the old Upgrade page did. Runs on DOM ready, after
+     * Freemius's footer script has set the target.
+     */
+    function pdfp_fs_upgrade_same_tab() {
+      wp_add_inline_script('common', 'jQuery(function($){$(".fs-submenu-item.pdf-poster.pricing").parent().removeAttr("target rel");});');
+    }
+  }
+
+  if (!function_exists('pdfp_fs')) {
     function pdfp_fs()  {
       global $pdfp_fs;
       
@@ -61,7 +79,7 @@ else {
             'slug' => 'edit.php?post_type=pdfposter',
             'first-path' => 'edit.php?post_type=pdfposter&page=pdf-poster#/welcome',
             'support' => false,
-            'contact' => false, 
+            'contact' => false,
           ),
         ));
       }
@@ -70,6 +88,13 @@ else {
     }
 
     pdfp_fs();
+
+    // Freemius's own pricing page loads Google Analytics. Point its "Upgrade" submenu, the Plugins-screen
+    // "Upgrade" link and its checkout links at the plugin's Pricing tab instead; with a custom URL Freemius
+    // adds the submenu as a plain link and never registers its own pricing page.
+    pdfp_fs()->add_filter('pricing_url', 'pdfp_fs_pricing_url');
+    pdfp_fs()->add_filter('checkout_url', 'pdfp_fs_pricing_url');
+    add_action('admin_enqueue_scripts', 'pdfp_fs_upgrade_same_tab');
     do_action('pdfp_fs_loaded');
   }
 

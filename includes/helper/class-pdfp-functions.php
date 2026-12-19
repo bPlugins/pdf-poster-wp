@@ -254,8 +254,6 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 'downloadButtonText' => $meta('download_btn_text', 'Download File'),
                 'fullscreenButton' => $meta('view_fullscreen_btn', '1', true),
                 'fullscreenButtonText' => $meta('fullscreen_btn_text', 'View Fullscreen'),
-                'newWindow' => $meta('new_window', false, true),
-                'actionsPosition' => $meta('actions_position', 'top'),
                 'protect' => $meta('protect', false, true),
                 'keyboardNav' => $meta('keyboard_nav', false, true),
                 'rtlMode' => $meta('rtl_mode', 'off'),
@@ -664,16 +662,11 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
                 require_once ABSPATH . 'wp-admin/includes/file.php';
                 require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
                 require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+                // Core's direct class with its own default permissions, so the plugin never defines core's
+                // FS_CHMOD_* constants.
+                require_once PDFPRO_PATH . 'includes/helper/class-pdfp-filesystem.php';
 
-                // The same defaults WP_Filesystem() sets; the direct class uses them for new files and folders.
-                if (!defined('FS_CHMOD_DIR')) {
-                    define('FS_CHMOD_DIR', (fileperms(ABSPATH) & 0777 | 0755));
-                }
-                if (!defined('FS_CHMOD_FILE')) {
-                    define('FS_CHMOD_FILE', (fileperms(ABSPATH . 'index.php') & 0777 | 0644));
-                }
-
-                $fs = new \WP_Filesystem_Direct(null);
+                $fs = new PDFP_Filesystem(null);
             }
 
             return $fs;
@@ -801,17 +794,17 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             $table = self::pdfp_stats_table();
             $doc = self::pdfp_is_doc_key($doc_key) ? $doc_key : '';
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $day = $doc
-                ? $wpdb->get_var(
-                    $wpdb->prepare(
-                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                        "SELECT MIN(day) FROM {$table} WHERE doc_id = %s",
-                        $doc
-                    )
-                )
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                : $wpdb->get_var("SELECT MIN(day) FROM {$table}");
+            if ($doc) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin's own stats table, live counters.
+                $day = $wpdb->get_var(
+                    $wpdb->prepare('SELECT MIN(day) FROM %i WHERE doc_id = %s', $table, $doc)
+                );
+            } else {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin's own stats table, live counters.
+                $day = $wpdb->get_var(
+                    $wpdb->prepare('SELECT MIN(day) FROM %i', $table)
+                );
+            }
 
             return $day ? $day : null;
         }

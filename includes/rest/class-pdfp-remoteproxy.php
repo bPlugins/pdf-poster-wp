@@ -590,7 +590,7 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         private function protect_root() {
             $index = trailingslashit($this->root_dir()) . 'index.php';
             if (!file_exists($index)) {
-                Utils::filesystem()->put_contents($index, "<?php\n// Silence is golden.\n", FS_CHMOD_FILE);
+                Utils::filesystem()->put_contents($index, "<?php\n// Silence is golden.\n");
             }
         }
 

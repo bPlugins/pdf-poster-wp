@@ -221,8 +221,10 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 
 		public function notice()
 		{
-			if (!isset($_GET['pdfp_imported']) || 'pdfposter' !== get_post_type(absint($_GET['post'] ?? 0)))
-				return; // phpcs:ignore WordPress.Security.NonceVerification
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag from our own redirect; no data is changed.
+			if (!isset($_GET['pdfp_imported']) || 'pdfposter' !== get_post_type(absint($_GET['post'] ?? 0))) {
+				return;
+			}
 			$text = __('Imported successfully. Review it and press Save to publish.', 'pdf-poster');
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($text) . '</p></div>';
 		}

@@ -17,6 +17,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		const PREVIEW_NONCE = 'pdfp_template_preview';
 		const SKIP_ON_NEW_META = 'pdfp_templates_skip_on_new';
 		const BUNDLE = 'assets/templates/templates.json';
+		const THUMBS = 'assets/templates/thumbs/';
 
 		public function register() {
 			add_action('template_redirect', array($this, 'maybe_render_preview'));
@@ -185,10 +186,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			<?php
 		}
 
-		private static function allowed() {
-			return check_ajax_referer(self::NONCE, 'nonce', false) && self::enabled();
-		}
-
 		/** Load the bundled templates once per request. */
 		private static function bundle() {
 			static $bundle = null;
@@ -225,7 +222,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** The catalog for the popup: everything but the designs, thumbnails as URLs. */
 		public function ajax_list() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(array('message' => __('You are not allowed to do this.', 'pdf-poster')), 403);
 			}
 
@@ -248,7 +245,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 					'desc' => (string) ($t['desc'] ?? ''),
 					'plan' => 'pro' === ($t['plan'] ?? '') ? 'pro' : 'free',
 					'adobe' => 'adobe' === ($t['design']['settings']['viewer'] ?? ''),
-					'thumb' => preg_match('#^https?://#i', $thumb) ? esc_url_raw($thumb) : '',
+					'thumb' => self::local_thumb($thumb),
 					'terms' => (string) ($t['terms'] ?? ''),
 					'demo' => 'pro' === ($t['plan'] ?? '') ? esc_url_raw(self::demo_url($t)) : '',
 				);
@@ -262,6 +259,19 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				'categories' => $bundle['categories'],
 				'templates' => $list,
 			));
+		}
+
+		/**
+		 * The bundled copy of a catalog thumbnail ('' when the plugin has none).
+		 * Thumbnails ship in assets/templates/thumbs/ under the file name they have on the template site, so
+		 * opening the popup (or any PDF Poster screen) never asks another server for an image.
+		 */
+		private static function local_thumb($url) {
+			$name = sanitize_file_name(basename((string) wp_parse_url((string) $url, PHP_URL_PATH)));
+			if ('' === $name || !file_exists(PDFPRO_PATH . self::THUMBS . $name)) {
+				return '';
+			}
+			return PDFPRO_PLUGIN_DIR . self::THUMBS . rawurlencode($name);
 		}
 
 		/** Is $url a file on the template site? */
@@ -399,7 +409,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			// image type, and only then give it its name in uploads.
 			$fs = Utils::filesystem();
 			$tmp = wp_tempnam($name);
-			if (!$tmp || !$fs->put_contents($tmp, $body, FS_CHMOD_FILE)) {
+			if (!$tmp || !$fs->put_contents($tmp, $body)) {
 				wp_delete_file($tmp);
 				return $fail();
 			}
@@ -504,7 +514,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** The preview of a Pro template on the free plugin: its cover, a live demo and pricing. */
 		private static function pro_card($thumb, $title, $demo_url = '') {
-			$cover = self::preview_image($thumb);
+			$cover = self::local_thumb($thumb);
 			ob_start();
 			?>
 			<div class="pdfp-template-adobe pdfp-template-pro">
@@ -532,10 +542,9 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** Pre-fetch a template's sample PDF on hover so the preview is ready. */
 		public function ajax_skip_on_new() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(null, 403);
 			}
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in self::allowed() above.
 			$skip = isset($_POST['skip']) && !in_array(sanitize_key(wp_unslash($_POST['skip'])), array('', '0'), true);
 			if ($skip) {
 				update_user_meta(get_current_user_id(), self::SKIP_ON_NEW_META, '1');
@@ -546,7 +555,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		public function ajax_warm() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(null, 403);
 			}
 			$id = isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : '';
@@ -556,7 +565,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		public function ajax_import() {
-			if (!self::allowed()) {
+			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(array('message' => __('You are not allowed to do this.', 'pdf-poster')), 403);
 			}
 

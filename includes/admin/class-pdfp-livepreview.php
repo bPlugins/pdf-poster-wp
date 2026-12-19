@@ -208,7 +208,10 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
             $GLOBALS['post'] = get_post($post_id); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
             setup_postdata($GLOBALS['post']);
 
-            $html = self::render_document($post_id);
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+            $title = isset($_POST['post_title']) ? sanitize_text_field(wp_unslash($_POST['post_title'])) : null;
+
+            $html = self::render_document($post_id, $title);
 
             remove_filter('get_post_metadata', $shim, 10);
 
@@ -248,7 +251,7 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
         }
 
         /** Map metabox values to block attributes for the preview. */
-        private static function render_document($post_id) {
+        private static function render_document($post_id, $title = null) {
             $block = Utils::generate_pdf_poster_block($post_id);
 
             $is_gallery = ($block['attrs']['flipbookSourceType'] ?? 'pdf') === 'images';
@@ -258,9 +261,8 @@ if (!class_exists('PDFPro\Admin\PDFP_LivePreview')) {
                     . '</div>';
             }
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in the caller.
-            if (isset($_POST['post_title'])) {
-                $block['attrs']['title'] = sanitize_text_field(wp_unslash($_POST['post_title']));
+            if (null !== $title) {
+                $block['attrs']['title'] = $title;
             }
 
             $block['attrs']['trackingEnabled'] = false;

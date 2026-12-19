@@ -100,12 +100,16 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
 
             $table = Utils::pdfp_stats_table();
 
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $seen = $wpdb->get_col(
-                "SELECT DISTINCT doc_id
-                 FROM {$table}
-                 WHERE doc_id LIKE 'u:%'
-                 LIMIT 500"
+                $wpdb->prepare(
+                    'SELECT DISTINCT doc_id
+                     FROM %i
+                     WHERE doc_id LIKE %s
+                     LIMIT 500',
+                    $table,
+                    $wpdb->esc_like('u:') . '%'
+                )
             );
 
             $keys = array_unique(
@@ -171,18 +175,21 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $rows = $wpdb->get_results(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT doc_id,
                             MAX(post_id) AS post_id,
                             MAX(origin_post_id) AS origin_post_id,
                             SUM(views) AS views,
                             SUM(downloads) AS downloads
-                     FROM {$table}
-                     WHERE day = %s" . ($doc ? " AND doc_id = %s" : "") . "
+                     FROM %i
+                     WHERE day = %s
+                       AND (%s = '' OR doc_id = %s)
                      GROUP BY doc_id
                      ORDER BY views DESC, downloads DESC
                      LIMIT 20",
-                    $doc ? array($day, $doc) : array($day)
+                    $table,
+                    $day,
+                    (string) $doc,
+                    (string) $doc
                 ),
                 ARRAY_A
             );
@@ -365,10 +372,10 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             return (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT MAX(origin_post_id)
-                     FROM {$table}
+                     FROM %i
                      WHERE doc_id = %s",
+                    $table,
                     $doc
                 )
             );
@@ -384,11 +391,15 @@ if (!class_exists('PDFPro\Model\PDFP_Analytics')) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             return (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                     "SELECT COUNT(DISTINCT doc_id)
-                     FROM {$table}
-                     WHERE day BETWEEN %s AND %s" . ($doc ? " AND doc_id = %s" : ""),
-                    $doc ? array($from, $to, $doc) : array($from, $to)
+                     FROM %i
+                     WHERE day BETWEEN %s AND %s
+                       AND (%s = '' OR doc_id = %s)",
+                    $table,
+                    $from,
+                    $to,
+                    (string) $doc,
+                    (string) $doc
                 )
             );
         }

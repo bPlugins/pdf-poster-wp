@@ -18,7 +18,7 @@ import CoverPoster from "./CoverPoster";
 import { isCrossOriginPdf, resolveRemotePdf } from "../../../../hooks/utils/remotePdf";
 
 const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, isSelected = false, id }) => {
-  const { adobeEmbedder, file, protect, alert: enableAlert, additional, socialShare, align, print, onlyPDF, downloadButton, thumbMenu, hrScroll, isHideRightToolbar, initialPage, zoomLevel, sidebarOpen, defaultBrowser = false, popupOptions, actionsPosition, annotationMode, openLinksInNewTab, progressiveLoading = true, keyboardNav = false, rtlMode = "off", themeMode = "light", trackingEnabled = true, watermark } = attributes;
+  const { adobeEmbedder, file, protect, alert: enableAlert, additional, socialShare, align, print, onlyPDF, downloadButton, hrScroll, isHideRightToolbar, initialPage, zoomLevel, defaultBrowser = false, popupOptions, annotationMode, openLinksInNewTab, progressiveLoading = true, keyboardNav = false, rtlMode = "off", themeMode = "light", trackingEnabled = true, watermark } = attributes;
   const { enabled } = (popupOptions || {});
   const { position: socialPosition, enabled: socialEnabled } = (socialShare || {});
 
@@ -93,7 +93,6 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
   useEffect(() => {
     let iframeSrc = "";
-    const showSidePanel = window.innerWidth >= 768 ? sidebarOpen : false;
     const getSafeEncodedUrl = (url) => encodeURIComponent(url ?? "");
     
 
@@ -119,7 +118,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
         const freeParams = `&annotationMode=${annotationMode !== false ? "1" : "0"}&openLinksInNewTab=${openLinksInNewTab ? "1" : "0"}&progressive=${progressiveLoading !== false ? "1" : "0"}&keyboardnav=${keyboardNav ? "1" : "0"}&rtl=${isRtl ? "1" : "0"}&theme=${themeMode}&track=${!isBackend && trackingEnabled !== false ? "1" : "0"}${wmParam ? `&wm=${wmParam}` : ""}`;
 
-        iframeSrc = `${viewerBase}assets/pdfjs-new/web/viewer.html?file=${encodedSource}${zoom}&nobaki=${!protect && downloadButton ? "vera" : "false"}&stdono=${print && !protect ? "vera" : "false"}&open=${showSidePanel}&onlypdf=${onlyPDF ? "vera" : "false"}${freeParams}${proParams}`;
+        iframeSrc = `${viewerBase}assets/pdfjs-new/web/viewer.html?file=${encodedSource}${zoom}&nobaki=${!protect && downloadButton ? "vera" : "false"}&stdono=${print && !protect ? "vera" : "false"}&open=false&onlypdf=${onlyPDF ? "vera" : "false"}${freeParams}${proParams}`;
       }
     } else if (isGoogleViewerUrl(source)) {
       iframeSrc = source;
@@ -127,7 +126,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
       iframeSrc = gviewSrc;
     }
     setPreviewSrc(iframeSrc);
-  }, [onlyPDF, thumbMenu, initialPage, protect, hrScroll, source, zoomLevel, print, downloadButton, sidebarOpen, isHideRightToolbar, gviewError, annotationMode, openLinksInNewTab, progressiveLoading, keyboardNav, isRtl, themeMode, trackingEnabled, isBackend, wmParam]);
+  }, [onlyPDF, initialPage, protect, hrScroll, source, zoomLevel, print, downloadButton, isHideRightToolbar, gviewError, annotationMode, openLinksInNewTab, progressiveLoading, keyboardNav, isRtl, themeMode, trackingEnabled, isBackend, wmParam]);
 
   const requestedViewer = adobeEmbedder === true ? "adobe" : (adobeEmbedder === false ? "default" : (adobeEmbedder || "default"));
 
@@ -197,7 +196,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
         <>
           <PopupTrigger popupOptions={popupOptions} fullscreenPDF={fullscreenPDF} onPreload={() => setPreload(true)} />
           {socialEnabled && socialPosition === "top" && !enabled && <SocialShare attributes={attributes} />}
-          {!enabled && <Header attributes={attributes} source={source} previewSrc={previewSrc} RichText={RichText} setAttributes={setAttributes} __={__} wrapper={ref.current} showTitle={true} showActions={actionsPosition === "top"} isImagesFlipbook={useImagesFlipbook} onTrack={track} />}
+          {!enabled && <Header attributes={attributes} source={source} previewSrc={previewSrc} RichText={RichText} setAttributes={setAttributes} __={__} wrapper={ref.current} showTitle={true} showActions={true} isImagesFlipbook={useImagesFlipbook} onTrack={track} />}
 
           {["flipbook", "slider"].includes(currentViewer) && <FlipbookViewer key={`${currentViewer}-${enabled ? 'popup' : 'normal'}-${isRtl ? 'rtl' : 'ltr'}-${effectiveTheme}-${useImagesFlipbook ? 'img' + fbImages.length : 'pdf'}`} attributes={attributes} source={source} viewerType={currentViewer} isRtl={isRtl} theme={effectiveTheme} />}
 
@@ -205,7 +204,6 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
           {currentViewer === "default" && <PDFJSViewer source={previewSrc} attributes={attributes} setAttributes={setAttributes} __={__} wrapper={ref.current} isBackend={isBackend} isSelected={isSelected} onGViewError={() => setGviewError(true)} forceLoad={preload} deferUntilOpen={!!enabled} />}
 
-          {!enabled && actionsPosition === "bottom" && <Header attributes={attributes} source={source} previewSrc={previewSrc} RichText={RichText} setAttributes={setAttributes} __={__} wrapper={ref.current} showTitle={false} showActions={true} isImagesFlipbook={useImagesFlipbook} onTrack={track} />}
           {socialEnabled && socialPosition === "bottom" && !enabled && <SocialShare attributes={attributes} />}
         </>
       )}

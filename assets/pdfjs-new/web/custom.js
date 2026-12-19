@@ -146,15 +146,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }, 3000);
 
+  // The sidebar always starts closed; visitors can still open it from the toolbar.
   if (sidebarToggle) {
-    const shouldOpen = parseURL.open === "true";
     const interval = setInterval(() => {
       if (window.PDFViewerApplication.pdfSidebar.isInitialEventDispatched) {
-        if (shouldOpen) {
-          window.PDFViewerApplication.pdfSidebar.open();
-        } else {
-          window.PDFViewerApplication.pdfSidebar.close();
-        }
+        window.PDFViewerApplication.pdfSidebar.close();
         clearInterval(interval);
       }
     }, 300);
