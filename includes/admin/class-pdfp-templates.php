@@ -32,7 +32,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			add_action('admin_footer', array($this, 'render_modal'));
 			add_action('wp_ajax_pdfp_templates_list', array($this, 'ajax_list'));
 			add_action('wp_ajax_pdfp_templates_import', array($this, 'ajax_import'));
-			add_action('wp_ajax_pdfp_templates_warm', array($this, 'ajax_warm'));
 			add_action('wp_ajax_pdfp_templates_skip_on_new', array($this, 'ajax_skip_on_new'));
 		}
 
@@ -540,7 +539,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return class_exists('PDFPro\Rest\PDFP_RemoteProxy') ? (string) \PDFPro\Rest\PDFP_RemoteProxy::copy_url($source) : '';
 		}
 
-		/** Pre-fetch a template's sample PDF on hover so the preview is ready. */
+		/** Remember whether this user wants the Templates popup when they click Add New PDF. */
 		public function ajax_skip_on_new() {
 			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
 				wp_send_json_error(null, 403);
@@ -552,16 +551,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				delete_user_meta(get_current_user_id(), self::SKIP_ON_NEW_META);
 			}
 			wp_send_json_success(array('skip' => $skip));
-		}
-
-		public function ajax_warm() {
-			if (!check_ajax_referer(self::NONCE, 'nonce', false) || !self::enabled()) {
-				wp_send_json_error(null, 403);
-			}
-			$id = isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : '';
-			$template = self::find($id);
-			$source = is_array($template['design'] ?? null) ? (string) ($template['design']['source'] ?? '') : '';
-			wp_send_json_success(array('ready' => '' !== $source && '' !== self::local_copy($source)));
 		}
 
 		public function ajax_import() {

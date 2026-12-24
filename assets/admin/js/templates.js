@@ -147,32 +147,6 @@
     try { window.localStorage.setItem(EXTRA_KEY, JSON.stringify(extra)); } catch (e) { }
   }
 
-  var warmed = {}, warmTimer = null, warming = false, warmNext = "";
-  function warm(id) {
-    if (!id || warmed[id]) return;
-    if (warming) { warmNext = id; return; }
-    warming = true;
-    warmed[id] = true;
-    post("pdfp_templates_warm", { id: id }).catch(function () { warmed[id] = false; }).then(function () {
-      warming = false;
-      var next = warmNext;
-      warmNext = "";
-      if (next) warm(next);
-    });
-  }
-  function warmLater(id) {
-    clearTimeout(warmTimer);
-    warmTimer = setTimeout(function () { warm(id); }, 200);
-  }
-  /** A card stands for its type: warm the style its preview opens on. */
-  function firstStyleOf(typeKey) {
-    var ty = typeOf(typeKey);
-    if (!ty) return "";
-    var items = ty.items.filter(matchesFilters);
-    if (!items.length) items = ty.items;
-    return (items.filter(function (x) { return x.plan === "free"; })[0] || items[0]).id;
-  }
-
   /** Load the selected style at the frame's height, less the room its buttons took last time. */
   function loadPreview() {
     var tpl = byId(state.style);
@@ -598,15 +572,6 @@
 
     var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
     idle(function () { if (!state.loaded) load(true); }, { timeout: 3000 });
-
-    /** Pointer resting on (or focus on) a card, a result or a style: start its PDF copy. */
-    var warmFrom = function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('[data-act="type"], [data-act="open"], [data-act="style"]') : null;
-      if (!el) return;
-      warmLater(el.getAttribute("data-act") === "type" ? firstStyleOf(el.getAttribute("data-type")) : el.getAttribute("data-id"));
-    };
-    wrap.addEventListener("mouseover", warmFrom);
-    wrap.addEventListener("focusin", warmFrom);
 
     var resizeTimer, lastH = 0;
     window.addEventListener("resize", function () {

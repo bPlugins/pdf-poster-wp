@@ -280,7 +280,7 @@ To build it yourself:
 
 == Changelog ==
 
-= 2.7.3 - 10 Dec 2026 =
+= 2.7.3 - 26 Dec 2026 =
 * Security: Hardened permission and nonce checks on REST, AJAX and settings saves.
 * Security: Unpublished PDF Posters are no longer shown to visitors.
 * Security: View counting is validated and rate-limited.
@@ -291,7 +291,6 @@ To build it yourself:
 * Update: Selector block renamed to pdfp/selector; existing blocks migrate automatically.
 * Update: Watermark themes and Quick Embedder options refined.
 * Update: Readme documents every external service.
-* Update: Pro-only viewer options (thumbnails, fullscreen in a new tab, auto-open sidebar, actions position) are no longer included in the free plugin.
 * Removed: Seasonal promotion and unused import/export code.
 
 = 2.7.2 - 5 Dec 2026 =
