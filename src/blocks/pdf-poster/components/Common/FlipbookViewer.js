@@ -7,7 +7,7 @@ const FlipbookViewer = ({ attributes, source, viewerType = "flipbook", isRtl = f
     const containerRef = useRef(null);
     const flipbookRef = useRef(null);
 
-    const { initialPage, print, downloadButton, thumbMenu, height: attrHeight, onlyPDF, popupOptions, sidebarOpen, fullscreenButton, socialShare, actionsPosition, flipbookSound = true, progressiveLoading = true, keyboardNav = false } = attributes || {};
+    const { initialPage, print, downloadButton, height: attrHeight, onlyPDF, popupOptions, fullscreenButton, socialShare, flipbookSound = true, progressiveLoading = true, keyboardNav = false } = attributes || {};
 
     const pdfUrl = toSiteRelativeUrl(source || attributes?.file?.url || attributes?.file);
 
@@ -92,17 +92,16 @@ const FlipbookViewer = ({ attributes, source, viewerType = "flipbook", isRtl = f
                         openPage: initialPage > 0 ? initialPage : 1,
                         showDownloadControl: useImages ? false : downloadButton,
                         showPrintControl: print,
-                        autoOpenThumbnail: sidebarOpen,
+                        autoOpenThumbnail: false,
                         backgroundColor: theme === "dark" ? "#2a2a2e" : "transparent",
-                        controlsPosition: actionsPosition,
+                        controlsPosition: "top",
                         enableSound: flipbookSound !== false,
                         disableRange: progressiveLoading === false,
                         arrowKeysAction: keyboardNav ? "nav" : "none",
                         direction: isRtl ? 2 : 1,
                     };
 
-                    const hiddenControls = [];
-                    if (!thumbMenu) hiddenControls.push("thumbnail");
+                    const hiddenControls = ["thumbnail"];
                     if (!fullscreenButton) hiddenControls.push("fullScreen");
                     if (socialShare && !socialShare.enabled) hiddenControls.push("share");
 

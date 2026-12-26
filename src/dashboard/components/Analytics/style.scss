@@ -519,188 +519,188 @@ $downloads: #cc6200;
     color: $slate-600;
 }
 
-.pdfpStage {
-    position: relative;
-}
-
-.pdfpStageVeil {
-    pointer-events: none;
-    user-select: none;
-}
-
-.pdfpSilhouetteInk {
-    filter: blur(5px);
-    opacity: 0.55;
-}
-
 .pdfpChartGrid {
     stroke: $slate-200;
     stroke-width: 1;
 }
 
-.pdfpSkelMark {
-    fill: $slate-200;
-}
-
-.pdfpLegend .pdfpExampleTag {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: #8a4b00;
-    background: #fdf1e0;
-    border: 1px solid #eccfa4;
-    padding: 2px 7px;
-}
-
-.pdfpGlass {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: linear-gradient(
-        180deg,
-        rgba(246, 248, 250, 0.08),
-        rgba(246, 248, 250, 0.45) 40%,
-        rgba(246, 248, 250, 0.62)
-    );
-}
-
-.pdfpLockCard {
-    width: 100%;
-    max-width: 560px;
+.pdfpProCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
     background: #fff;
-    border: 1px solid $slate-300;
+    border: 1px solid $slate-200;
     border-top: 3px solid var(--bpl-dashboard-primary-color, #146ef5);
-    box-shadow: 0 18px 40px -22px rgba(7, 1, 39, 0.45);
-    padding: 20px 22px 18px;
+}
+
+.pdfpProMain {
+    padding: 24px 28px 26px;
 
     h3 {
         font-family: 'Lato', sans-serif;
-        font-size: 19px;
+        font-size: 20px;
         font-weight: 900;
         line-height: 1.3;
-        margin: 0 0 8px;
+        margin: 12px 0 6px;
         color: var(--bpl-dashboard-title-color, #070127);
     }
 }
 
-.pdfpLockEyebrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 9px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.11em;
+.pdfpProBadge {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #8a4b00;
+    color: var(--bpl-dashboard-primary-color, #146ef5);
+    background: #eaf1fe;
 }
 
-.pdfpLockGlyph {
-    width: 9px;
-    height: 11px;
-    flex: none;
-}
-
-.pdfpLockBody {
+.pdfpProBody {
     margin: 0;
+    max-width: 620px;
     font-size: 13.5px;
     line-height: 1.6;
-    color: var(--bpl-dashboard-content-color, #1b2e4b);
+    color: $slate-600;
 }
 
-.pdfpLockFeats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 14px 0 15px;
+.pdfpProFeats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px 24px;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
 
     li {
-        margin: 0;
-        font-size: 11.5px;
-        color: var(--bpl-dashboard-content-color, #1b2e4b);
-        background: $slate-50;
-        border: 1px solid $slate-200;
-        padding: 4px 9px;
-    }
-}
-
-.pdfpLockCta {
-    margin: 0;
-
-    .bPlButton {
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        padding: 12px 26px;
-        font-size: 14.5px;
-        font-weight: 500;
+        gap: 9px;
+        margin: 0;
+        font-size: 13px;
+        color: var(--bpl-dashboard-content-color, #1b2e4b);
+
+        svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            color: var(--bpl-dashboard-primary-color, #146ef5);
+        }
+    }
+}
+
+.pdfpProSide {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    background: $slate-50;
+    border-left: 1px solid $slate-200;
+}
+
+.pdfpProStatus {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid $slate-200;
+
+    strong {
+        display: block;
+        font-size: 12.5px;
+        color: var(--bpl-dashboard-title-color, #070127);
+    }
+
+    span:not(.pdfpProDot) {
+        display: block;
+        margin-top: 1px;
+        font-size: 12px;
+        color: $slate-600;
+    }
+}
+
+.pdfpProDot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: $slate-300;
+    box-shadow: 0 0 0 3px $slate-100;
+
+    .isOn & {
+        background: #16a34a;
+        box-shadow: 0 0 0 3px #dcfce7;
+    }
+}
+
+.pdfpAnalytics a.pdfpProCta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #fff;
+    text-decoration: none;
+    background: var(--bpl-dashboard-primary-color, #146ef5);
+    box-shadow: 0 8px 18px -12px rgba(20, 110, 245, 0.8);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+    span {
+        transition: transform 0.15s ease;
+    }
+
+    &:hover,
+    &:focus {
         color: #fff;
-        text-decoration: none;
-        background: linear-gradient(
-            to top right,
-            var(--bpl-dashboard-primary-color, #146ef5),
-            var(--bpl-dashboard-secondary-color, #ff7a00)
-        );
-        border-radius: 0 !important;
-    }
-}
+        background: #0f5ad1;
+        box-shadow: 0 10px 22px -12px rgba(20, 110, 245, 0.9);
 
-.pdfpLockMicro {
-    margin: 12px 0 0;
-    font-size: 11px;
-    line-height: 1.55;
-    color: $slate-600;
-}
-
-.pdfpStage.isPulsing .pdfpLockCard {
-    animation: pdfpLockPulse 1s ease;
-}
-
-@keyframes pdfpLockPulse {
-    0%,
-    100% {
-        box-shadow: 0 18px 40px -22px rgba(7, 1, 39, 0.45);
+        span {
+            transform: translateX(3px);
+        }
     }
 
-    35% {
-        box-shadow: 0 0 0 4px rgba(20, 110, 245, 0.26), 0 18px 40px -22px rgba(7, 1, 39, 0.45);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .pdfpStage.isPulsing .pdfpLockCard {
-        animation: none;
+    &:focus-visible {
         outline: 2px solid var(--bpl-dashboard-primary-color, #146ef5);
         outline-offset: 2px;
     }
 }
 
-.pdfpChip.locked,
-.pdfpGhostBtn.locked {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border-style: dashed;
-    border-color: $slate-300;
-    background: #fbfcfd;
+.pdfpAnalytics a.pdfpProSettings {
+    align-self: center;
+    font-size: 12.5px;
     color: $slate-600;
+    text-decoration: none;
 
-    &:hover {
-        background: $slate-50;
-        color: var(--bpl-dashboard-title-color, #070127);
+    &:hover,
+    &:focus {
+        color: var(--bpl-dashboard-primary-color, #146ef5);
+        text-decoration: underline;
     }
 }
 
-.pdfpChipLock {
-    width: 9px;
-    height: 11px;
-    flex: none;
+@media (max-width: 1200px) {
+    .pdfpProFeats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
+
+@media (max-width: 960px) {
+    .pdfpProCard {
+        grid-template-columns: 1fr;
+    }
+
+    .pdfpProSide {
+        border-left: 0;
+        border-top: 1px solid $slate-200;
+    }
+}
+
 
 .pdfpAnalyticsLink {
     font-size: 13px;

@@ -1,75 +1,13 @@
 import { PanelBody, Spinner } from "@wordpress/components";
 import { useSelect } from "@wordpress/data";
 import { useEffect, useState } from "@wordpress/element";
-import { __, _n, sprintf } from "@wordpress/i18n";
+import { __ } from "@wordpress/i18n";
 import apiFetch from "@wordpress/api-fetch";
 import { PDFIcon } from "../../../../../icons/PDF";
 import { PanelNewBadge } from "../../../../../Components/NewBadge";
 import { PRICING_URL } from "../../../utils";
 
-/** Analytics panel. */
-const Spark = ({ points, muted }) => {
-  if (!points?.length) return null;
-
-  const w = 260;
-  const h = 44;
-  const peak = Math.max(...points, 1);
-  const step = points.length > 1 ? (w - 8) / (points.length - 1) : 0;
-  const y = (v) => 4 + (h - 12) * (1 - v / peak);
-  const coords = points.map((v, i) => `${(4 + i * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const last = points[points.length - 1];
-  const stroke = muted ? "#cbd5e1" : "#146ef5";
-
-  return (
-    <svg
-      className="pdfp-analytics-spark"
-      viewBox={`0 0 ${w} ${h}`}
-      role="img"
-      aria-label={
-        muted
-          ? `No views in the last ${points.length} days`
-          : `View trend over the last ${points.length} days`
-      }
-    >
-      <polyline fill="none" stroke={stroke} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points={coords} />
-      {!muted && (
-        <circle cx={(4 + (points.length - 1) * step).toFixed(1)} cy={y(last).toFixed(1)} r="3.2" fill={stroke} stroke="#fff" strokeWidth="2" />
-      )}
-    </svg>
-  );
-};
-
-/** The locked history block, at sidebar width. */
-const LockedHistory = ({ days }) => (
-  <>
-    <span className="pdfp-analytics-lockline">
-      <svg className="pdfp-analytics-lockglyph" viewBox="0 0 9 11" aria-hidden="true" focusable="false">
-        <path d="M2 4.5V3.2a2.5 2.5 0 0 1 5 0v1.3" fill="none" stroke="currentColor" strokeWidth="1.2" />
-        <rect x="1" y="4.5" width="7" height="5.5" fill="currentColor" />
-      </svg>
-      {days > 0
-        ? sprintf(
-            /* translators: %s: number of days of history already recorded */
-            _n("%s day recorded", "%s days recorded", days, "pdf-poster"),
-            Number(days).toLocaleString()
-          )
-        : __("Recording now", "pdf-poster")}
-      <em>{__("example", "pdf-poster")}</em>
-    </span>
-
-    <svg className="pdfp-analytics-veil" viewBox="0 0 260 44" role="presentation">
-      <polyline
-        fill="none"
-        stroke="#146ef5"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        points="4,33 25,26 46,30 67,19 88,24 109,13 130,21 151,11 172,17 193,9 214,15 235,7 256,13"
-      />
-    </svg>
-  </>
-);
-
+/** Analytics panel: today's views and downloads for this document. */
 const Analytics = ({ attributes }) => {
   const { file = '' } = attributes || {};
 
@@ -114,12 +52,6 @@ const Analytics = ({ attributes }) => {
 
   const { loading, loaded, data, error } = state;
   const fmt = (n) => Number(n || 0).toLocaleString();
-  const isPro = !!data?.pro;
-  const hasData = !!data && (data.views > 0 || data.downloads > 0);
-
-  const historyDays = Math.max(0, Number(data?.history?.days || 0));
-
-  const sparkEmpty = !data?.spark?.some((v) => v > 0);
 
   return (
     <PanelBody
@@ -153,98 +85,40 @@ const Analytics = ({ attributes }) => {
           <div className="pdfp-analytics-grid">
             <div className="pdfp-analytics-stat">
               <span className="pdfp-analytics-label">
-                {isPro ? __("Views", "pdf-poster") : __("Views today", "pdf-poster")}
+                {__("Views today", "pdf-poster")}
               </span>
-              <span className="pdfp-analytics-value">{fmt(isPro ? data?.views : data?.today?.views)}</span>
+              <span className="pdfp-analytics-value">{fmt(data?.today?.views)}</span>
             </div>
             <div className="pdfp-analytics-stat">
               <span className="pdfp-analytics-label">
-                {isPro ? __("Downloads", "pdf-poster") : __("Downloads today", "pdf-poster")}
+                {__("Downloads today", "pdf-poster")}
               </span>
-              <span className="pdfp-analytics-value">{fmt(isPro ? data?.downloads : data?.today?.downloads)}</span>
+              <span className="pdfp-analytics-value">{fmt(data?.today?.downloads)}</span>
             </div>
           </div>
 
-          {isPro && data?.spark?.length > 1 && (
-            <>
-              <Spark points={data.spark} muted={sparkEmpty} />
-              <div className="pdfp-analytics-trend">
-                <span>{__("Last 14 days", "pdf-poster")}</span>
-                {sparkEmpty ? (
-                  <span className="pdfp-analytics-flat">{__("no views yet", "pdf-poster")}</span>
-                ) : data.trend === null ? (
-                  <span className="pdfp-analytics-flat">{__("no baseline", "pdf-poster")}</span>
-                ) : (
-                  <span className={data.trend >= 0 ? "pdfp-analytics-up" : "pdfp-analytics-down"}>
-                    {data.trend > 0 ? `+${data.trend}%` : `${data.trend}%`}
-                  </span>
-                )}
-              </div>
-            </>
-          )}
-
-          {!isPro && (
-            <>
-              {data?.countingSince && <p className="pdfp-analytics-note">{data.countingSince}</p>}
-              <a className="pdfp-analytics-locked" href={PRICING_URL} target="_blank" rel="noopener noreferrer">
-                <LockedHistory days={historyDays} />
-                <p className="pdfp-analytics-note">
-                  {historyDays > 0
-                    ? sprintf(
-                        /* translators: %s: number of days of history already recorded */
-                        _n(
-                          "Your last %s day is recorded in your own database. Pro reads it back as totals, a 14-day trend, your best-performing documents and a report you can export.",
-                          "Your last %s days are recorded in your own database. Pro reads them back as totals, a 14-day trend, your best-performing documents and a report you can export.",
-                          historyDays,
-                          "pdf-poster"
-                        ),
-                        Number(historyDays).toLocaleString()
-                      )
-                    : __(
-                        "Yesterday and earlier are being recorded in your own database. Pro reads them back as totals, a 14-day trend, your best-performing documents and a report you can export.",
-                        "pdf-poster"
-                      )}
-                </p>
-              </a>
-            </>
-          )}
-
-          {isPro && data?.reportUrl && (
-            <div className="pdfp-analytics-actions">
-              <a
-                className="components-button is-primary"
-                href={data.reportDocUrl || data.reportUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {__("Show Analytics", "pdf-poster")}
-              </a>
-              <a
-                className="components-button is-secondary"
-                href={data.reportUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {__("All Analytics", "pdf-poster")}
-              </a>
-            </div>
-          )}
+          {data?.countingSince && <p className="pdfp-analytics-note">{data.countingSince}</p>}
+          <p className="pdfp-analytics-note">
+            {data?.keepHistory
+              ? __(
+                  "Earlier days are kept in your own database (Settings › Analytics). PDF Poster Pro adds history reports: 7, 30 and 90 day charts, top documents and CSV export.",
+                  "pdf-poster"
+                )
+              : __(
+                  "PDF Poster Pro adds history from the day you install it: 7, 30 and 90 day charts, top documents and CSV export. To keep earlier days for it, turn on \"Keep Earlier Days for PDF Poster Pro\" in Settings › Analytics.",
+                  "pdf-poster"
+                )}{" "}
+            {data?.settingsUrl && <a href={data.settingsUrl}>{__("Analytics settings", "pdf-poster")}</a>}
+          </p>
+          <p className="pdfp-analytics-note">
+            <a href={PRICING_URL} target="_blank" rel="noopener noreferrer">
+              {__("See what PDF Poster Pro adds", "pdf-poster")}
+            </a>
+          </p>
 
           {data?.tracking === false && (
             <p className="pdfp-analytics-note pdfp-analytics-off">
               {__("Counting is switched off for this site, so these numbers are not updating.", "pdf-poster")}
-            </p>
-          )}
-
-          {isPro && data?.tracking !== false && !hasData && (
-            <p className="pdfp-analytics-note">
-              {__(
-                "Nothing recorded yet. Visit a page where this document is embedded and the numbers appear within a few seconds.",
-                "pdf-poster"
-              )}{' '}
-              {data?.excludeEditors
-                ? __("Your own visits are not counted while you are logged in as an editor.", "pdf-poster")
-                : __("Your own visits are counted too, because Settings \u203a Analytics is not excluding editors.", "pdf-poster")}
             </p>
           )}
         </>

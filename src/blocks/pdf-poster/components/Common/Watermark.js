@@ -223,12 +223,6 @@ const Watermark = ({ watermark, mode = "container", targetRef, theme = "light", 
           if (node.classList?.contains("df-page")) markPage(node);
           else node.querySelectorAll?.(".df-page").forEach(markPage);
         });
-
-        if (watermark.lock) {
-          rec.removedNodes.forEach((node) => {
-            if (node.nodeType === 1 && node.classList?.contains("pdfp-wm")) sweep();
-          });
-        }
       });
     });
 
@@ -239,21 +233,9 @@ const Watermark = ({ watermark, mode = "container", targetRef, theme = "light", 
     window.addEventListener("resize", onResize);
     host.addEventListener("scroll", onResize, true);
 
-    let guard = null;
-    if (watermark.lock) {
-      guard = setInterval(() => {
-        host.querySelectorAll(".df-page > .pdfp-wm").forEach((el) => {
-          const cs = getComputedStyle(el);
-          if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) el.remove();
-        });
-        sweep();
-      }, 2000);
-    }
-
     return () => {
       observer.disconnect();
       clearInterval(tick);
-      if (guard) clearInterval(guard);
       window.removeEventListener("resize", onResize);
       host.removeEventListener("scroll", onResize, true);
       host.querySelectorAll(".pdfp-wm").forEach((el) => el.remove());
