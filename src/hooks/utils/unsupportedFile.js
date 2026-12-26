@@ -21,7 +21,11 @@ export function isUnsupportedFile(url) {
 }
 
 /** The message for a file that is not a PDF. */
-export function describeUnsupportedFile(__, canDiagnose) {
+export function describeUnsupportedFile(__, canDiagnose, reason = "not_pdf") {
+  if (reason === "unreachable") {
+    return __("This document can't be loaded right now. Please try again later.", "pdf-poster");
+  }
+
   const message = __("PDF Poster supports PDF files only.", "pdf-poster");
 
   if (!canDiagnose) {

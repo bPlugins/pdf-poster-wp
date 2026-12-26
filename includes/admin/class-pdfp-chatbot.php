@@ -259,8 +259,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                 [
                     'q'    => __('Can I customize the download button label?', 'pdf-poster'),
                     'tags' => 'download label text custom rename button position top bottom new tab pro',
-                    'pro'  => true,
-                    'a'    => __('Renaming the buttons, opening full screen in a new tab and moving the action bar (top or bottom) are <strong>Pro</strong> features. Showing or hiding the download, print and full-screen buttons is free.', 'pdf-poster'),
+                    'a'    => __('Yes, for PDFs embedded with <code>[pdf_embed]</code>: set <strong>Download Label</strong> in <strong>PDF Poster → Quick Embedder</strong>. The full-screen label is free on every document. A download label for each saved document, opening full screen in a new tab and moving the action bar are <strong>Pro</strong> features.', 'pdf-poster'),
                 ],
 
                 [
@@ -372,7 +371,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Chatbot')) {
                     'q'    => __('What are the Pro features?', 'pdf-poster'),
                     'tags' => 'pro premium features upgrade paid list what extra',
                     'pro'  => true,
-                    'a'    => __('PDF Poster <strong>Pro</strong> keeps every free feature and adds: the Adobe PDF Embed API and Continuous Scroll viewers; Reader Mode, a thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar; renamed buttons, full screen in a new tab and a movable action bar; logo watermarks and anti-leak stamps; cover design; content protection; 7, 30 and 90 day analytics reports with CSV export; Google Drive and Dropbox import, a block preset library and 99 more templates; and priority support.', 'pdf-poster'),
+                    'a'    => __('PDF Poster <strong>Pro</strong> keeps every free feature and adds: the Adobe PDF Embed API and Continuous Scroll viewers; Reader Mode, a thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar; a download label for each document, full screen in a new tab and a movable action bar; logo watermarks and anti-leak stamps; cover design; content protection; 7, 30 and 90 day analytics reports with CSV export; Google Drive and Dropbox import, a block preset library and 99 more templates; and priority support.', 'pdf-poster'),
                 ],
                 [
                     'q'    => __('How do I upgrade to Pro / where is pricing?', 'pdf-poster'),

@@ -597,7 +597,7 @@ if ( ! class_exists( 'PDFPro\Integrations\Elementor\PDFP_Elementor_Widget' ) ) {
                 ],
                 [
                     __( 'Your own buttons', 'pdf-poster' ),
-                    __( 'Rename the Download button, move the buttons below the viewer, and open fullscreen in a new tab.', 'pdf-poster' ),
+                    __( 'Rename the Download button on each document, move the buttons below the viewer, and open fullscreen in a new tab.', 'pdf-poster' ),
                 ],
                 [
                     __( 'Cover design', 'pdf-poster' ),

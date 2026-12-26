@@ -94,7 +94,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SidebarCards')) {
 				__('Logo watermark & Custom theme', 'pdf-poster'),
 				__('Right-click & copy protection', 'pdf-poster'),
 				__('Reader mode, thumbnails, zoom', 'pdf-poster'),
-				__('Button labels & position', 'pdf-poster'),
+				__('Button position & download label', 'pdf-poster'),
 				__('Dropbox & Google Drive import', 'pdf-poster'),
 			);
 		}

@@ -71,8 +71,13 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
 
       let url = file;
       if (isCrossOriginPdf(file)) {
-        url = await resolveRemotePdf(file, attributes.remoteProxy || "");
+        url = await resolveRemotePdf(file, attributes.remoteProxy || "", !!attributes.ownCopyOnly);
         if (cancelled) return;
+        if (!url) {
+          setSource("");
+          setFileError({ reason: "unreachable" });
+          return;
+        }
       }
 
       if (!isProtected) {
@@ -85,7 +90,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
     return () => {
       cancelled = true;
     };
-  }, [file, attributes.remoteProxy, coverGated]);
+  }, [file, attributes.remoteProxy, attributes.ownCopyOnly, coverGated]);
 
   const [previewSrc, setPreviewSrc] = useState(null);
 
@@ -188,7 +193,7 @@ const Viewer = ({ attributes, RichText, setAttributes, __, isBackend = false, is
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            <p>{describeUnsupportedFile(__, canDiagnose)}</p>
+            <p>{describeUnsupportedFile(__, canDiagnose, fileError.reason)}</p>
           </div>
         </div>
       )}

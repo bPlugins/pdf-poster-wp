@@ -385,6 +385,18 @@ if (!class_exists('PDFPro\Rest\PDFP_Cover')) {
             return (int) $image_id;
         }
 
+        /** Give a PDF that has no cover yet a copy of an image file on this server (a template's sample cover). */
+        public static function add_from_file($pdf_id, $path)
+        {
+            if (self::cover_id($pdf_id)) {
+                return;
+            }
+            $image_id = self::sideload($path, sanitize_file_name(wp_basename($path)), $pdf_id, true);
+            if (!is_wp_error($image_id)) {
+                self::attach((int) $pdf_id, $image_id, true, 1);
+            }
+        }
+
         /** Make $image_id the cover of $pdf_id, retiring the previous automatic one. */
         public static function attach($pdf_id, $image_id, $auto, $page)
         {

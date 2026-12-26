@@ -60,10 +60,12 @@ const HeightWidth = ({ attributes, setAttributes, device }) => {
 
 export default compose(
     withSelect((select) => {
-        const { getDeviceType } = select('core/editor');
+        // Same lookup as the Device switcher. The Widgets screen has neither store, so it edits the desktop size.
+        const editPost = select('core/edit-post');
+        const getDeviceType = select('core/editor')?.getDeviceType || editPost?.getDeviceType || editPost?.__experimentalGetPreviewDeviceType;
 
         return {
-            device: getDeviceType()?.toLowerCase(),
+            device: getDeviceType?.()?.toLowerCase() || 'desktop',
         };
     }),
 )(HeightWidth);

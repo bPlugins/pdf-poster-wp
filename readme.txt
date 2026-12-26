@@ -124,7 +124,7 @@ A view is recorded once the viewer has genuinely been on screen — not on every
 
 - **Two more viewers** — the Adobe PDF Embed API viewer and a Continuous Scroll viewer.
 - **More reading controls** — Reader Mode, thumbnail sidebar, initial page and zoom, horizontal scrolling and a slimmer toolbar.
-- **Button labels and placement** — rename the buttons, open full screen in a new tab, and move the action bar.
+- **Download label and button placement** — rename the Download button on each document, open full screen in a new tab, and move the action bar.
 - **Logo watermarks** — logo themes, a custom theme, audience rules and per-visitor anti-leak stamps.
 - **Cover design** — cover styling, Open-button styling and site-wide cover defaults.
 - **Content protection** — right-click, copy and text-selection blocking.
@@ -174,7 +174,7 @@ https://youtube.com/watch?v=419cCdIRf3g
 
 PDF Poster connects to the services below only in the situations described. Nothing is sent in the background, and no service gets your site's content.
 
-* **PDF Poster template site (templates.bplugins.com), by bPlugins.** The template list and its thumbnails ship with the plugin, so opening the Templates popup contacts no one. Only when you preview or import a template does your server download that template's sample PDF and images from this site. If a sample PDF can't be copied to your site, visitors load it from this site. Your server's IP address and the requested file name reach bPlugins; your site's address is not sent. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
+* **PDF Poster template site (templates.bplugins.com), by bPlugins.** The template list and its thumbnails ship with the plugin, so opening the Templates popup contacts no one. Your server downloads a template's sample PDF from this site when you preview or import that template; an import saves it in your Media Library. A poster imported with version 2.7.0 to 2.7.2 still links to its sample PDF: your server downloads that PDF when you save the poster or when a visitor opens it. Your visitors' browsers never contact this site. Your server's IP address and the requested file name reach bPlugins; your site's address is not sent. Turn it off with `add_filter( 'pdfp_templates_enabled', '__return_false' );`. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
 * **bPlugins product API (api.bplugins.com).** Opening the Pricing or Feature Comparison pages under PDF Poster asks this API for the plugin's current plans and prices. Your browser sends the product ID and your IP address; no cookies are sent. [Terms](https://bplugins.com/terms-of-service/), [Privacy](https://bplugins.com/privacy-policy/).
 * **Freemius (freemius.com, checkout.freemius.com).** Freemius handles licensing and purchases. No data is sent unless you opt in from the screen it shows after activation; if you opt in, it receives your site URL, WordPress, PHP and plugin versions, and your name and email. Clicking a purchase button opens Freemius checkout. [Terms](https://freemius.com/terms/), [Privacy](https://freemius.com/privacy/).
 * **Websites that host your PDFs.** When a PDF you embed lives on another website that blocks browsers from loading it, your server downloads it from that website and serves a copy from `wp-content/uploads/pdfp-remote/`. Only websites on Settings › Performance › Allowed Remote PDF Sites are used. That website sees your server's IP address and the PDF's address. Turn it off with `add_filter( 'pdfp_remote_proxy', '__return_false' );`.
@@ -273,7 +273,7 @@ To build it yourself:
 6. Pixel-perfect on every screen — desktop, tablet and mobile each get their own height and width, set with one switch per device.
 7. Decide what visitors may do — turn printing and downloading on or off for each document (right-click, copy and text-selection blocking in Pro).
 8. Open PDFs in a lightbox — trigger the viewer from a button or a cover image, and the page never reloads.
-9. Download, print, full-screen and share — show only the buttons you want, and let readers share in one click (renaming and moving the buttons in Pro).
+9. Download, print, full-screen and share — show only the buttons you want, and let readers share in one click (moving the buttons above or below the viewer in Pro).
 10. One library. Shortcodes everywhere. — every document in one list, with its cover, today's views and downloads, and a click-to-copy shortcode.
 11. Set your defaults once — height, width, print, download and full-screen buttons, so the Classic Shortcode Generator starts there every time.
 12. Guided dashboard, demos and support — a quick-start screen, live demos and one-click help, right inside your admin.
@@ -286,10 +286,14 @@ To build it yourself:
 * Security: View counting is validated and rate-limited.
 * Security: Remote PDFs load only from allowed sites.
 * Security: Custom CSS is limited to Administrators and Editors.
+* Security: Colours, sizes and alignment are checked before the viewer's styles are written.
 * New: Optional setting (Settings › Analytics, off by default) to keep earlier days' view data in your own database for the separate PDF Poster Pro plugin; sites that already have this data keep it.
 * Update: Custom CSS uses the WordPress code editor; no assets load from external CDNs.
 * Update: Selector block renamed to pdfp/selector; existing blocks migrate automatically.
 * Update: Watermark themes and Quick Embedder options refined.
+* Update: Default Viewer now fits mobile screens, with no horizontal scrollbar.
+* Update: Imported templates save their sample PDF and cover in your Media Library; visitors no longer load them from our template site.
+* Update: Pro feature lists name only what the free plugin does not have.
 * Update: Readme documents every external service.
 * Removed: Seasonal promotion and unused import/export code.
 

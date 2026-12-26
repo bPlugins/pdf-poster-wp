@@ -56,6 +56,31 @@ Object.defineProperty(window, "PDFViewerApplicationOptions", {
 document.addEventListener("DOMContentLoaded", function () {
   const parseURL = parseURLParams(location.href);
 
+  // Narrow embeds (phones): when the toolbar's buttons don't fit on one line, move the
+  // right-hand group to a second row (.pdfpTwoRow in viewer.css). Measured rather than a
+  // media query, because the width needed depends on which buttons are enabled, the page
+  // count and the language.
+  (function pdfpToolbarFit() {
+    const outer = document.getElementById("outerContainer");
+    const bar = document.getElementById("toolbarViewer");
+    if (!outer || !bar || typeof ResizeObserver !== "function") return;
+
+    const TOOLBAR_PADDING = 3;
+    const fit = () => {
+      // Measure the one-row layout; nothing paints before the class is settled.
+      outer.classList.remove("pdfpTwoRow");
+      if (!bar.clientWidth) return; // toolbar hidden (raw mode)
+      const needed = Array.from(bar.children).reduce((sum, group) => sum + group.getBoundingClientRect().width, 0);
+      outer.classList.toggle("pdfpTwoRow", Math.floor(needed) + TOOLBAR_PADDING > bar.clientWidth);
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(bar);
+    const numPages = document.getElementById("numPages");
+    if (numPages) observer.observe(numPages); // "of 120" arrives after the PDF loads
+    fit();
+  })();
+
   // Keyboard navigation: Left/Right arrows -> previous/next page.
   // Opt-in via the keyboardnav URL param. Kept fully separate from the
   // content-protection keydown handler further below.

@@ -20,6 +20,23 @@ $pdfp_attributes['height'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp
 $pdfp_attributes['width'] = \PDFPro\Helper\PDFP_Functions::pdfp_css_sizes($pdfp_attributes['width'] ?? '', array('desktop' => '100%', 'tablet' => '100%', 'mobile' => '100%'));
 $pdfp_attributes['alignment'] = \PDFPro\Helper\PDFP_Functions::pdfp_text_align($pdfp_attributes['alignment'] ?? 'left');
 
+// So do the button colours, padding and popup sizes. Only this output is cleaned; the saved block stays as it is.
+foreach (array('btnStyles', 'popupBtnStyle') as $pdfp_style_key) {
+    if (isset($pdfp_attributes[$pdfp_style_key])) {
+        $pdfp_attributes[$pdfp_style_key] = \PDFPro\Helper\PDFP_Functions::pdfp_button_style($pdfp_attributes[$pdfp_style_key]);
+    }
+}
+if (isset($pdfp_attributes['popupOptions'])) {
+    $pdfp_attributes['popupOptions'] = (array) $pdfp_attributes['popupOptions'];
+    if (isset($pdfp_attributes['popupOptions']['btnStyle'])) {
+        $pdfp_attributes['popupOptions']['btnStyle'] = \PDFPro\Helper\PDFP_Functions::pdfp_button_style($pdfp_attributes['popupOptions']['btnStyle']);
+    }
+    foreach (array('imageHeight', 'imageWidth') as $pdfp_style_key) {
+        $pdfp_attributes['popupOptions'][$pdfp_style_key] = \PDFPro\Helper\PDFP_Functions::pdfp_css_size($pdfp_attributes['popupOptions'][$pdfp_style_key] ?? '');
+    }
+    $pdfp_attributes['popupOptions']['triggerAlignment'] = \PDFPro\Helper\PDFP_Functions::pdfp_text_align($pdfp_attributes['popupOptions']['triggerAlignment'] ?? '', '');
+}
+
 $pdfp_id = wp_unique_id('block-');
 $pdfp_align = $pdfp_attributes['align'] ?? '';
 $pdfp_class_name = $pdfp_attributes['className'] ?? '';
@@ -81,6 +98,19 @@ if (\PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled() && ($pdfp_attributes[
     $pdfp_track_enabled = '' !== $pdfp_track_doc_key;
 
     $pdfp_track_origin = (int) get_the_ID();
+}
+
+// A template's sample PDF: visitors get this site's copy and never contact the template site.
+// After the document key above, so existing view counts stay with the same document.
+if (class_exists('\PDFPro\Admin\PDFP_Templates') && \PDFPro\Admin\PDFP_Templates::is_sample_pdf($pdfp_file)) {
+    $pdfp_sample_id = \PDFPro\Admin\PDFP_Templates::sample_media_id($pdfp_file);
+    if ($pdfp_sample_id) {
+        $pdfp_file = (string) wp_get_attachment_url($pdfp_sample_id);
+        $pdfp_attributes['file'] = $pdfp_file;
+        $pdfp_attributes['remoteProxy'] = '';
+    } else {
+        $pdfp_attributes['ownCopyOnly'] = true;
+    }
 }
 
 // The block's own Custom CSS, on a handle named after its content so a repeat prints once.

@@ -2,8 +2,8 @@
 const FEATURES = [
     '7, 30 and 90-day charts',
     'Totals vs the previous period',
-    'Top documents, ranked',
-    'Download rate & busiest day',
+    'Top documents over 7, 30 or 90 days',
+    'Download rate over time & busiest day',
     'Sortable columns on your posters list',
     'CSV export',
 ];

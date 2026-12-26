@@ -4,9 +4,10 @@ import { useState } from "react";
 
 const CopyShortcode = () => {
     const [hasCopied, setHasCopied] = useState(false);
-    const postType = select("core/editor").getCurrentPostType();
-    const { getCurrentPostId } = select("core/editor");
-    const postId = getCurrentPostId();
+    // The Widgets screen has no core/editor store: there is no post, so no shortcode to copy.
+    const editor = select("core/editor");
+    const postType = editor?.getCurrentPostType?.();
+    const postId = editor?.getCurrentPostId?.();
     return (
         postType === "pdfposter" && (
             <PanelBody className="bPlPanelBody">

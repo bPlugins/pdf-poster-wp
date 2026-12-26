@@ -187,6 +187,7 @@ export const welcomeInfo = (adminUrl) => ({
                 '<strong>Update:</strong> Custom CSS uses the WordPress code editor; no assets load from external CDNs.',
                 '<strong>Update:</strong> Selector block renamed to pdfp/selector; existing blocks migrate automatically.',
                 '<strong>Update:</strong> Watermark themes and Quick Embedder options refined.',
+                '<strong>Update:</strong> Default Viewer now fits mobile screens, with no horizontal scrollbar.',
                 '<strong>Update:</strong> Readme documents every external service.',
                 '<strong>Removed:</strong> Seasonal promotion and unused import/export code.'
             ]
@@ -404,7 +405,7 @@ export const welcomeInfo = (adminUrl) => ({
     changelogsReadMoreLabel: 'View More Changelogs',
     proFeatures: [
         "Analytics history — all-time totals and 7, 30 or 90 day trends",
-        "Top documents ranked, download rate and busiest day",
+        "Top documents and download rate over 7, 30 or 90 days, plus the busiest day",
         "CSV export, plus sortable Views and Downloads columns",
         "Adobe PDF viewer — embed modes including lightbox",
         "Continuous Scroll viewer — built for long reports",
@@ -415,7 +416,7 @@ export const welcomeInfo = (adminUrl) => ({
         "Thumbnail sidebar for quick page jumps",
         "Start at any page and zoom level",
         "Cover design — style every PDF cover and its Open button",
-        "Rename the Download and Fullscreen buttons",
+        "Rename the Download button on each document",
         "Open fullscreen in a new tab, buttons above or below the viewer",
         "Import PDFs straight from Dropbox and Google Drive",
         "Save block presets and reuse them everywhere",

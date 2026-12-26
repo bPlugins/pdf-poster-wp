@@ -83,7 +83,8 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
             if (self::is_drive($url)) {
                 return '';
             }
-            if (!self::is_allowed($url) && !self::can_approve()) {
+            // The template samples are a fixed list of the plugin's own files, so they need no approval.
+            if (!self::is_allowed($url) && !self::can_approve() && !\PDFPro\Admin\PDFP_Templates::is_sample_pdf($url)) {
                 return '';
             }
 
@@ -94,9 +95,15 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
         }
 
         /** Get the local copy URL of $url for the Templates preview. */
-        public static function copy_url($url, $fetch = true) {
+        public static function copy_url($url) {
+            $path = self::enabled() ? self::copy_path($url) : '';
+            return '' !== $path ? (new self())->file_url($path) : '';
+        }
+
+        /** Get the path of this server's copy of $url, downloading it when needed ('' when it cannot). */
+        public static function copy_path($url) {
             $url = self::normalise($url);
-            if ('' === $url || !self::enabled() || self::is_local($url) || self::is_drive($url)) {
+            if ('' === $url || self::is_local($url) || self::is_drive($url)) {
                 return '';
             }
 
@@ -108,7 +115,7 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
             };
 
             $cached = $fresh();
-            if ('' === $cached && $fetch && false === get_transient($self->fail_key($url))) {
+            if ('' === $cached && false === get_transient($self->fail_key($url))) {
                 $lock = 'pdfp_remote_lock_' . self::sign($url);
                 // Another request is already downloading it: don't hold this one open waiting. The caller
                 // falls back to the original link (or the older copy below) and the next request finds it ready.
@@ -128,7 +135,7 @@ if (!class_exists('PDFPro\Rest\PDFP_RemoteProxy')) {
                 $cached = $self->cached_file($url);
             }
 
-            return $cached ? $self->file_url($cached) : '';
+            return (string) $cached;
         }
 
         public function sign_for_editor(\WP_REST_Request $request) {

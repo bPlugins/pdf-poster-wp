@@ -496,6 +496,50 @@ if (!class_exists('PDFPro\Helper\PDFP_Functions')) {
             return $clean;
         }
 
+        /**
+         * One CSS colour: hex, a colour name, rgb()/rgba()/hsl()/hsla() or var(--name). Anything else gives ''.
+         * Same rules as src/hooks/utils/safeCss.js: change both together.
+         */
+        public static function pdfp_css_color($value)
+        {
+            $value = is_string($value) ? trim($value) : '';
+            return preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([0-9a-z.%, \/+-]+\)|var\(--[\w-]+\))$/iD', $value) ? $value : '';
+        }
+
+        /** Button padding: four numbers in pixels, or a saved string of one to four sizes. Anything else gives ''. */
+        public static function pdfp_css_padding($value)
+        {
+            if (is_array($value)) {
+                $clean = array();
+                foreach (array('top', 'right', 'bottom', 'left') as $side) {
+                    if (!isset($value[$side]) || !is_scalar($value[$side]) || !preg_match('/^\d+(\.\d+)?$/D', trim((string) $value[$side]))) {
+                        return '';
+                    }
+                    $clean[$side] = $value[$side];
+                }
+                return $clean;
+            }
+
+            $value = is_string($value) ? strtolower(trim($value)) : '';
+            $size = '(0|\d+(\.\d+)?(px|%|vh|vw|em|rem|vmin|vmax|svh|lvh|dvh|ch|ex|pt|pc|cm|mm|in))';
+            return preg_match('/^' . $size . '(\s+' . $size . '){0,3}$/D', $value) ? $value : '';
+        }
+
+        /** A button's saved look (background, color, fontSize, padding) with every invalid value and unknown key dropped. */
+        public static function pdfp_button_style($style)
+        {
+            $style = is_array($style) ? $style : array();
+
+            return array_filter(array(
+                'background' => self::pdfp_css_color($style['background'] ?? ''),
+                'color' => self::pdfp_css_color($style['color'] ?? ''),
+                'fontSize' => self::pdfp_css_size($style['fontSize'] ?? ''),
+                'padding' => self::pdfp_css_padding($style['padding'] ?? ''),
+            ), function ($value) {
+                return '' !== $value;
+            });
+        }
+
         /** Text alignment for the viewer: left, center or right; anything else gives $default. */
         public static function pdfp_text_align($value, $default = 'left')
         {

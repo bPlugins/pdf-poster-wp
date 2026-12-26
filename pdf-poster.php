@@ -95,6 +95,11 @@ else {
     pdfp_fs()->add_filter('pricing_url', 'pdfp_fs_pricing_url');
     pdfp_fs()->add_filter('checkout_url', 'pdfp_fs_pricing_url');
     add_action('admin_enqueue_scripts', 'pdfp_fs_upgrade_same_tab');
+
+    // The icon on Freemius's screens. Without this, Freemius copies one into its own folder inside the plugin.
+    pdfp_fs()->add_filter('plugin_icon', function () {
+      return PDFPRO_PATH . 'assets/admin/img/pdf-poster-icon.png';
+    });
     do_action('pdfp_fs_loaded');
   }
 

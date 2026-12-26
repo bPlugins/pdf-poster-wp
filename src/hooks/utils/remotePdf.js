@@ -49,23 +49,26 @@ async function signInEditor(fileUrl) {
 
 const pending = new Map();
 
-/** Get the URL a viewer should load for `fileUrl`. */
-export function resolveRemotePdf(fileUrl, proxyUrl) {
+/**
+ * Get the URL a viewer should load for `fileUrl`.
+ * With `ownCopyOnly` the browser never contacts the other server: this site's copy, or "" when there is none.
+ */
+export function resolveRemotePdf(fileUrl, proxyUrl, ownCopyOnly = false) {
   if (!isCrossOriginPdf(fileUrl)) return Promise.resolve(fileUrl);
 
-  const key = fileUrl;
+  const key = `${ownCopyOnly ? 1 : 0}|${fileUrl}`;
   if (!pending.has(key)) {
     const request = (async () => {
-      if (await browserCanFetch(fileUrl)) return fileUrl;
+      if (!ownCopyOnly && (await browserCanFetch(fileUrl))) return fileUrl;
 
       const proxy = proxyUrl || (await signInEditor(fileUrl));
-      if (!proxy) return fileUrl;
+      if (!proxy) return ownCopyOnly ? "" : fileUrl;
 
       const response = await fetch(toSiteRelativeUrl(proxy), { method: "HEAD", credentials: "same-origin" });
       if (!response.ok) {
         const reason = response.headers.get("X-PDFP-Remote-Error") || "";
         console.warn(`PDF Poster: the PDF at ${fileUrl} could not be loaded through this site (HTTP ${response.status}${reason ? `, ${reason}` : ""}).`);
-        return fileUrl;
+        return ownCopyOnly ? "" : fileUrl;
       }
       return response.url;
     })();

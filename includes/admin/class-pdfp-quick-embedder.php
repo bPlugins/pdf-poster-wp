@@ -82,7 +82,6 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			));
 
 			// One flat CSF section: generator, the free settings under subheadings, the Pro list.
-			// Every Printing & Protection setting is Pro, so that group appears only in the Pro list.
 			\CSF::createSection(self::OPTION, array(
 				'title' => __('Quick Embedder', 'pdf-poster'),
 				'fields' => array_merge(
@@ -411,13 +410,12 @@ if (!class_exists('PDFPro\Admin\PDFP_Quick_Embedder')) {
 			return array();
 		}
 
-		/** The Pro-only Quick Embedder settings, shown once as a locked list (free's pattern for Pro features). */
+		/**
+		 * The Pro-only Quick Embedder settings, shown once as a locked list (free's pattern for Pro features).
+		 * Never name anything free offers elsewhere (printing, viewer theme, Google Doc Viewer, fullscreen label).
+		 */
 		private function pro_features() {
 			return Utils::pro_feature_list(array(
-				__('Viewer Theme (Light, Dark, Auto)', 'pdf-poster'),
-				__('Enable Printing', 'pdf-poster'),
-				__('Default Browser Viewer Support', 'pdf-poster'),
-				__('Custom Fullscreen Label', 'pdf-poster'),
 				__('Open Fullscreen in New Tab', 'pdf-poster'),
 				__('Advanced Content Protection (Disable Right-Click)', 'pdf-poster'),
 				__('Suppress Blocked Warning Alerts', 'pdf-poster'),
