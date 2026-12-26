@@ -1,79 +1,52 @@
-import { useEffect, useState } from "react";
-import getPadding from "../../../../hooks/utils/getPadding";
+import { cssAlign, cssColor, cssIdent, cssPadding, cssSize } from "../../../../hooks/utils/safeCss";
 
-export default function Style({ attributes, id = 'pdfp' }) {
-  const [CSS, setCSS] = useState(null);
+/** "name: value;" for every property whose value passed its check; the others are left out. */
+const declare = (props, suffix = "") =>
+  Object.entries(props)
+    .filter(([, value]) => value)
+    .map(([name, value]) => `${name}: ${value}${suffix};`)
+    .join(" ");
 
-  const { height, popupBtnStyle: sss, popupOptions: rawPopupOptions, width, alignment, btnStyles: rawBtnStyles } = attributes;
-  const popupOptions = rawPopupOptions || {};
-  const btnStyle = popupOptions.btnStyle || {};
-  const buttonStyle = rawBtnStyles || btnStyle || {};
+const buildCSS = ({ height, width, alignment, popupBtnStyle, popupOptions, btnStyles }, id) => {
+  const popup = popupOptions || {};
+  const button = btnStyles || popup.btnStyle || {};
+  const size = (device) => ({
+    height: cssSize(height?.[device] || height),
+    width: cssSize(width?.[device] || width),
+  });
+  const buttonLook = (style) => ({
+    padding: cssPadding(style?.padding),
+    color: cssColor(style?.color),
+    background: cssColor(style?.background),
+  });
 
+  // The size skips .pdfp_fullscreen_opened: with !important on mobile it would beat the CSS fullscreen.
+  const viewer = `#${id} .pdfp_wrapper:not(.pdfp_fullscreen_opened) .iframe_wrapper`;
 
-  useEffect(() => {
-    // !important on mobile) they would beat the CSS fullscreen and keep the inline size.
-    let CSS = `
-    .${id} .cta_wrapper a, 
-    .${id} .cta_wrapper button, 
-    .${id} .popup-btn{
-      padding: ${getPadding(buttonStyle.padding)}
-      color: ${buttonStyle.color}; 
-      background: ${buttonStyle.background}; 
-      border-radius: 3px;
-      border:0;
-      cursor: pointer;
-      font-size: ${buttonStyle.fontSize};
-      min-height: 0px;
-      line-height: 1.35em;
-      text-transform: initial;
-    }
-    #${id} {
-        display: flex;
-        justify-content: ${alignment};
-    }
-    #${id} .pdfp_wrapper {
-      width: 100%;
-    }
-    
-    #${id} .pdfp_wrapper:not(.pdfp_fullscreen_opened) .iframe_wrapper {
-      height: ${height?.desktop || height};
-      width: ${width?.desktop || width};
-    }
-     
-        #${id} .pdfp_wrapper iframe {
-          height: 100%;
-          width: 100%;
-        }
-    .${id} .popup-trigger {
-    display: flex;
-      justify-content: ${popupOptions.triggerAlignment};
-    }
-    .${id} .popup-trigger img, .${id} .popup-trigger-text {
-      height: ${popupOptions.imageHeight};
-      width: ${popupOptions.imageWidth};
-    }
-    .${id}btn {
-      background: ${sss?.background}; 
-      color: ${sss?.color}; 
-      padding: ${getPadding(sss?.padding)}
-    } `.replace(/\s\s+/g, " ").trim();
+  const rules = [
+    `.${id} .cta_wrapper a, .${id} .cta_wrapper button, .${id} .popup-btn { ${declare({ ...buttonLook(button), "font-size": cssSize(button.fontSize) })} border-radius: 3px; border: 0; cursor: pointer; min-height: 0px; line-height: 1.35em; text-transform: initial; }`,
+    `#${id} { display: flex; ${declare({ "justify-content": cssAlign(alignment) })} }`,
+    `#${id} .pdfp_wrapper { width: 100%; }`,
+    `${viewer} { ${declare(size("desktop"))} }`,
+    `#${id} .pdfp_wrapper iframe { height: 100%; width: 100%; }`,
+    `.${id} .popup-trigger { display: flex; ${declare({ "justify-content": cssAlign(popup.triggerAlignment) })} }`,
+    `.${id} .popup-trigger img, .${id} .popup-trigger-text { ${declare({ height: cssSize(popup.imageHeight), width: cssSize(popup.imageWidth) })} }`,
+    `.${id}btn { ${declare(buttonLook(popupBtnStyle))} }`,
+  ];
 
-    if (typeof height === 'object') {
-      CSS += ` @media only screen and (max-width: 1024px) {
-        #${id} .pdfp_wrapper:not(.pdfp_fullscreen_opened) .iframe_wrapper {
-          height: ${height.tablet || height};
-          width: ${width.tablet || width};
-        }
-      }
-      @media only screen and (max-width: 640px) {
-        #${id} .pdfp_wrapper:not(.pdfp_fullscreen_opened) .iframe_wrapper{
-          height: ${height.mobile || height} !important;
-          width: ${width.mobile || width} !important;
-        }
-      }`.replace(/\s\s+/g, " ").trim();
-    }
-    setCSS(CSS);
-  }, [sss, id, height, buttonStyle, width, alignment, popupOptions]);
+  if (height && typeof height === "object") {
+    rules.push(
+      `@media only screen and (max-width: 1024px) { ${viewer} { ${declare(size("tablet"))} } }`,
+      `@media only screen and (max-width: 640px) { ${viewer} { ${declare(size("mobile"), " !important")} } }`
+    );
+  }
 
-  return <style>{CSS}</style>;
+  return rules.join(" ");
+};
+
+export default function Style({ attributes, id = "pdfp" }) {
+  // On the front end the attributes and the id come from the page's markup, which any author can type.
+  const safeId = cssIdent(id);
+
+  return safeId ? <style>{buildCSS(attributes, safeId)}</style> : null;
 }

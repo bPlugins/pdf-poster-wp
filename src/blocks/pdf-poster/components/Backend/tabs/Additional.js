@@ -18,8 +18,13 @@ const Additional = ({ attributes, setAttributes }) => {
             />
             <TextareaControl
                 label={__("CSS", "pdf-poster")}
-                help={__("Custom CSS for this block only. Loads on the front end as well as here in the editor.", "pdf-poster")}
+                help={
+                    window.pdfp?.canCustomCss
+                        ? __("Custom CSS for this block only. Loads on the front end as well as here in the editor.", "pdf-poster")
+                        : __("Only Administrators and Editors can add or change custom CSS. Any CSS already set here keeps working.", "pdf-poster")
+                }
                 value={additional?.CSS}
+                disabled={!window.pdfp?.canCustomCss}
                 onChange={(CSS) => setAttributes({ additional: { ...additional, CSS } })}
             />
         </PanelBody>

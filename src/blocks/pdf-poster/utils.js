@@ -69,8 +69,8 @@ export function hasFlipbookEngine() {
     return !!pdfp.hasFlipbookEngine;
   }
 
-  if (typeof fpdfAdmin !== "undefined" && fpdfAdmin && "hasFlipbookEngine" in fpdfAdmin) {
-    return !!fpdfAdmin.hasFlipbookEngine;
+  if (typeof pdfpAdmin !== "undefined" && pdfpAdmin && "hasFlipbookEngine" in pdfpAdmin) {
+    return !!pdfpAdmin.hasFlipbookEngine;
   }
 
   return typeof window !== "undefined" && !!window.jQuery?.fn?.flipBook;

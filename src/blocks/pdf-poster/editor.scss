@@ -451,70 +451,6 @@ button[bisactive="true"] svg {
   width: 100%;
 }
 
-.pdfp-analytics-locked {
-  display: block;
-  cursor: pointer;
-  border: 1px dashed #cfdaea;
-  background: #f8fafc;
-  padding: 10px 11px 2px;
-  margin-bottom: 10px;
-  color: inherit;
-  text-decoration: none;
-
-  &:hover,
-  &:focus {
-    border-color: #146ef5;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .pdfp-analytics-stat {
-    border-top-color: #cbd5e1;
-  }
-
-  .pdfp-analytics-value {
-    color: #cbd5e1;
-  }
-
-  .pdfp-analytics-note {
-    margin-bottom: 8px;
-  }
-}
-
-.pdfp-analytics-lockline {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #8a4b00;
-
-  em {
-    margin-left: auto;
-    font-style: normal;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    color: #7c8ba1;
-  }
-}
-
-.pdfp-analytics-lockglyph {
-  width: 9px;
-  height: 11px;
-  flex: none;
-}
-
-.pdfp-analytics-veil {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 6px 0 2px;
-  filter: blur(3px);
-  opacity: 0.45;
-}
-
 .pdfp-analytics-note {
   margin: 0 0 10px;
   font-size: 12px;
@@ -565,10 +501,6 @@ button[bisactive="true"] svg {
       box-shadow: none !important;
     }
   }
-}
-
-.pdfpProIdentifier {
-  opacity: 0.75;
 }
 
 .pdfp-coming-soon-card {
@@ -727,94 +659,6 @@ button[bisactive="true"] svg {
       font-size: inherit;
       line-height: inherit;
       vertical-align: baseline;
-    }
-  }
-
-  .pdfp-wm-locked {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin: 2px 0 0;
-    padding: 10px 12px;
-    border: 0;
-    border-left: 3px solid #3858e9;
-    border-radius: 0 2px 2px 0;
-    background: #f0f6fc;
-    box-shadow: none;
-
-    &__badge {
-      flex: none;
-      display: grid;
-      place-items: center;
-      width: 16px;
-      height: 16px;
-      margin-top: 1px;
-      border-radius: 0;
-      background: none;
-      color: #3858e9;
-
-      svg { width: 14px; height: 14px; }
-    }
-
-    &__body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    &__h {
-      margin: 0 0 7px;
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.4;
-      letter-spacing: .02em;
-      text-transform: uppercase;
-      color: #1e1e1e;
-    }
-
-    &__list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-
-      li {
-        padding: 2px 8px;
-        border: 1px solid #dcdcde;
-        border-radius: 99px;
-        background: #fff;
-        font-size: 11px;
-        font-weight: 400;
-        color: #3c434a;
-      }
-    }
-
-    &__sub {
-      margin: 8px 0 0;
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: #757575;
-
-      b { color: #1e1e1e; font-weight: 600; }
-    }
-
-    &__go {
-      flex: 0 0 100%;
-      margin: 8px 0 0 25px;
-      padding: 0;
-      border: 0;
-      background: none;
-      text-align: left;
-      color: #3858e9;
-      cursor: pointer;
-      font-size: 11.5px;
-      font-weight: 500;
-      text-decoration: underline;
-
-      &:hover { color: #2b45c4; }
-      &:focus-visible { outline: 2px solid #1e1e1e; outline-offset: 2px; }
     }
   }
 
@@ -1186,28 +1030,6 @@ button[bisactive="true"] svg {
 
     p { margin: 0; font-size: 11.5px; line-height: 1.5; color: #3c434a; }
     strong { color: #1e1e1e; }
-  }
-}
-
-.pdfp-wm-thumb.is-pro {
-  position: relative;
-
-  img { opacity: 0.45; }
-  em { opacity: 0.6; }
-
-  .pdfp-wm-thumb__pro {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    background: #146ef5;
-    color: #fff;
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 2px 5px;
-    pointer-events: none;
   }
 }
 

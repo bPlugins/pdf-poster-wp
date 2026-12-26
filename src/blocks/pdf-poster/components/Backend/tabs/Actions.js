@@ -37,7 +37,7 @@ const Actions = ({ setAttributes, attributes }) => {
             )}
 
             <Notice status='premium' isIcon={true}>
-                {__('Unlock a custom Download Button label, a Print button in the action bar, opening the fullscreen view in a new tab, and moving the action buttons to the bottom of the viewer—available exclusively in Premium.', "pdf-poster")}
+                {__('PDF Poster Pro adds a custom Download Button label, a Print button in the action bar, opening the fullscreen view in a new tab, and moving the action buttons to the bottom of the viewer.', "pdf-poster")}
             </Notice>
         </PanelBody>
     )

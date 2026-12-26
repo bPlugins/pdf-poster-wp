@@ -77,10 +77,13 @@ const flush = () => {
 };
 
 /** Add an event to the queue. */
-const enqueue = (doc, type, immediate = false, origin = 0) => {
+const enqueue = (doc, type, immediate = false, origin = 0, sig = "") => {
   if (!canTrack() || !doc || ALLOWED.indexOf(type) === -1) return;
 
-  queue.push(origin > 0 ? { doc, type, origin } : { doc, type });
+  const event = { doc, type };
+  if (sig) event.sig = sig;
+  if (origin > 0) event.origin = origin;
+  queue.push(event);
 
   if (immediate) {
     flush();
@@ -105,6 +108,7 @@ if (typeof window !== "undefined" && !window.__pdfpTrackBound) {
 const useTracking = ({ enabled = true, targetRef, ready = true }) => {
   const docRef = useRef("");
   const originRef = useRef(0);
+  const sigRef = useRef("");
   const viewSent = useRef(false);
 
   useEffect(() => {
@@ -112,6 +116,7 @@ const useTracking = ({ enabled = true, targetRef, ready = true }) => {
     const holder = targetRef.current.closest("[data-pdfp-doc]");
     docRef.current = holder?.getAttribute("data-pdfp-doc") || "";
     originRef.current = parseInt(holder?.getAttribute("data-pdfp-origin") || "0", 10) || 0;
+    sigRef.current = holder?.getAttribute("data-pdfp-sig") || "";
   }, [enabled, ready, targetRef]);
 
   useEffect(() => {
@@ -123,7 +128,7 @@ const useTracking = ({ enabled = true, targetRef, ready = true }) => {
     if (typeof IntersectionObserver === "undefined") {
       if (!viewSent.current && docRef.current) {
         viewSent.current = true;
-        enqueue(docRef.current, "view", false, originRef.current);
+        enqueue(docRef.current, "view", false, originRef.current, sigRef.current);
       }
       return;
     }
@@ -148,7 +153,7 @@ const useTracking = ({ enabled = true, targetRef, ready = true }) => {
                 timer = null;
                 if (viewSent.current || !docRef.current) return;
                 viewSent.current = true;
-                enqueue(docRef.current, "view", false, originRef.current);
+                enqueue(docRef.current, "view", false, originRef.current, sigRef.current);
                 observer.disconnect();
               }, VISIBLE_MS);
             }
@@ -179,7 +184,7 @@ const useTracking = ({ enabled = true, targetRef, ready = true }) => {
       const iframe = targetRef?.current?.querySelector("iframe");
       if (!iframe || event.source !== iframe.contentWindow) return;
 
-      enqueue(docRef.current, data.event, data.event === "download", originRef.current);
+      enqueue(docRef.current, data.event, data.event === "download", originRef.current, sigRef.current);
     };
 
     window.addEventListener("message", onMessage);
@@ -188,7 +193,7 @@ const useTracking = ({ enabled = true, targetRef, ready = true }) => {
 
   return (type) => {
     if (!enabled) return;
-    enqueue(docRef.current, type, type === "download", originRef.current);
+    enqueue(docRef.current, type, type === "download", originRef.current, sigRef.current);
   };
 };
 

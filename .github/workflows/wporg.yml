@@ -40,7 +40,7 @@ env:
   NODE_VERSION: '20'
   INSTALL_COMMAND: npm ci --legacy-peer-deps   # react-dom 19 is a dependency, @wordpress/scripts 27 asks for react-dom 18 as a peer
   BUILD_COMMAND: npm run build         # must leave the release zip at ZIP_FILE
-  ZIP_FILE: zip/pdf-poster.zip         # relative to the plugin folder; default <slug>.zip
+  ZIP_FILE: pdf-poster.zip             # relative to the plugin folder; default <slug>.zip
   BPL_TOOLS_REF: d50071e4b306ee2ae7deacc85674fed62599daea  # 40-char commit of bPlugins/bpl-tools, only when src/ imports ../bpl-tools
   PLUGIN_CHECK_STRICT: 'true'          # warnings fail Plugin Check too
   CHECK_LINKS: 'true'                  # readme links that return 404 fail

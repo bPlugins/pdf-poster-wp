@@ -2,3 +2,7 @@ node_modules
 /vendor
 .DS_Store
 todo.txt
+
+# Build output and binaries: made by npm run build / composer, never committed
+/composer.phar
+/pdf-poster.zip

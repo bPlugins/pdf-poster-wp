@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 export default function Header({ attributes, source, RichText, setAttributes, __, wrapper, previewSrc, showActions = true, showTitle = true, isImagesFlipbook = false, onTrack }) {
-  const { downloadButton, protect, downloadButtonText, fullscreenButton, fullscreenButtonText, showName, titleFontSize, title, adobeEmbedder, newWindow, actionsPosition } = attributes;
+  const { downloadButton, protect, downloadButtonText, fullscreenButton, fullscreenButtonText, showName, titleFontSize, title, adobeEmbedder } = attributes;
 
   useEffect(() => { }, []);
 
@@ -35,8 +35,8 @@ export default function Header({ attributes, source, RichText, setAttributes, __
 
   return (
     <>
-      {normalizedViewer !== "adobe" && (
-        <div className={`pdfp_header pdfp_header_${actionsPosition}`}>
+      {(
+        <div className="pdfp_header pdfp_header_top">
           {showName && showTitle && <RichText tagName="p" value={title} allowedFormats={[]} style={{ fontSize: titleFontSize, margin: "20px" }} onChange={(title) => setAttributes({ title })} placeholder={__("Title", "pdf-poster")} />}
           {((downloadButton && !isImagesFlipbook) || fullscreenButton) && !protect && showActions && (
             <div className="cta_wrapper">
@@ -64,11 +64,7 @@ export default function Header({ attributes, source, RichText, setAttributes, __
                   href={isImagesFlipbook ? "#" : (normalizedViewer === "flipbook" ? source : previewSrc)}
                   rel="noreferrer" 
                   onClick={manageDownload} 
-                  target={(() => {
-                    let target = "_self";
-                    target = newWindow ? "blank" : "_self";
-                    return target;
-                  })()}
+                  target="_self"
                 >
                   {(() => {
                     let label = "View Fullscreen";
