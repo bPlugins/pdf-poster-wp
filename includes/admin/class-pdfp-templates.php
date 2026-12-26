@@ -4,7 +4,7 @@ namespace PDFPro\Admin;
 
 use PDFPro\Helper\PDFP_Functions as Utils;
 use PDFPro\Base\PDFP_EnqueueAssets as Assets;
-use PDFPro\Rest\PDFP_Cover as Cover;
+use PDFPro\Rest\PDFP_Track as Track;
 use PDFPro\Rest\PDFP_RemoteProxy as RemoteProxy;
 
 if (!defined('ABSPATH')) {
@@ -20,20 +20,19 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		const SKIP_ON_NEW_META = 'pdfp_templates_skip_on_new';
 		const BUNDLE = 'assets/templates/templates.json';
 		const THUMBS = 'assets/templates/thumbs/';
-		/** Uploads folder for this server's copies of the sample covers. */
-		const COVER_DIR = 'pdfp-templates';
+		/** Uploads folder for this server's copies of the sample PDFs and covers. They are not Media Library items. */
+		const SAMPLE_DIR = 'pdfp-templates';
 		const COVER_MAX_BYTES = 500 * KB_IN_BYTES;
 		/** The site the sample PDFs and their covers come from. */
 		const HOST = 'templates.bplugins.com';
-		/** Sample PDF file name => its Media Library copy. */
-		const MEDIA_OPTION = 'pdfp_template_media';
 
 		public function register() {
 			add_action('template_redirect', array($this, 'maybe_render_preview'));
 			add_filter('pdfp_block_cover', array($this, 'template_cover'), 20, 2);
 			add_filter('render_block_data', array($this, 'drop_sample_popup_image'));
 			add_filter('csf__fpdf_save', array($this, 'clear_sample_popup_image'));
-			add_filter('csf__fpdf_save', array($this, 'save_sample_to_media'), 20);
+			add_filter('csf__fpdf_save', array($this, 'save_local_sample'), 20);
+			add_action(Track::PRUNE_HOOK, array($this, 'delete_unused_samples'));
 			add_action('rest_api_init', array($this, 'register_routes'));
 
 			if (!is_admin()) {
@@ -319,8 +318,23 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return $covers[$name] ?? null;
 		}
 
-		private static function cover_path($name) {
-			return trailingslashit(wp_get_upload_dir()['basedir']) . self::COVER_DIR . '/' . $name;
+		private static function sample_path($name) {
+			return trailingslashit(wp_get_upload_dir()['basedir']) . self::SAMPLE_DIR . '/' . $name;
+		}
+
+		private static function sample_url($name) {
+			return trailingslashit(wp_get_upload_dir()['baseurl']) . self::SAMPLE_DIR . '/' . rawurlencode($name);
+		}
+
+		private static function make_sample_dir() {
+			$index = self::sample_path('index.php');
+			if (!wp_mkdir_p(dirname($index))) {
+				return false;
+			}
+			if (!file_exists($index)) {
+				Utils::filesystem()->put_contents($index, "<?php\n// Silence is golden.\n", 0644);
+			}
+			return true;
 		}
 
 		/**
@@ -333,14 +347,14 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			if (!$sample) {
 				return '';
 			}
-			$path = self::cover_path($name);
+			$path = self::sample_path($name);
 			if (file_exists($path)) {
 				return $path;
 			}
 
 			// One try at a time, and none for two minutes after a failure.
 			$wait = 'pdfp_template_cover_' . md5($name);
-			if (!$fetch || get_transient($wait) || !wp_mkdir_p(dirname($path))) {
+			if (!$fetch || get_transient($wait) || !self::make_sample_dir()) {
 				return '';
 			}
 			set_transient($wait, 1, 2 * MINUTE_IN_SECONDS);
@@ -366,7 +380,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		private static function local_cover($url, $fetch = false) {
 			$name = wp_basename((string) wp_parse_url((string) $url, PHP_URL_PATH));
 			if ('' !== self::cover_file($url, $fetch)) {
-				return trailingslashit(wp_get_upload_dir()['baseurl']) . self::COVER_DIR . '/' . rawurlencode($name);
+				return self::sample_url($name);
 			}
 			$sample = self::sample_cover($name);
 			if (!$sample) {
@@ -404,86 +418,114 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return (string) preg_replace('/\.pdf$/i', '.jpg', (string) wp_parse_url((string) $pdf_url, PHP_URL_PATH));
 		}
 
-		/** The Media Library copy of a sample PDF made by an earlier import, or 0. */
-		public static function sample_media_id($url) {
-			if (!self::is_sample_pdf($url)) {
-				return 0;
+		/** The template site's address of the sample PDF behind $url (that address, or this site's copy of it), or ''. */
+		private static function sample_source($url) {
+			if (self::is_sample_pdf($url)) {
+				return $url;
 			}
-			$map = get_option(self::MEDIA_OPTION);
-			$id = is_array($map) ? (int) ($map[wp_basename((string) wp_parse_url($url, PHP_URL_PATH))] ?? 0) : 0;
-			return $id && Cover::is_pdf($id) ? $id : 0;
+			$path = is_string($url) ? (string) wp_parse_url($url, PHP_URL_PATH) : '';
+			if (self::SAMPLE_DIR !== wp_basename(dirname($path))) {
+				return '';
+			}
+			foreach (self::bundle()['templates'] as $t) {
+				$source = is_array($t['design'] ?? null) ? (string) ($t['design']['source'] ?? '') : '';
+				if ('' !== $source && wp_basename((string) wp_parse_url($source, PHP_URL_PATH)) === wp_basename($path)) {
+					return $source;
+				}
+			}
+			return '';
 		}
 
 		/**
-		 * Copy a sample PDF into the Media Library, with its cover, so visitors load both from this site.
-		 * Each sample is copied once and reused by later imports. Runs only on a click (Import, or Save on a
-		 * poster that still links to the sample). Returns the attachment id, or 0 when no copy could be made.
+		 * The address of this site's copy of a sample PDF ('' when there is none). With $fetch, a missing copy and its
+		 * cover are downloaded once, then reused by every poster: on Import, and on Save of a poster that still links
+		 * to the template site.
 		 */
-		private static function sample_to_media($url) {
-			$id = self::sample_media_id($url);
-			if (!self::is_sample_pdf($url) || !current_user_can('upload_files')) {
-				return $id;
+		private static function local_sample($url, $fetch = false) {
+			$source = self::sample_source($url);
+			if ('' === $source) {
+				return '';
 			}
-			if ($id) {
-				self::add_sample_cover($id, $url);
-				return $id;
+			$name = sanitize_file_name(wp_basename((string) wp_parse_url($source, PHP_URL_PATH)));
+			$path = self::sample_path($name);
+			if ($fetch) {
+				if (!file_exists($path)) {
+					$copy = RemoteProxy::copy_path($source);
+					if ('' === $copy || !self::make_sample_dir() || !Utils::filesystem()->copy($copy, $path, true, 0644)) {
+						return '';
+					}
+				}
+				self::cover_file(self::cover_name($source), true);
 			}
-			$path = RemoteProxy::copy_path($url);
-			if ('' === $path) {
-				return 0;
-			}
-
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-
-			$name = sanitize_file_name(wp_basename((string) wp_parse_url($url, PHP_URL_PATH)));
-			$tmp = wp_tempnam($name);
-			if (!$tmp || !Utils::filesystem()->copy($path, $tmp, true)) {
-				return 0;
-			}
-			$id = media_handle_sideload(array('name' => $name, 'tmp_name' => $tmp), 0);
-			if (is_wp_error($id)) {
-				wp_delete_file($tmp);
-				return 0;
-			}
-
-			self::add_sample_cover((int) $id, $url);
-
-			$map = get_option(self::MEDIA_OPTION);
-			$map = is_array($map) ? $map : array();
-			$map[wp_basename((string) wp_parse_url($url, PHP_URL_PATH))] = (int) $id;
-			update_option(self::MEDIA_OPTION, $map, false);
-
-			return (int) $id;
+			return file_exists($path) ? self::sample_url($name) : '';
 		}
 
-		/** Give the Media Library copy of a sample PDF its cover, unless it already has one. */
-		private static function add_sample_cover($id, $url) {
-			$cover = Cover::cover_id($id) ? '' : self::cover_file(self::cover_name($url), true);
-			if ('' !== $cover) {
-				Cover::add_from_file($id, $cover);
+		/**
+		 * What the viewer should open for $url: null when it is not a sample PDF, else array(address, is it this site's
+		 * copy?). When the copy is missing (an older poster, or a deleted file) the address is the template site's one,
+		 * which the viewer only reaches through this server.
+		 */
+		public static function resolve_sample($url) {
+			$source = self::sample_source($url);
+			if ('' === $source) {
+				return null;
 			}
+			$local = self::local_sample($source);
+			return '' !== $local ? array($local, true) : array($source, false);
 		}
 
-		/** Posters imported before 2.7.3 link to the sample PDF: once saved, they use a Media Library copy. */
-		public function save_sample_to_media($data) {
-			if (is_array($data) && is_string($data['source'] ?? null) && self::is_sample_pdf($data['source'])) {
-				$id = self::sample_to_media($data['source']);
-				if ($id) {
-					$data['source'] = (string) wp_get_attachment_url($id);
+		/** Posters imported before 2.7.3 link to the template site: once saved, they use this site's copy. */
+		public function save_local_sample($data) {
+			if (is_array($data) && self::is_sample_pdf($data['source'] ?? null)) {
+				$local = self::local_sample($data['source'], true);
+				if ('' !== $local) {
+					$data['source'] = $local;
 				}
 			}
 			return $data;
 		}
 
-		/** Posters still linked to a sample PDF show that sample's cover, from this site. */
+		/** Nightly: delete the copy of a sample, and its cover, once nothing on the site names it any more. */
+		public function delete_unused_samples() {
+			global $wpdb;
+			$samples = array();
+			foreach (array_merge((array) glob(self::sample_path('*.pdf')), (array) glob(self::sample_path('*.jpg'))) as $file) {
+				if (!$file) {
+					continue;
+				}
+				$samples[pathinfo($file, PATHINFO_FILENAME)][] = $file;
+			}
+
+			foreach ($samples as $name => $copies) {
+				// Fresh copies stay: a preview or an import may be using them right now.
+				if (max(array_map('filemtime', $copies)) > time() - DAY_IN_SECONDS) {
+					continue;
+				}
+				// Any mention counts, in any status and any plugin's data: keeping a file too long is harmless.
+				$like = '%' . $wpdb->esc_like($name . '.') . '%';
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$used = $wpdb->get_var($wpdb->prepare(
+					"SELECT EXISTS (SELECT 1 FROM {$wpdb->postmeta} WHERE meta_value LIKE %s)
+						OR EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE post_content LIKE %s)
+						OR EXISTS (SELECT 1 FROM {$wpdb->options} WHERE option_value LIKE %s)",
+					$like,
+					$like,
+					$like
+				));
+				// Only a clear "no" deletes: a failed query returns null.
+				if ('0' === (string) $used) {
+					array_map('wp_delete_file', $copies);
+				}
+			}
+		}
+
+		/** Posters that show a sample PDF get that sample's cover, from this site. */
 		public function template_cover($found, $attributes = array()) {
 			if (is_array($found) && !empty($found['src'])) {
 				return $found;
 			}
-			$file = (string) ($attributes['file'] ?? '');
-			$cover = self::is_sample_pdf($file) ? self::local_cover(self::cover_name($file)) : '';
+			$source = self::sample_source((string) ($attributes['file'] ?? ''));
+			$cover = '' !== $source ? self::local_cover(self::cover_name($source)) : '';
 			return '' !== $cover ? array('src' => $cover) : $found;
 		}
 
@@ -674,8 +716,8 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** This site's copy of a template's sample PDF ('' when it has none and cannot make one). */
 		private static function local_copy($source) {
-			$id = self::sample_media_id($source);
-			return $id ? (string) wp_get_attachment_url($id) : (string) RemoteProxy::copy_url($source);
+			$local = self::local_sample($source);
+			return '' !== $local ? $local : (string) RemoteProxy::copy_url($source);
 		}
 
 		/** Remember whether this user wants the Templates popup when they click Add New PDF. */
@@ -705,19 +747,18 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 			$design = $template['design'];
 			// The poster gets this site's own copy of the sample PDF, never a link to the template site.
-			$pdf_id = self::sample_to_media((string) ($design['source'] ?? ''));
+			$source = self::local_sample((string) ($design['source'] ?? ''), true);
 			$transfer = new PDFP_SettingsTransfer();
 			$result = $transfer->apply(array(
 				'format' => PDFP_SettingsTransfer::FORMAT,
 				'title' => (string) ($design['title'] ?? $template['title'] ?? ''),
-				'source' => $pdf_id ? (string) wp_get_attachment_url($pdf_id) : '',
-				'source_id' => $pdf_id,
+				'source' => $source,
 				'settings' => self::without_sample_popup_image((array) ($design['settings'] ?? array()), (string) ($design['cover'] ?? '')),
 			), 0, true);
 			if (is_wp_error($result)) {
 				wp_send_json_error(array('message' => $result->get_error_message()));
 			}
-			if (!$pdf_id) {
+			if ('' === $source) {
 				$result['redirect'] = add_query_arg('pdfp_imported', 'no-pdf', $result['redirect']);
 			}
 

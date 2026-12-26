@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T10:10:01+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:32:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pdf-poster\n"
@@ -132,7 +132,7 @@ msgid "Open PDF"
 msgstr ""
 
 #: includes/admin/class-pdfp-adminskin.php:193
-#: includes/admin/class-pdfp-templates.php:114
+#: includes/admin/class-pdfp-templates.php:113
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -173,7 +173,7 @@ msgstr ""
 #: includes/admin/class-pdfp-adminskin.php:265
 #: includes/admin/class-pdfp-adminskin.php:314
 #: includes/admin/class-pdfp-adminskin.php:373
-#: includes/admin/class-pdfp-templates.php:184
+#: includes/admin/class-pdfp-templates.php:183
 #: includes/base/class-pdfp-pdfposter.php:61
 #: includes/base/class-pdfp-pdfposter.php:62
 msgid "Add New PDF"
@@ -387,7 +387,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-autothumbnail.php:163
 #: includes/integrations/elementor/class-pdfp-elementor-widget.php:332
-#: includes/rest/class-pdfp-cover.php:609
+#: includes/rest/class-pdfp-cover.php:597
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Open document"
@@ -576,7 +576,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-chatbot.php:99
 #: includes/admin/class-pdfp-quick-embedder.php:329
-#: includes/admin/class-pdfp-templates.php:163
+#: includes/admin/class-pdfp-templates.php:162
 msgid "Close"
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:71
 #: includes/admin/class-pdfp-metabox.php:111
-#: includes/admin/class-pdfp-templates.php:140
+#: includes/admin/class-pdfp-templates.php:139
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Desktop"
@@ -1072,7 +1072,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:72
 #: includes/admin/class-pdfp-metabox.php:112
-#: includes/admin/class-pdfp-templates.php:141
+#: includes/admin/class-pdfp-templates.php:140
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Tablet"
@@ -1080,14 +1080,14 @@ msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:73
 #: includes/admin/class-pdfp-metabox.php:113
-#: includes/admin/class-pdfp-templates.php:142
+#: includes/admin/class-pdfp-templates.php:141
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Mobile"
 msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:79
-#: includes/admin/class-pdfp-templates.php:113
+#: includes/admin/class-pdfp-templates.php:112
 #: build/blocks/pdf-poster/index.js
 msgid "Preview"
 msgstr ""
@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: includes/admin/class-pdfp-livepreview.php:116
 #: includes/admin/class-pdfp-livepreview.php:118
-#: includes/admin/class-pdfp-templates.php:143
+#: includes/admin/class-pdfp-templates.php:142
 msgid "Close preview"
 msgstr ""
 
@@ -1848,7 +1848,7 @@ msgid "Allow sharing via Email."
 msgstr ""
 
 #: includes/admin/class-pdfp-metabox.php:585
-#: includes/admin/class-pdfp-templates.php:130
+#: includes/admin/class-pdfp-templates.php:129
 msgid "Styles"
 msgstr ""
 
@@ -2367,15 +2367,15 @@ msgstr ""
 msgid "A new PDF could not be created. Please try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:208
+#: includes/admin/class-pdfp-settingstransfer.php:205
 msgid "Imported PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:233
-msgid "The design was imported, but its sample PDF could not be copied to your Media Library. Add your own PDF, then press Save to publish."
+#: includes/admin/class-pdfp-settingstransfer.php:230
+msgid "The design was imported, but its sample PDF could not be downloaded. Add your own PDF, then press Save to publish."
 msgstr ""
 
-#: includes/admin/class-pdfp-settingstransfer.php:237
+#: includes/admin/class-pdfp-settingstransfer.php:234
 msgid "Imported successfully. Review it and press Save to publish."
 msgstr ""
 
@@ -2509,208 +2509,208 @@ msgstr ""
 msgid "14-day refund policy"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:75
+#: includes/admin/class-pdfp-templates.php:74
 msgid "Templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:104
+#: includes/admin/class-pdfp-templates.php:103
 msgid "Loading templates…"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:105
-#: includes/admin/class-pdfp-templates.php:264
+#: includes/admin/class-pdfp-templates.php:104
+#: includes/admin/class-pdfp-templates.php:263
 msgid "The templates could not be loaded. Please reload the page and try again."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:106
+#: includes/admin/class-pdfp-templates.php:105
 msgid "Try again"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:107
+#: includes/admin/class-pdfp-templates.php:106
 msgid "Free only"
 msgstr ""
 
 #. translators: %d: number of styles (design variations) in a template group.
-#: includes/admin/class-pdfp-templates.php:109
-#: includes/admin/class-pdfp-templates.php:574
+#: includes/admin/class-pdfp-templates.php:108
+#: includes/admin/class-pdfp-templates.php:616
 #, php-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-pdfp-templates.php:110
+#: includes/admin/class-pdfp-templates.php:109
 msgid "All templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:111
+#: includes/admin/class-pdfp-templates.php:110
 msgid "Import"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:112
+#: includes/admin/class-pdfp-templates.php:111
 msgid "Importing…"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:115
+#: includes/admin/class-pdfp-templates.php:114
 #: build/blocks/pdf-poster/index.js
 #: build/blocks/selector/index.js
 msgid "Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:116
+#: includes/admin/class-pdfp-templates.php:115
 msgid "Free"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:117
-#: includes/admin/class-pdfp-templates.php:667
+#: includes/admin/class-pdfp-templates.php:116
+#: includes/admin/class-pdfp-templates.php:709
 #: build/blocks/pdf-poster/index.js
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:118
+#: includes/admin/class-pdfp-templates.php:117
 msgid "No templates match your search."
 msgstr ""
 
 #. translators: %d: number of templates that match the search.
-#: includes/admin/class-pdfp-templates.php:120
-#: includes/admin/class-pdfp-templates.php:576
+#: includes/admin/class-pdfp-templates.php:119
+#: includes/admin/class-pdfp-templates.php:618
 #, php-format
 msgid "%d template found"
 msgid_plural "%d templates found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-pdfp-templates.php:124
+#: includes/admin/class-pdfp-templates.php:123
 msgid "This template could not be imported. Please try again."
 msgstr ""
 
 #. translators: %s: template name.
-#: includes/admin/class-pdfp-templates.php:126
+#: includes/admin/class-pdfp-templates.php:125
 #, php-format
 msgid "Preview: %s"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:127
+#: includes/admin/class-pdfp-templates.php:126
 msgid "This is how the template looks with its sample PDF. After importing, replace the PDF with your own."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:128
+#: includes/admin/class-pdfp-templates.php:127
 msgid "Import this template"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:129
+#: includes/admin/class-pdfp-templates.php:128
 msgid "Back to results"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:131
+#: includes/admin/class-pdfp-templates.php:130
 msgid "For you"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:132
+#: includes/admin/class-pdfp-templates.php:131
 msgid "Back"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:133
+#: includes/admin/class-pdfp-templates.php:132
 msgid "Best picks"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:134
+#: includes/admin/class-pdfp-templates.php:133
 msgid "One of each way to show a PDF. Click any of them to see it live."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:135
+#: includes/admin/class-pdfp-templates.php:134
 msgid "Start from scratch"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:136
+#: includes/admin/class-pdfp-templates.php:135
 msgid "A blank PDF, set up your way"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:137
+#: includes/admin/class-pdfp-templates.php:136
 msgid "Uses Adobe’s viewer, which needs a free Adobe key for your website."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:138
+#: includes/admin/class-pdfp-templates.php:137
 msgid "Add your Adobe key"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:139
+#: includes/admin/class-pdfp-templates.php:138
 msgid "Screen size"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:144
+#: includes/admin/class-pdfp-templates.php:143
 msgid "A Pro template. See it live on our website, then upgrade to import it."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:145
-#: includes/admin/class-pdfp-templates.php:666
+#: includes/admin/class-pdfp-templates.php:144
+#: includes/admin/class-pdfp-templates.php:708
 msgid "Live Demo"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:160
+#: includes/admin/class-pdfp-templates.php:159
 msgid "Create a new PDF"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:161
+#: includes/admin/class-pdfp-templates.php:160
 msgid "Start from scratch, or pick a ready-made design: it opens as a new PDF with a sample document you can replace with your own."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:170
+#: includes/admin/class-pdfp-templates.php:169
 msgid "Search templates"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:171
+#: includes/admin/class-pdfp-templates.php:170
 msgid "Search: menu, brochure, flipbook, watermark…"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:177
+#: includes/admin/class-pdfp-templates.php:176
 msgid "Categories"
 msgstr ""
 
 #. translators: %s: the "Add New PDF" button's name, in bold
-#: includes/admin/class-pdfp-templates.php:184
+#: includes/admin/class-pdfp-templates.php:183
 #, php-format
 msgid "Don’t show this when I click %s"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:236
-#: includes/admin/class-pdfp-templates.php:697
+#: includes/admin/class-pdfp-templates.php:235
+#: includes/admin/class-pdfp-templates.php:739
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:599
+#: includes/admin/class-pdfp-templates.php:641
 msgid "This template uses Adobe’s PDF viewer"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:600
+#: includes/admin/class-pdfp-templates.php:642
 msgid "Adobe’s viewer needs a free Adobe key for your website. Add it once in Settings and every Adobe template works. You can import this template now and add the key later."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:602
+#: includes/admin/class-pdfp-templates.php:644
 msgid "Get a free Adobe key"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:603
+#: includes/admin/class-pdfp-templates.php:645
 msgid "Add it in Settings → Cloud API"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:662
+#: includes/admin/class-pdfp-templates.php:704
 msgid "Pro template"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:663
+#: includes/admin/class-pdfp-templates.php:705
 msgid "This design is part of PDF Poster Pro"
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:664
+#: includes/admin/class-pdfp-templates.php:706
 msgid "See it working on our website first. Upgrade to Pro to import it here, along with every other Pro template."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:703
+#: includes/admin/class-pdfp-templates.php:745
 msgid "That template is no longer available."
 msgstr ""
 
-#: includes/admin/class-pdfp-templates.php:743
+#: includes/admin/class-pdfp-templates.php:784
 msgid "This preview is not available. Reload the page and try again."
 msgstr ""
 

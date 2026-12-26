@@ -54,7 +54,6 @@ function pdfp_uninstall_site() {
 		'pdfp_track_salt_day',
 		'pdfp_remote_hosts_seeded',
 		'pdfp_selector_block_migrated',
-		'pdfp_template_media',
 	];
 
 	foreach ( $options as $option ) {

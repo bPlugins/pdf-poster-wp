@@ -102,15 +102,12 @@ if (\PDFPro\Helper\PDFP_Functions::pdfp_tracking_enabled() && ($pdfp_attributes[
 
 // A template's sample PDF: visitors get this site's copy and never contact the template site.
 // After the document key above, so existing view counts stay with the same document.
-if (class_exists('\PDFPro\Admin\PDFP_Templates') && \PDFPro\Admin\PDFP_Templates::is_sample_pdf($pdfp_file)) {
-    $pdfp_sample_id = \PDFPro\Admin\PDFP_Templates::sample_media_id($pdfp_file);
-    if ($pdfp_sample_id) {
-        $pdfp_file = (string) wp_get_attachment_url($pdfp_sample_id);
-        $pdfp_attributes['file'] = $pdfp_file;
-        $pdfp_attributes['remoteProxy'] = '';
-    } else {
-        $pdfp_attributes['ownCopyOnly'] = true;
-    }
+$pdfp_sample = class_exists('\PDFPro\Admin\PDFP_Templates') ? \PDFPro\Admin\PDFP_Templates::resolve_sample($pdfp_file) : null;
+if ($pdfp_sample) {
+    $pdfp_file = $pdfp_sample[0];
+    $pdfp_attributes['file'] = $pdfp_file;
+    $pdfp_attributes['ownCopyOnly'] = !$pdfp_sample[1];
+    $pdfp_attributes['remoteProxy'] = $pdfp_sample[1] ? '' : \PDFPro\Rest\PDFP_RemoteProxy::proxy_url($pdfp_file);
 }
 
 // The block's own Custom CSS, on a handle named after its content so a repeat prints once.

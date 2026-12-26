@@ -192,9 +192,6 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 			if ($source && ($use_pdf || empty($new['source']))) {
 				$new['source'] = $source;
 				unset($new['source_id']);
-				if (!empty($data['source_id'])) {
-					$new['source_id'] = absint($data['source_id']);
-				}
 			}
 
 			update_post_meta($post_id, '_fpdf', $new);
@@ -230,7 +227,7 @@ if (!class_exists('PDFPro\Admin\PDFP_SettingsTransfer')) {
 				return;
 			}
 			if ('no-pdf' === $flag) {
-				$text = __('The design was imported, but its sample PDF could not be copied to your Media Library. Add your own PDF, then press Save to publish.', 'pdf-poster');
+				$text = __('The design was imported, but its sample PDF could not be downloaded. Add your own PDF, then press Save to publish.', 'pdf-poster');
 				echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html($text) . '</p></div>';
 				return;
 			}
