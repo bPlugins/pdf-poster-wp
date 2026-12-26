@@ -8,7 +8,7 @@ const featureRequestUrl = 'https://bplugins.com/products/pdf-poster/roadmap-and-
 
 const pluginUrl = (typeof window !== 'undefined' && window.pdfpDashboard?.dir) || '';
 
-const overviewImage = `${pluginUrl}assets/images/pdf-poster-overview.png`;
+const overviewImage = `${pluginUrl}assets/images/pdf-poster-overview.webp`;
 
 export const gutenbergTabIcon = (
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round' strokeLinejoin='round'>

@@ -107,13 +107,15 @@ function pdfp_uninstall_site() {
 	// Cached remote PDFs and template images.
 	$uploads = wp_upload_dir( null, false );
 	if ( empty( $uploads['error'] ) && ! empty( $uploads['basedir'] ) ) {
-		$dir = trailingslashit( $uploads['basedir'] ) . 'pdfp-remote';
-		if ( is_dir( $dir ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
-			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
-			$fs = new WP_Filesystem_Direct( null );
-			$fs->rmdir( $dir, true );
+		foreach ( [ 'pdfp-remote', 'pdfp-templates' ] as $folder ) {
+			$dir = trailingslashit( $uploads['basedir'] ) . $folder;
+			if ( is_dir( $dir ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+				require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+				$fs = new WP_Filesystem_Direct( null );
+				$fs->rmdir( $dir, true );
+			}
 		}
 	}
 }

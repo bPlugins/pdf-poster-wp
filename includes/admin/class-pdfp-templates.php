@@ -20,8 +20,10 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		const SKIP_ON_NEW_META = 'pdfp_templates_skip_on_new';
 		const BUNDLE = 'assets/templates/templates.json';
 		const THUMBS = 'assets/templates/thumbs/';
-		const COVERS = 'assets/templates/covers/';
-		/** The site the sample PDFs come from. */
+		/** Uploads folder for this server's copies of the sample covers. */
+		const COVER_DIR = 'pdfp-templates';
+		const COVER_MAX_BYTES = 500 * KB_IN_BYTES;
+		/** The site the sample PDFs and their covers come from. */
 		const HOST = 'templates.bplugins.com';
 		/** Sample PDF file name => its Media Library copy. */
 		const MEDIA_OPTION = 'pdfp_template_media';
@@ -32,6 +34,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			add_filter('render_block_data', array($this, 'drop_sample_popup_image'));
 			add_filter('csf__fpdf_save', array($this, 'clear_sample_popup_image'));
 			add_filter('csf__fpdf_save', array($this, 'save_sample_to_media'), 20);
+			add_action('rest_api_init', array($this, 'register_routes'));
 
 			if (!is_admin()) {
 				return;
@@ -270,15 +273,20 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/**
 		 * The bundled copy of a catalog thumbnail ('' when the plugin has none).
-		 * Thumbnails ship in assets/templates/thumbs/ under the file name they have on the template site, so
+		 * Thumbnails ship in assets/templates/thumbs/ under the file name they have on the template site (as WebP, to stay small), so
 		 * opening the popup (or any PDF Poster screen) never asks another server for an image.
 		 */
 		private static function local_thumb($url) {
 			$name = sanitize_file_name(basename((string) wp_parse_url((string) $url, PHP_URL_PATH)));
-			if ('' === $name || !file_exists(PDFPRO_PATH . self::THUMBS . $name)) {
+			if ('' === $name) {
 				return '';
 			}
-			return PDFPRO_PLUGIN_DIR . self::THUMBS . rawurlencode($name);
+			foreach (array(pathinfo($name, PATHINFO_FILENAME) . '.webp', $name) as $file) {
+				if (file_exists(PDFPRO_PATH . self::THUMBS . $file)) {
+					return PDFPRO_PLUGIN_DIR . self::THUMBS . rawurlencode($file);
+				}
+			}
+			return '';
 		}
 
 		/** Is $url the sample PDF of a bundled template? The host is compared first, so other URLs never load the bundle. */
@@ -296,13 +304,99 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return false;
 		}
 
-		/** The bundled copy of a sample cover ('' when the plugin has none), as a URL or a file path. */
-		private static function local_cover($url, $as_path = false) {
-			$name = sanitize_file_name(basename((string) wp_parse_url((string) $url, PHP_URL_PATH)));
-			if ('' === $name || !file_exists(PDFPRO_PATH . self::COVERS . $name)) {
+		/** The sample cover called $name in the bundle => array(its address, its template's thumbnail), or null. */
+		private static function sample_cover($name) {
+			static $covers = null;
+			if (null === $covers) {
+				$covers = array();
+				foreach (self::bundle()['templates'] as $t) {
+					$url = is_array($t['design'] ?? null) ? (string) ($t['design']['cover'] ?? '') : '';
+					if (self::HOST === strtolower((string) wp_parse_url($url, PHP_URL_HOST))) {
+						$covers[wp_basename((string) wp_parse_url($url, PHP_URL_PATH))] = array($url, (string) ($t['thumb'] ?? ''));
+					}
+				}
+			}
+			return $covers[$name] ?? null;
+		}
+
+		private static function cover_path($name) {
+			return trailingslashit(wp_get_upload_dir()['basedir']) . self::COVER_DIR . '/' . $name;
+		}
+
+		/**
+		 * The path of this server's copy of a sample cover, downloaded once when $fetch is true ('' when there is none).
+		 * Only covers named in the bundle can be asked for, so this never fetches any other address.
+		 */
+		private static function cover_file($url, $fetch) {
+			$name = wp_basename((string) wp_parse_url((string) $url, PHP_URL_PATH));
+			$sample = self::sample_cover($name);
+			if (!$sample) {
 				return '';
 			}
-			return $as_path ? PDFPRO_PATH . self::COVERS . $name : PDFPRO_PLUGIN_DIR . self::COVERS . rawurlencode($name);
+			$path = self::cover_path($name);
+			if (file_exists($path)) {
+				return $path;
+			}
+
+			// One try at a time, and none for two minutes after a failure.
+			$wait = 'pdfp_template_cover_' . md5($name);
+			if (!$fetch || get_transient($wait) || !wp_mkdir_p(dirname($path))) {
+				return '';
+			}
+			set_transient($wait, 1, 2 * MINUTE_IN_SECONDS);
+
+			$response = wp_safe_remote_get($sample[0], array(
+				'timeout' => 10,
+				'limit_response_size' => self::COVER_MAX_BYTES + 1,
+				'user-agent' => Utils::http_user_agent(),
+			));
+			$image = 200 === (int) wp_remote_retrieve_response_code($response) ? (string) wp_remote_retrieve_body($response) : '';
+			$size = '' !== $image && strlen($image) <= self::COVER_MAX_BYTES ? getimagesizefromstring($image) : false;
+			if (!$size || 'image/jpeg' !== $size['mime'] || !Utils::filesystem()->put_contents($path, $image, 0644)) {
+				return '';
+			}
+			delete_transient($wait);
+			return $path;
+		}
+
+		/**
+		 * The address of a sample cover on this site: the server's copy, or a link on this site that makes the copy
+		 * when a visitor first opens it. Never an address on the template site.
+		 */
+		private static function local_cover($url, $fetch = false) {
+			$name = wp_basename((string) wp_parse_url((string) $url, PHP_URL_PATH));
+			if ('' !== self::cover_file($url, $fetch)) {
+				return trailingslashit(wp_get_upload_dir()['baseurl']) . self::COVER_DIR . '/' . rawurlencode($name);
+			}
+			$sample = self::sample_cover($name);
+			if (!$sample) {
+				return '';
+			}
+			return $fetch || !RemoteProxy::enabled() ? self::local_thumb($sample[1]) : add_query_arg('name', rawurlencode($name), rest_url('pdfp/v1/template-cover'));
+		}
+
+		public function register_routes() {
+			register_rest_route('pdfp/v1', '/template-cover', array(
+				'methods' => 'GET',
+				'callback' => array($this, 'serve_cover'),
+				// Public like the page the cover is on; it only ever serves the covers named in the bundle.
+				'permission_callback' => '__return_true',
+				'args' => array(
+					'name' => array('type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_file_name'),
+				),
+			));
+		}
+
+		/** Send the visitor to this site's copy of a sample cover, or to the bundled thumbnail when it cannot be copied. */
+		public function serve_cover(\WP_REST_Request $request) {
+			$url = self::local_cover((string) $request->get_param('name'), RemoteProxy::enabled());
+			if ('' === $url || false !== strpos($url, 'template-cover')) {
+				return new \WP_Error('pdfp_cover_not_found', 'Not found.', array('status' => 404));
+			}
+			$response = new \WP_REST_Response(null, 302);
+			$response->header('Location', $url);
+			$response->header('Cache-Control', 'no-store');
+			return $response;
 		}
 
 		/** A sample PDF and its cover have the same name: visitor-guide.pdf => visitor-guide.jpg. */
@@ -321,13 +415,17 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 		}
 
 		/**
-		 * Copy a sample PDF into the Media Library, with its bundled cover, so visitors load both from this site.
+		 * Copy a sample PDF into the Media Library, with its cover, so visitors load both from this site.
 		 * Each sample is copied once and reused by later imports. Runs only on a click (Import, or Save on a
 		 * poster that still links to the sample). Returns the attachment id, or 0 when no copy could be made.
 		 */
 		private static function sample_to_media($url) {
 			$id = self::sample_media_id($url);
-			if ($id || !self::is_sample_pdf($url) || !current_user_can('upload_files')) {
+			if (!self::is_sample_pdf($url) || !current_user_can('upload_files')) {
+				return $id;
+			}
+			if ($id) {
+				self::add_sample_cover($id, $url);
 				return $id;
 			}
 			$path = RemoteProxy::copy_path($url);
@@ -350,10 +448,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				return 0;
 			}
 
-			$cover = self::local_cover(self::cover_name($url), true);
-			if ('' !== $cover) {
-				Cover::add_from_file((int) $id, $cover);
-			}
+			self::add_sample_cover((int) $id, $url);
 
 			$map = get_option(self::MEDIA_OPTION);
 			$map = is_array($map) ? $map : array();
@@ -361,6 +456,14 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			update_option(self::MEDIA_OPTION, $map, false);
 
 			return (int) $id;
+		}
+
+		/** Give the Media Library copy of a sample PDF its cover, unless it already has one. */
+		private static function add_sample_cover($id, $url) {
+			$cover = Cover::cover_id($id) ? '' : self::cover_file(self::cover_name($url), true);
+			if ('' !== $cover) {
+				Cover::add_from_file($id, $cover);
+			}
 		}
 
 		/** Posters imported before 2.7.3 link to the sample PDF: once saved, they use a Media Library copy. */
@@ -374,7 +477,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 			return $data;
 		}
 
-		/** Posters still linked to a sample PDF show that sample's cover, from the plugin's own copy. */
+		/** Posters still linked to a sample PDF show that sample's cover, from this site. */
 		public function template_cover($found, $attributes = array()) {
 			if (is_array($found) && !empty($found['src'])) {
 				return $found;
@@ -483,7 +586,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 
 		/** The preview of an Adobe template on a site with no Adobe key: its cover, and how to add one. */
 		private static function adobe_key_card(array $design, $title) {
-			$cover = self::local_cover((string) ($design['cover'] ?? ''));
+			$cover = self::local_cover((string) ($design['cover'] ?? ''), true);
 			$settings_url = admin_url('edit.php?post_type=' . self::POST_TYPE . '&page=fpdf-settings#tab=cloud-api');
 			$adobe_url = 'https://acrobatservices.adobe.com/dc-integration-creation-app-cdn/main.html?api=pdf-embed-api';
 			ob_start();
@@ -665,7 +768,7 @@ if (!class_exists('PDFPro\Admin\PDFP_Templates')) {
 				}
 				return $default;
 			};
-			$cover = self::local_cover((string) ($design['cover'] ?? ''));
+			$cover = self::local_cover((string) ($design['cover'] ?? ''), true);
 			if ('' !== $cover) {
 				add_filter('pdfp_block_cover', function ($found) use ($cover) {
 					return $found ? $found : array('src' => $cover);
